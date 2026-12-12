@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['.github/workflows/zone_results.yml','build_zone_results.py']
+    paths: ['.github/workflows/zone_results.yml','build_zone_results.py','public_data/results/summary.csv']
 permissions:
   contents: write
 concurrency:
@@ -24,9 +24,15 @@ jobs:
       - run: |
           python - <<'PY'
           import json,subprocess,sys,pathlib
-          for f in pathlib.Path('public_data/results').glob('manifest_*.json'):
+          out=pathlib.Path('public_data/zones');out.mkdir(exist_ok=True)
+          for f in sorted(pathlib.Path('public_data/results').glob('manifest_*.json')):
               m=json.loads(f.read_text())
-              if m['status']=='OK': subprocess.run([sys.executable,'build_zone_results.py','--ano',str(m['ano'])],check=True)
+              if m['status']!='OK': continue
+              year=m['ano']
+              r=subprocess.run([sys.executable,'build_zone_results.py','--ano',str(year)])
+              if r.returncode:
+                  (out/f'results_manifest_{year}.json').write_text(json.dumps({'ano':year,'status':'ERRO_TECNICO','motivo':'Consultar logs'}))
+                  for p in out.glob(f'*_zona_{year}_*.parquet'):p.unlink()
           PY
       - run: |
           git config user.name "github-actions[bot]"
