@@ -97,3 +97,15 @@ class DashboardTest(unittest.TestCase):
         a.sidebar.radio[0].set_value('Resultados eleitorais').run()
         self.assertFalse(a.exception)
         self.assertNotEqual(a.selectbox(key='ix_zone').value,'Todos')
+
+    def test_round_context_persists(self):
+        root=Path(__file__).resolve().parents[1]
+        a=AppTest.from_file(str(root/'public_app.py'),default_timeout=60).run()
+        a.sidebar.radio[0].set_value('Resultados eleitorais').run()
+        a.selectbox(key='ix_round').select('2').run()
+        self.assertFalse(a.exception)
+        self.assertEqual(a.selectbox(key='ix_round').value,'2')
+        a.sidebar.radio[0].set_value('Locais e seções').run()
+        self.assertFalse(a.exception)
+        self.assertEqual(a.selectbox(key='ix_round').value,'2')
+        self.assertTrue(any('segundo turno ainda não publicados' in x.value for x in a.info))
