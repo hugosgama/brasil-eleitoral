@@ -1,0 +1,11 @@
+{
+  "ano": 2024,
+  "fonte": "https://cdn.tse.jus.br/estatistica/sead/odsele/perfil_eleitorado/perfil_eleitorado_2024.zip",
+  "sha256": "fd6703bdaa89aba023b3a21fc1dccede94aa315b985d91011ad5c2e971819de6",
+  "municipios": 5569,
+  "chaves_municipio_zona": 6085,
+  "zonas_distintas": 2619,
+  "divergencias": 0,
+  "divergencias_marginais": 0,
+  "status": "OK"
+}
