@@ -1,0 +1,91 @@
+"""Agrega votos nominais válidos e concilia com a apuração oficial por município."""
+from pathlib import Path
+import argparse, csv, json, zipfile, io, shutil
+import pandas as pd
+import duckdb
+import pipeline as p
+ROOT=Path(__file__).resolve().parent
+KEY=['ano','eleicao','turno','cargo_id','uf','codigo_tse']
+MEAS=['aptos','comparecimento','abstencoes','brancos','nulos','nominais_validos','legenda_validos']
+COMMON={'ANO_ELEICAO':'ano','CD_ELEICAO':'eleicao','NR_TURNO':'turno','CD_CARGO':'cargo_id','SG_UF':'uf','CD_MUNICIPIO':'codigo_tse','NM_MUNICIPIO':'municipio','DS_CARGO':'cargo'}
+VOTES={'SQ_CANDIDATO':'candidato_id','NM_URNA_CANDIDATO':'candidato','SG_PARTIDO':'partido','QT_VOTOS_NOMINAIS_VALIDOS':'votos'}
+DETAIL=dict(zip(['QT_APTOS','QT_COMPARECIMENTO','QT_ABSTENCOES','QT_VOTOS_BRANCOS','QT_VOTOS_NULOS','QT_VOTOS_NOMINAIS_VALIDOS','QT_VOTOS_LEGENDA_VALIDOS'],MEAS))
+def files(z):
+    names=[n for n in z.namelist() if n.lower().endswith('.csv') and not Path(n).name.lower().startswith('leiame')]
+    suf=lambda n: Path(n).stem.split('_')[-1].upper()
+    national=[n for n in names if suf(n) in ('BR','BRASIL')]
+    regional=[n for n in names if suf(n) in p.UF]
+    if len(national)==1: return national
+    if regional and len({suf(n) for n in regional})==len(regional): return regional
+    if len(names)==1: return names
+    raise ValueError(f'ZIP ambíguo: {names}')
+def aggregate(con,raw,table,mapping,measures,year):
+    count=0
+    keys=[v for v in mapping.values() if v not in measures]
+    with zipfile.ZipFile(raw) as z:
+        for name in files(z):
+            with z.open(name) as f:
+                for chunk in pd.read_csv(f,sep=';',encoding='latin-1',dtype=str,keep_default_na=False,chunksize=150000):
+                    chunk.columns=chunk.columns.str.strip().str.replace('ï»¿','',regex=False)
+                    missing=set(mapping)-set(chunk)
+                    if missing: raise ValueError(f'{name}: colunas ausentes: {sorted(missing)}')
+                    d=chunk[list(mapping)].rename(columns=mapping)
+                    if not (d.ano==str(year)).all(): raise ValueError('Ano divergente')
+                    if not d.uf.isin(p.UF).all(): raise ValueError('UF inválida')
+                    for m in measures:
+                        d[m]=pd.to_numeric(d[m],errors='raise').astype('int64')
+                        # Alguns leiautes usam -1/-3 para não aplicável; não converter sem regra.
+                        if (d[m]<0).any(): raise ValueError(f'Medida negativa: {m}')
+                    part=d.groupby(keys,as_index=False,dropna=False)[measures].sum()
+                    con.register('part',part)
+                    if not count: con.execute(f'CREATE TABLE {table} AS SELECT * FROM part')
+                    else: con.execute(f'INSERT INTO {table} SELECT * FROM part')
+                    con.unregister('part')
+                    count+=len(d)
+            print(table,name,count,flush=True)
+    if not count: raise ValueError('Arquivo vazio')
+    cols=','.join(keys); sums=','.join(f'SUM({m})::BIGINT AS {m}' for m in measures)
+    con.execute(f'CREATE TABLE {table}_gold AS SELECT {cols},{sums} FROM {table} GROUP BY {cols}')
+    return count
+def run(year,out):
+    out.mkdir(parents=True,exist_ok=True)
+    inputs={}
+    for name in ('votacao_candidato_munzona','detalhe_votacao_munzona'):
+        url=p.URL+f'/{name}/{name}_{year}.zip'
+        raw=p.fetch(ROOT,url,f'{name}_{year}.zip')
+        raw,sha=p.save_bronze(ROOT,raw,name,year,url)
+        inputs[name]=(raw,url,sha)
+    work=ROOT/'data'/'results_work';work.mkdir(parents=True,exist_ok=True)
+    db=work/f'{year}.duckdb';db.unlink(missing_ok=True)
+    with duckdb.connect(str(db)) as con:
+        con.execute("SET memory_limit='3GB'")
+        con.execute("SET threads=2")
+        a=aggregate(con,inputs['votacao_candidato_munzona'][0],'v',COMMON|VOTES,['votos'],year)
+        b=aggregate(con,inputs['detalhe_votacao_munzona'][0],'d',COMMON|DETAIL,MEAS,year)
+        key=','.join(KEY); join=' AND '.join(f'v.{k}=d.{k}' for k in KEY)
+        con.execute(f"""CREATE TABLE check_votes AS
+            WITH v AS (SELECT {key},SUM(votos) observado FROM v_gold GROUP BY {key}),
+                 d AS (SELECT {key},SUM(nominais_validos) referencia FROM d_gold GROUP BY {key})
+            SELECT {','.join(f'COALESCE(v.{k},d.{k}) AS {k}' for k in KEY)},observado,referencia,
+            observado-referencia AS diferenca FROM v FULL JOIN d ON {join}""")
+        # Absence of candidate rows for an official zero is a valid zero, not a missing positive total.
+        con.execute("UPDATE check_votes SET observado=0,diferenca=0 WHERE observado IS NULL AND referencia=0")
+        bad=con.execute("SELECT COUNT(*) FROM check_votes WHERE observado IS NULL OR referencia IS NULL OR diferenca<>0").fetchone()[0]
+        turnout_bad=con.execute("SELECT COUNT(*) FROM d_gold WHERE aptos<>comparecimento+abstencoes").fetchone()[0]
+        con.execute("COPY check_votes TO ? (FORMAT CSV,HEADER)",[str(out/f'quality_{year}.csv')])
+        manifest={'ano':year,'linhas_votos':a,'linhas_apuracao':b,'divergencias_nominais':bad,'divergencias_comparecimento':turnout_bad,'fontes':{k:{'url':v[1],'sha256':v[2]} for k,v in inputs.items()}}
+        # Require national coverage of every domestic UF in scope.
+        ufs={r[0] for r in con.execute('SELECT DISTINCT uf FROM d_gold').fetchall()}
+        expected=p.UF-{'ZZ'}-({'DF'} if year in (2020,2024) else set())
+        manifest['ufs_ausentes']=sorted(expected-ufs)
+        manifest['status']='OK' if not bad and not turnout_bad and not manifest['ufs_ausentes'] else 'DIVERGENTE'
+        (out/f'manifest_{year}.json').write_text(json.dumps(manifest,ensure_ascii=False,indent=2))
+        print(manifest,flush=True)
+        if manifest['status']!='OK': return
+        for uf in sorted(ufs):
+            for table,prefix in [('v_gold','votos'),('d_gold','apuracao')]:
+                con.execute(f"COPY (SELECT * FROM {table} WHERE uf=?) TO ? (FORMAT PARQUET,COMPRESSION ZSTD)",[uf,str(out/f'{prefix}_{year}_{uf}.parquet')])
+        con.execute("COPY (SELECT ano,eleicao,turno,cargo_id,cargo,uf,partido,candidato_id,candidato,SUM(votos)::BIGINT votos FROM v_gold GROUP BY ALL) TO ? (FORMAT PARQUET,COMPRESSION ZSTD)",[str(out/f'votos_uf_{year}.parquet')])
+        con.execute("COPY (SELECT ano,eleicao,turno,cargo_id,cargo,uf,"+','.join(f'SUM({m})::BIGINT AS {m}' for m in MEAS)+" FROM d_gold GROUP BY ALL) TO ? (FORMAT PARQUET,COMPRESSION ZSTD)",[str(out/f'apuracao_uf_{year}.parquet')])
+if __name__=='__main__':
+    a=argparse.ArgumentParser();a.add_argument('--ano',type=int,required=True,choices=p.YEARS);a.add_argument('--out',type=Path,default=ROOT/'public_data'/'results');x=a.parse_args();run(x.ano,x.out)
