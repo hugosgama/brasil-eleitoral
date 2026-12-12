@@ -1,0 +1,29 @@
+{
+  "ano": 2022,
+  "fontes": [
+    {
+      "nivel": "ap",
+      "fonte": "https://pgeo3.rio.rj.gov.br/arcgis/rest/services/Censo/Limites_administrativos_Censo_2022/MapServer/0/query?where=1%3D1&outFields=area_plane%2CTotal_de_pessoas_2022%2CTotal_de_domicilios_2022&outSR=4326&returnGeometry=true&f=geojson",
+      "sha256": "447d45bd67342d4ae99d8f7a0ee083943fbbe50ac561c9079f8c6264822b5357",
+      "territorios": 5,
+      "populacao": 6211223
+    },
+    {
+      "nivel": "ra",
+      "fonte": "https://pgeo3.rio.rj.gov.br/arcgis/rest/services/Censo/Limites_administrativos_Censo_2022/MapServer/1/query?where=1%3D1&outFields=codra%2Cregiao_adm%2Carea_plane%2CTotal_de_pessoas_2022%2CTotal_de_domicilios_2022&outSR=4326&returnGeometry=true&f=geojson",
+      "sha256": "14a76b35359ccc7e97b68518341912436a4b6fa86fd2cde03a4acaa98b59a3df",
+      "territorios": 33,
+      "populacao": 6211223
+    },
+    {
+      "nivel": "bairro",
+      "fonte": "https://pgeo3.rio.rj.gov.br/arcgis/rest/services/Censo/Limites_administrativos_Censo_2022/MapServer/2/query?where=1%3D1&outFields=codbairro%2Cnome%2Ccodra%2Cregiao_adm%2Carea_plane%2CTotal_de_pessoas_2022%2CTotal_de_domicilios_2022&outSR=4326&returnGeometry=true&f=geojson",
+      "sha256": "6abc4dc86d64b6abac76c9bc8049e358abf98592ba4cef862921b8edd18bb63e",
+      "territorios": 165,
+      "populacao": 6211223
+    }
+  ],
+  "verificacoes": 79,
+  "divergencias": 0,
+  "status": "OK"
+}
