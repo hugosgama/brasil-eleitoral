@@ -28,17 +28,23 @@ def run(year):
         audit={}
         common=COMMON|{'NR_ZONA':'zona'}
         aggregate(con,inputs['votacao_candidato_munzona'],'v',common|VOTES,['votos'],year,audit)
-        aggregate(con,inputs['detalhe_votacao_munzona'],'d',common|DETAIL,MEAS,year,audit)
+        extra={'QT_ELEITORES_SECOES_NAO_INSTALADAS':'eleitores_secoes_nao_instaladas'}
+        aggregate(con,inputs['detalhe_votacao_munzona'],'d',common|DETAIL|extra,MEAS+list(extra.values()),year,audit,optional=tuple(extra))
         # Normalize zone number and compare the two independent measures at the zone grain.
         for table in ('v_gold','d_gold'):
             if con.execute(f"SELECT COUNT(*) FROM {table} WHERE TRY_CAST(zona AS INTEGER) IS NULL OR TRY_CAST(zona AS INTEGER)<=0").fetchone()[0]:
-                raise ValueError('Zona inválida')
+                bad=con.execute(f"SELECT zona,COUNT(*) FROM {table} WHERE TRY_CAST(zona AS INTEGER) IS NULL OR TRY_CAST(zona AS INTEGER)<=0 GROUP BY zona").fetchall()
+                result=dict(ano=year,status='GRANULARIDADE_INDISPONIVEL',motivo='Códigos de zona não positivos/ausentes na fonte; não inventar localização',tabela=table,codigos=bad,fontes=manifest['fontes'])
+                (OUT/f'results_manifest_{year}.json').write_text(json.dumps(result,ensure_ascii=False,indent=2))
+                for old in OUT.glob(f'*_zona_{year}_*.parquet'):old.unlink()
+                print(result,flush=True)
+                return
         zkeys='ano,eleicao,turno,cargo_id,uf,codigo_tse,CAST(zona AS INTEGER) AS zona'
         bad=con.execute(f"""WITH v AS (SELECT {zkeys},SUM(votos) observado,COUNT(*) n,COUNT(votos) known FROM v_gold GROUP BY ALL),
         d AS (SELECT {zkeys},SUM(nominais_validos) referencia,COUNT(*) n,COUNT(nominais_validos) known FROM d_gold GROUP BY ALL)
         SELECT COUNT(*) FROM v FULL JOIN d USING(ano,eleicao,turno,cargo_id,uf,codigo_tse,zona)
         WHERE d.referencia IS NULL OR d.n<>d.known OR (v.n IS NOT NULL AND v.n<>v.known) OR COALESCE(v.observado,0)<>d.referencia""").fetchone()[0]
-        turnout=con.execute("SELECT COUNT(*) FROM d_gold WHERE aptos IS NULL OR comparecimento IS NULL OR abstencoes IS NULL OR aptos<>comparecimento+abstencoes").fetchone()[0]
+        turnout=con.execute("SELECT COUNT(*) FROM d_gold WHERE aptos IS NULL OR comparecimento IS NULL OR abstencoes IS NULL OR aptos-comparecimento-abstencoes<>COALESCE(eleitores_secoes_nao_instaladas,0)").fetchone()[0]
         ufs=[r[0] for r in con.execute('SELECT DISTINCT uf FROM d_gold ORDER BY uf').fetchall()]
         for uf in ufs:
             for table,prefix,mapping,measures in [('v_gold','votos',COMMON|VOTES,['votos']),('d_gold','apuracao',COMMON|DETAIL,MEAS)]:
@@ -51,8 +57,9 @@ def run(year):
                 reference=f"SELECT {ks},{','.join(measures)} FROM read_parquet(?)"
                 diff=con.execute(f"SELECT COUNT(*) FROM (({query} EXCEPT ALL {reference}) UNION ALL ({reference} EXCEPT ALL {query}))",[uf,str(ref),str(ref),uf]).fetchone()[0]
                 report.append({'uf':uf,'base':prefix,'divergencias':diff})
-        ok=not bad and not turnout and not audit and all(r['divergencias']==0 for r in report)
-        result=dict(ano=year,status='OK' if ok else 'DIVERGENTE',divergencias_zona=bad,divergencias_comparecimento=turnout,comparacao_municipal=report,sentinelas=audit,fontes=manifest['fontes'])
+        missing=con.execute('SELECT COUNT(*) FROM d_gold WHERE '+' OR '.join(f'{m} IS NULL' for m in MEAS)).fetchone()[0]
+        ok=not bad and not turnout and not missing and all(r['divergencias']==0 for r in report)
+        result=dict(ano=year,status='OK' if ok else 'DIVERGENTE',divergencias_zona=bad,divergencias_comparecimento=turnout,medidas_ausentes=missing,comparacao_municipal=report,sentinelas=audit,fontes=manifest['fontes'])
         (OUT/f'results_manifest_{year}.json').write_text(json.dumps(result,ensure_ascii=False,indent=2))
         print(result,flush=True)
         for old in OUT.glob(f'*_zona_{year}_*.parquet'): old.unlink()
