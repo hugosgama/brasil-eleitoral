@@ -25,7 +25,7 @@ for y in range(1994,2027,2):
     m=json.loads(f.read_text()) if f.exists() else {}
     total=m.get('chaves_total')
     good=m.get('chaves_conciliadas')
-    summary.append(dict(ano=y,status=m.get('status','SEM_RELATORIO'),chaves_total=total,chaves_conciliadas=good,divergencias_nominais=m.get('divergencias_nominais'),divergencias_comparecimento=m.get('divergencias_comparecimento'),percentual_conciliado=round(100*good/total,4) if total and good is not None else None))
+    summary.append(dict(ano=y,status=m.get('status','SEM_RELATORIO'),chaves_total=total,chaves_conciliadas=good,divergencias_nominais=m.get('divergencias_nominais'),divergencias_comparecimento=m.get('divergencias_comparecimento'),percentual_conciliado=round(100*good/total,4) if total and good is not None else None,chaves_brutas_total=m.get('chaves_brutas_total'),chaves_brutas_iguais=m.get('chaves_brutas_iguais'),chaves_brutas_sem_referencia=m.get('chaves_brutas_sem_referencia'),medida_candidato=m.get('medida_candidato','nominais_validos' if total else ''),motivo=m.get('motivo','')))
 with (OUT/'summary.csv').open('w',encoding='utf-8',newline='') as f:
     w=csv.DictWriter(f,fieldnames=list(summary[0]));w.writeheader();w.writerows(summary)
 print(summary,flush=True)
