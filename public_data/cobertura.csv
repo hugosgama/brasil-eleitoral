@@ -1,0 +1,3 @@
+dataset,ano,sha,origem,linhas,carregado_em
+IBGE,2022,37842a64647e1303786b1cce449f06baf0c3e106c96b40765e47d220f324e13d,https://apisidra.ibge.gov.br/values/t/4714/n6/all/v/93/p/2022,5570,2026-12-12T12:49:19.598007+00:00
+nacional,0,463472238358076d0bb0902dd0cb6da4bb97122b1454318acce7a240f4acb0dc,Publicações TSE,5,2026-12-12T12:49:18.676314+00:00
