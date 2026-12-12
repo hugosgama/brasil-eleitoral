@@ -1,0 +1,15 @@
+{
+  "ano": 2022,
+  "fonte": "https://cdn.tse.jus.br/estatistica/sead/odsele/detalhe_votacao_munzona/detalhe_votacao_munzona_2022.zip",
+  "sha256": "a65661b12e0616a09a4a068c129d595e6fb9ce78e269b8bbb29a179cb6f85b56",
+  "linhas": 39982,
+  "chaves": 36507,
+  "divergencias_internas": 0,
+  "ufs_ausentes": [],
+  "turnos": [
+    "1",
+    "2"
+  ],
+  "status": "VALIDACAO_INTERNA_OK",
+  "observacao": "Apuração oficial por cargo/eleição/turno; validação interna, não aprovação da votação por candidato."
+}

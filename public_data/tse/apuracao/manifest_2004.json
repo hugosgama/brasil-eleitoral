@@ -1,0 +1,15 @@
+{
+  "ano": 2004,
+  "fonte": "https://cdn.tse.jus.br/estatistica/sead/odsele/detalhe_votacao_munzona/detalhe_votacao_munzona_2004.zip",
+  "sha256": "eff233ffcd56fa9f2ebe94fa7c0e40e88aa201a510bfe8b6abab252075c8deb2",
+  "linhas": 12689,
+  "chaves": 11226,
+  "divergencias_internas": 14,
+  "ufs_ausentes": [],
+  "turnos": [
+    "1",
+    "2"
+  ],
+  "status": "DIVERGENTE",
+  "observacao": "Apuração oficial por cargo/eleição/turno; validação interna, não aprovação da votação por candidato."
+}

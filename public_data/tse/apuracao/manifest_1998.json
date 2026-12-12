@@ -1,0 +1,15 @@
+{
+  "ano": 1998,
+  "fonte": "https://cdn.tse.jus.br/estatistica/sead/odsele/detalhe_votacao_munzona/detalhe_votacao_munzona_1998.zip",
+  "sha256": "15ef1975b291ee17ff3261066f076aa4efe35443791b0ef5bf3363c7ccfba14b",
+  "linhas": 33852,
+  "chaves": 30537,
+  "divergencias_internas": 0,
+  "ufs_ausentes": [],
+  "turnos": [
+    "1",
+    "2"
+  ],
+  "status": "VALIDACAO_INTERNA_OK",
+  "observacao": "Apuração oficial por cargo/eleição/turno; validação interna, não aprovação da votação por candidato."
+}

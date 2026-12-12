@@ -1,0 +1,15 @@
+{
+  "ano": 2002,
+  "fonte": "https://cdn.tse.jus.br/estatistica/sead/odsele/detalhe_votacao_munzona/detalhe_votacao_munzona_2002.zip",
+  "sha256": "2b4d6a6f5af47e031769e6f0fa15b24759cfd3d9e8622730d8c59e311cdf276a",
+  "linhas": 40205,
+  "chaves": 36329,
+  "divergencias_internas": 1,
+  "ufs_ausentes": [],
+  "turnos": [
+    "1",
+    "2"
+  ],
+  "status": "DIVERGENTE",
+  "observacao": "Apuração oficial por cargo/eleição/turno; validação interna, não aprovação da votação por candidato."
+}

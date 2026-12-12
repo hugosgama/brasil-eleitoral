@@ -1,0 +1,15 @@
+{
+  "ano": 2010,
+  "fonte": "https://cdn.tse.jus.br/estatistica/sead/odsele/detalhe_votacao_munzona/detalhe_votacao_munzona_2010.zip",
+  "sha256": "5f0ea64db232ddf7b88c0cb568534477cf21d8d1c8c8d40790b33cffce03a034",
+  "linhas": 39056,
+  "chaves": 34787,
+  "divergencias_internas": 78,
+  "ufs_ausentes": [],
+  "turnos": [
+    "1",
+    "2"
+  ],
+  "status": "DIVERGENTE",
+  "observacao": "Apuração oficial por cargo/eleição/turno; validação interna, não aprovação da votação por candidato."
+}

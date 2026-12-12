@@ -1,0 +1,15 @@
+{
+  "ano": 2026,
+  "fonte": "https://cdn.tse.jus.br/estatistica/sead/odsele/detalhe_votacao_munzona/detalhe_votacao_munzona_2026.zip",
+  "sha256": "6de39842f98f275904e2f1a5ab1963f6fb7ab084d7638539a53d85d6d69a1921",
+  "linhas": 37521,
+  "chaves": 34267,
+  "divergencias_internas": 0,
+  "ufs_ausentes": [],
+  "turnos": [
+    "1",
+    "2"
+  ],
+  "status": "VALIDACAO_INTERNA_OK",
+  "observacao": "Apuração oficial por cargo/eleição/turno; validação interna, não aprovação da votação por candidato."
+}

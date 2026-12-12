@@ -1,0 +1,15 @@
+{
+  "ano": 1996,
+  "fonte": "https://cdn.tse.jus.br/estatistica/sead/odsele/detalhe_votacao_munzona/detalhe_votacao_munzona_1996.zip",
+  "sha256": "8a3f56a5c0b975619ced2be11f4d70911eeb028009a7a6d85a053cdb12fc8452",
+  "linhas": 11045,
+  "chaves": 11045,
+  "divergencias_internas": 2,
+  "ufs_ausentes": [],
+  "turnos": [
+    "1",
+    "2"
+  ],
+  "status": "DIVERGENTE",
+  "observacao": "Apuração oficial por cargo/eleição/turno; validação interna, não aprovação da votação por candidato."
+}

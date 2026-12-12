@@ -1,0 +1,15 @@
+{
+  "ano": 2016,
+  "fonte": "https://cdn.tse.jus.br/estatistica/sead/odsele/detalhe_votacao_munzona/detalhe_votacao_munzona_2016.zip",
+  "sha256": "2b6fa4b50d2cde9bb5f8668c4affe428bb3eaff721e5fd5c614586649e63d854",
+  "linhas": 13137,
+  "chaves": 11362,
+  "divergencias_internas": 0,
+  "ufs_ausentes": [],
+  "turnos": [
+    "1",
+    "2"
+  ],
+  "status": "VALIDACAO_INTERNA_OK",
+  "observacao": "Apuração oficial por cargo/eleição/turno; validação interna, não aprovação da votação por candidato."
+}
