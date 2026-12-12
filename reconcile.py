@@ -74,20 +74,37 @@ def tse(year,out):
     with zipfile.ZipFile(raw) as z:
         files=members(z); national=[n for n in files if suffix(n) in ('BR','BRASIL')]
         states=[n for n in files if suffix(n) in expected]
-        if len(national)!=1 or len({suffix(n) for n in states})!=len(states): raise ValueError(f'Arquivos ambíguos: {files}')
-        a,ma,names,na=profile(z,national,year,expected)
-        b,mb,names_b,nb=profile(z,states,year,expected)
+        # Some historical archives provide one unqualified national CSV only.
+        if not national and not states and len(files)==1: national=files
+        if len(national)>1 or len({suffix(n) for n in states})!=len(states) or not (national or states):
+            raise ValueError(f'Arquivos ambíguos: {files}')
+        if national:
+            a,ma,names,na=profile(z,national,year,expected)
+        else:
+            a,ma,names,na=profile(z,states,year,expected)
+        both=bool(national and states)
+        if both:
+            b,mb,names_b,nb=profile(z,states,year,expected)
+        else:
+            b,mb,names_b,nb=Counter(),Counter(),{},0
     names={**names_b,**names}
-    rows=compare(a,b,names,year,'perfil_brasil_vs_arquivos_uf',url)
+    rows=compare(a,b,names,year,'perfil_brasil_vs_arquivos_uf',url) if both else []
+    if not both:
+        r=record('TSE',year,'brasil','','BR','Brasil','perfil_brasil_vs_arquivos_uf',None,None,url)
+        r['status']='NAO_APLICAVEL'; rows.append(r)
     rows.append(record('TSE',year,'brasil','','BR','Brasil','perfil_vs_total_oficial',sum(a.values()),int(ref['eleitores']),ref['fonte_url']))
     for uf in sorted(expected):
         rows.append(record('TSE',year,'uf',uf,uf,uf,'cobertura_arquivo_uf',int(any(k[0]==uf for k in a)),1,url))
     # Compare every municipality's marginal categories, not only its total.
     bad=Counter()
-    for key in ma.keys()|mb.keys():
-        if ma.get(key)!=mb.get(key): bad[key[:2]]+=1
-    for key in sorted(a.keys()|b.keys()):
-        rows.append(record('TSE',year,'municipio',key[0],key[1],names.get(key,''),'categorias_divergentes_perfil',bad[key],0,url))
+    if both:
+        for key in ma.keys()|mb.keys():
+            if ma.get(key)!=mb.get(key): bad[key[:2]]+=1
+        for key in sorted(a.keys()|b.keys()):
+            rows.append(record('TSE',year,'municipio',key[0],key[1],names.get(key,''),'categorias_divergentes_perfil',bad[key],0,url))
+    else:
+        r=record('TSE',year,'brasil','','BR','Brasil','categorias_divergentes_perfil',None,None,url)
+        r['status']='NAO_APLICAVEL'; rows.append(r)
     # Independent TSE dataset: registered voters by voting location, not demographics.
     local_url=p.URL+f'/eleitorado_locais_votacao/eleitorado_local_votacao_{year}.zip'
     local=Counter(); local_names={}
@@ -116,7 +133,7 @@ def tse(year,out):
     print(f'{year}: nacional={na} linhas; estaduais={nb}; resultados={dict(summary)}',flush=True)
     (out/f'manifesto_{year}.json').write_text(json.dumps({'ano':year,'sha_perfil':sha,'linhas_nacional':na,'linhas_estaduais':nb,'status':dict(summary)},ensure_ascii=False))
     # Publish marginal profile only if every test including independent local reference passes.
-    if all(r['status']=='OK' for r in rows):
+    if all(r['status'] in ('OK','NAO_APLICAVEL') for r in rows):
         state=Counter()
         for (uf,code,dim,cat),v in ma.items(): state[(uf,dim,cat)]+=v
         write(out/f'perfil_{year}.csv',[dict(ano=year,uf=uf,dimensao=dim,categoria=cat,eleitores=v) for (uf,dim,cat),v in sorted(state.items())],['ano','uf','dimensao','categoria','eleitores'])
