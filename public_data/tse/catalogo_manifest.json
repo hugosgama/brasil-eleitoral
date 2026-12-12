@@ -1,0 +1,30 @@
+{
+  "status": "CATALOGADO",
+  "pacotes": 190,
+  "recursos": 6115,
+  "tipos": {
+    "outros": 1437,
+    "vagas": 35,
+    "candidaturas": 24,
+    "coligacoes": 15,
+    "diretorio_territorial": 1,
+    "comparecimento": 23,
+    "contas": 113,
+    "perfil_eleitorado": 37,
+    "locais_votacao": 9,
+    "votos_candidato_municipio_zona": 17,
+    "votos_partido_municipio_zona": 17,
+    "apuracao_municipio_zona": 17,
+    "apuracao_secao": 15,
+    "votos_secao": 408,
+    "boletim_urna": 847,
+    "correspondencias_urna": 2503,
+    "auditoria_urna": 597
+  },
+  "turnos_catalogo": {
+    "LER_ARQUIVO": 2171,
+    "1": 1990,
+    "2": 1954
+  },
+  "observacao": "Turno no catálogo é somente indicação textual; NR_TURNO no arquivo define o turno real. Catalogado não equivale a ingerido."
+}
