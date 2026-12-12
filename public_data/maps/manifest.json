@@ -1,0 +1,198 @@
+[
+  {
+    "arquivo": "BR_UF_2022.geojson",
+    "fonte": "https://geoftp.ibge.gov.br/organizacao_do_territorio/malhas_territoriais/malhas_municipais/municipio_2022/Brasil/BR/BR_UF_2022.zip",
+    "sha256": "282ec7f0f0beeeead45e6609f4ffffce161bda04cb8ee0afcad2316d1c841bcb",
+    "geometrias": 27,
+    "ano": 2022
+  },
+  {
+    "arquivo": "RO_Municipios_2022.geojson",
+    "fonte": "https://geoftp.ibge.gov.br/organizacao_do_territorio/malhas_territoriais/malhas_municipais/municipio_2022/UFs/RO/RO_Municipios_2022.zip",
+    "sha256": "b534acaf48fea52096b96a99f7aa1a2cf39fde6bc41f6f2e038c84839172e7ce",
+    "geometrias": 52,
+    "ano": 2022
+  },
+  {
+    "arquivo": "AC_Municipios_2022.geojson",
+    "fonte": "https://geoftp.ibge.gov.br/organizacao_do_territorio/malhas_territoriais/malhas_municipais/municipio_2022/UFs/AC/AC_Municipios_2022.zip",
+    "sha256": "03510862d1e4d92ef0c8bbd7d0f75ae5682d30b2322d62d37911ed50a6eb2470",
+    "geometrias": 22,
+    "ano": 2022
+  },
+  {
+    "arquivo": "AM_Municipios_2022.geojson",
+    "fonte": "https://geoftp.ibge.gov.br/organizacao_do_territorio/malhas_territoriais/malhas_municipais/municipio_2022/UFs/AM/AM_Municipios_2022.zip",
+    "sha256": "761d52d220f2ab684f97652f4d559d4fda8fbdbc13317b24540220f15c0aa991",
+    "geometrias": 62,
+    "ano": 2022
+  },
+  {
+    "arquivo": "RR_Municipios_2022.geojson",
+    "fonte": "https://geoftp.ibge.gov.br/organizacao_do_territorio/malhas_territoriais/malhas_municipais/municipio_2022/UFs/RR/RR_Municipios_2022.zip",
+    "sha256": "ef2f6e2466e870ab393642d1ab14f00e6b84bdb0fb041164cd0bebd0982e2e26",
+    "geometrias": 15,
+    "ano": 2022
+  },
+  {
+    "arquivo": "PA_Municipios_2022.geojson",
+    "fonte": "https://geoftp.ibge.gov.br/organizacao_do_territorio/malhas_territoriais/malhas_municipais/municipio_2022/UFs/PA/PA_Municipios_2022.zip",
+    "sha256": "b5ce6e307290d195e32e5d90866c14d852e67fdb911ec0c75af7556aea539f86",
+    "geometrias": 144,
+    "ano": 2022
+  },
+  {
+    "arquivo": "AP_Municipios_2022.geojson",
+    "fonte": "https://geoftp.ibge.gov.br/organizacao_do_territorio/malhas_territoriais/malhas_municipais/municipio_2022/UFs/AP/AP_Municipios_2022.zip",
+    "sha256": "837839a2272defe92c4dffa2e9f6b2c173d994a7a67e377e744e5c0873827bbb",
+    "geometrias": 16,
+    "ano": 2022
+  },
+  {
+    "arquivo": "TO_Municipios_2022.geojson",
+    "fonte": "https://geoftp.ibge.gov.br/organizacao_do_territorio/malhas_territoriais/malhas_municipais/municipio_2022/UFs/TO/TO_Municipios_2022.zip",
+    "sha256": "ac288f311867b571e8ec4f01e51e10ba86999006ecd026bf537434c856847688",
+    "geometrias": 139,
+    "ano": 2022
+  },
+  {
+    "arquivo": "MA_Municipios_2022.geojson",
+    "fonte": "https://geoftp.ibge.gov.br/organizacao_do_territorio/malhas_territoriais/malhas_municipais/municipio_2022/UFs/MA/MA_Municipios_2022.zip",
+    "sha256": "d5e3edcd5effff0e1863f1b7b780b60ca35532c5853538d531a15593c7f40fc8",
+    "geometrias": 217,
+    "ano": 2022
+  },
+  {
+    "arquivo": "PI_Municipios_2022.geojson",
+    "fonte": "https://geoftp.ibge.gov.br/organizacao_do_territorio/malhas_territoriais/malhas_municipais/municipio_2022/UFs/PI/PI_Municipios_2022.zip",
+    "sha256": "08f7857890d90fde936e2d3011dfc63de6ddaf6366f18aaef5a4881b9dabc0eb",
+    "geometrias": 224,
+    "ano": 2022
+  },
+  {
+    "arquivo": "CE_Municipios_2022.geojson",
+    "fonte": "https://geoftp.ibge.gov.br/organizacao_do_territorio/malhas_territoriais/malhas_municipais/municipio_2022/UFs/CE/CE_Municipios_2022.zip",
+    "sha256": "ce18ef19e7d993b65a6b00ea7a4442e78ac53c827dadd71e81c208accb1dcf30",
+    "geometrias": 184,
+    "ano": 2022
+  },
+  {
+    "arquivo": "RN_Municipios_2022.geojson",
+    "fonte": "https://geoftp.ibge.gov.br/organizacao_do_territorio/malhas_territoriais/malhas_municipais/municipio_2022/UFs/RN/RN_Municipios_2022.zip",
+    "sha256": "a0caea4d441d70a6d14ee54c4f6c200b05ae3004a95d6b6199519c35289ce407",
+    "geometrias": 167,
+    "ano": 2022
+  },
+  {
+    "arquivo": "PB_Municipios_2022.geojson",
+    "fonte": "https://geoftp.ibge.gov.br/organizacao_do_territorio/malhas_territoriais/malhas_municipais/municipio_2022/UFs/PB/PB_Municipios_2022.zip",
+    "sha256": "2ee1a7ca918d0bb97eb8bdbbc6ba346158bf2ba58e5a8f49415215493fcc09a4",
+    "geometrias": 223,
+    "ano": 2022
+  },
+  {
+    "arquivo": "PE_Municipios_2022.geojson",
+    "fonte": "https://geoftp.ibge.gov.br/organizacao_do_territorio/malhas_territoriais/malhas_municipais/municipio_2022/UFs/PE/PE_Municipios_2022.zip",
+    "sha256": "7b78a21c9a430749260fbf6d86c75b4baddc8c719e6a05843877b56760581503",
+    "geometrias": 185,
+    "ano": 2022
+  },
+  {
+    "arquivo": "AL_Municipios_2022.geojson",
+    "fonte": "https://geoftp.ibge.gov.br/organizacao_do_territorio/malhas_territoriais/malhas_municipais/municipio_2022/UFs/AL/AL_Municipios_2022.zip",
+    "sha256": "8a4f915197250ac9267a1b9f812b016355f3e4547711508c44f36909d846f1c3",
+    "geometrias": 102,
+    "ano": 2022
+  },
+  {
+    "arquivo": "SE_Municipios_2022.geojson",
+    "fonte": "https://geoftp.ibge.gov.br/organizacao_do_territorio/malhas_territoriais/malhas_municipais/municipio_2022/UFs/SE/SE_Municipios_2022.zip",
+    "sha256": "b25e4b356a70ecf29b1aaa4016f0dfd00d6b93e859d049680ee2cc02cb5f684c",
+    "geometrias": 75,
+    "ano": 2022
+  },
+  {
+    "arquivo": "BA_Municipios_2022.geojson",
+    "fonte": "https://geoftp.ibge.gov.br/organizacao_do_territorio/malhas_territoriais/malhas_municipais/municipio_2022/UFs/BA/BA_Municipios_2022.zip",
+    "sha256": "6559f564071dec2d49e3c55061049190054ea71121cb02e2e6d9cbf8e9bc7c48",
+    "geometrias": 417,
+    "ano": 2022
+  },
+  {
+    "arquivo": "MG_Municipios_2022.geojson",
+    "fonte": "https://geoftp.ibge.gov.br/organizacao_do_territorio/malhas_territoriais/malhas_municipais/municipio_2022/UFs/MG/MG_Municipios_2022.zip",
+    "sha256": "3d292889fbd2cbe9dcfd8b3fbbccbd565226eda9dceddb82ec9a89e28aee520b",
+    "geometrias": 853,
+    "ano": 2022
+  },
+  {
+    "arquivo": "ES_Municipios_2022.geojson",
+    "fonte": "https://geoftp.ibge.gov.br/organizacao_do_territorio/malhas_territoriais/malhas_municipais/municipio_2022/UFs/ES/ES_Municipios_2022.zip",
+    "sha256": "00be0ada73a9b13157b704bdae5f7647ae632a5e0209bd5ae62b22e782ef2611",
+    "geometrias": 78,
+    "ano": 2022
+  },
+  {
+    "arquivo": "RJ_Municipios_2022.geojson",
+    "fonte": "https://geoftp.ibge.gov.br/organizacao_do_territorio/malhas_territoriais/malhas_municipais/municipio_2022/UFs/RJ/RJ_Municipios_2022.zip",
+    "sha256": "2158c211288424e6b907f2c7fce95cea5e6decf0038cff748508d4a83fdb364f",
+    "geometrias": 92,
+    "ano": 2022
+  },
+  {
+    "arquivo": "SP_Municipios_2022.geojson",
+    "fonte": "https://geoftp.ibge.gov.br/organizacao_do_territorio/malhas_territoriais/malhas_municipais/municipio_2022/UFs/SP/SP_Municipios_2022.zip",
+    "sha256": "341664fdb610df9b92a8f01546e1a83474135cf686c4dcf6c2e0ea91552b0013",
+    "geometrias": 645,
+    "ano": 2022
+  },
+  {
+    "arquivo": "PR_Municipios_2022.geojson",
+    "fonte": "https://geoftp.ibge.gov.br/organizacao_do_territorio/malhas_territoriais/malhas_municipais/municipio_2022/UFs/PR/PR_Municipios_2022.zip",
+    "sha256": "16df2b4fbac25150a2d8c0f794a9b495df70b711c5b4ab231e2c8fe03a9fcc2a",
+    "geometrias": 399,
+    "ano": 2022
+  },
+  {
+    "arquivo": "SC_Municipios_2022.geojson",
+    "fonte": "https://geoftp.ibge.gov.br/organizacao_do_territorio/malhas_territoriais/malhas_municipais/municipio_2022/UFs/SC/SC_Municipios_2022.zip",
+    "sha256": "c30bdfced3bca52ba733160a81861d399c5ccde85c89531aa6f2a3ac5935f529",
+    "geometrias": 295,
+    "ano": 2022
+  },
+  {
+    "arquivo": "RS_Municipios_2022.geojson",
+    "fonte": "https://geoftp.ibge.gov.br/organizacao_do_territorio/malhas_territoriais/malhas_municipais/municipio_2022/UFs/RS/RS_Municipios_2022.zip",
+    "sha256": "93051c815e4451a60187ed25ab412e507a0504142c0c381f6f2a6cd5cf93eed7",
+    "geometrias": 497,
+    "ano": 2022
+  },
+  {
+    "arquivo": "MS_Municipios_2022.geojson",
+    "fonte": "https://geoftp.ibge.gov.br/organizacao_do_territorio/malhas_territoriais/malhas_municipais/municipio_2022/UFs/MS/MS_Municipios_2022.zip",
+    "sha256": "91738d94c4b7e01a942066ee8d21c05e330052aa8b3784db4da6d0037dbaf987",
+    "geometrias": 79,
+    "ano": 2022
+  },
+  {
+    "arquivo": "MT_Municipios_2022.geojson",
+    "fonte": "https://geoftp.ibge.gov.br/organizacao_do_territorio/malhas_territoriais/malhas_municipais/municipio_2022/UFs/MT/MT_Municipios_2022.zip",
+    "sha256": "146c77f1e2d46a54fca6fe737a2efab748adb5d2e706af7c87d80567cfc3b29e",
+    "geometrias": 141,
+    "ano": 2022
+  },
+  {
+    "arquivo": "GO_Municipios_2022.geojson",
+    "fonte": "https://geoftp.ibge.gov.br/organizacao_do_territorio/malhas_territoriais/malhas_municipais/municipio_2022/UFs/GO/GO_Municipios_2022.zip",
+    "sha256": "21d0d9cf95933db828091eef4862c71679f4182a166d81259ff2149b7b24c28c",
+    "geometrias": 246,
+    "ano": 2022
+  },
+  {
+    "arquivo": "DF_Municipios_2022.geojson",
+    "fonte": "https://geoftp.ibge.gov.br/organizacao_do_territorio/malhas_territoriais/malhas_municipais/municipio_2022/UFs/DF/DF_Municipios_2022.zip",
+    "sha256": "7b6f72a2ef0aa80153a7afe499633bb4817ccc4a5dff2d5b59fc2b02bbc3eb30",
+    "geometrias": 1,
+    "ano": 2022
+  }
+]
