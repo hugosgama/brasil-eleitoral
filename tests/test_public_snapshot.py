@@ -88,3 +88,17 @@ class ReconciliationTest(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError,'divergência'): export((root/'data/gold/eleitoral.sqlite').resolve(),out)
                 self.assertEqual(previous,(out/'perfil.csv').read_bytes())
             finally: c.close()
+
+class AuditedDeduplicationTest(unittest.TestCase):
+    def test_exact_duplicates_are_audited(self):
+        with tempfile.TemporaryDirectory() as td:
+            root=Path(td); f=root/'perfil.csv'
+            header='AA_ELEICAO;SG_UF;CD_MUNICIPIO;NM_MUNICIPIO;NR_ZONA;DS_GENERO;DS_FAIXA_ETARIA;DS_GRAU_ESCOLARIDADE;DS_RACA_COR;QT_ELEITORES\n'
+            row='2024;RJ;60011;RIO DE JANEIRO;1;FEMININO;25 A 29;SUPERIOR;PARDA;10\n'
+            f.write_text(header+row+row+row.replace(';10',';11'),encoding='latin-1')
+            c=p.connect(root)
+            try:
+                p.ingest(c,root,f,'perfil',2024,'fixture',deduplicate_exact=True)
+                self.assertEqual(c.execute('SELECT SUM(eleitores) FROM silver_perfil').fetchone()[0],21)
+                self.assertEqual(c.execute('SELECT lidas,inseridas,duplicadas,medida_lida,medida_inserida FROM qualidade_perfil').fetchone(),(3,2,1,31,21))
+            finally: c.close()
