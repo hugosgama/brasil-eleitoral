@@ -1,0 +1,23 @@
+{
+  "status": "OK",
+  "fonte": "https://www.ispdados.rj.gov.br/Arquivos/BaseMunicipioMensal.csv",
+  "sha256": "8e2428062a6f7510256da7cc9112be67afdaf4b97d1a71f089d388f88cb63f06",
+  "anos": [
+    2014,
+    2015,
+    2016,
+    2017,
+    2018,
+    2019,
+    2020,
+    2021,
+    2022,
+    2023,
+    2024,
+    2025
+  ],
+  "municipios": 92,
+  "linhas": 6624,
+  "codigos_fora_do_universo": [],
+  "observacoes": "Anos completos; contagens registradas, não risco individual; validação de cobertura e integridade, não auditoria independente."
+}
