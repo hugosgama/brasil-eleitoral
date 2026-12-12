@@ -136,6 +136,9 @@ def parquet(root):
                 # Stream chunks into DuckDB, including empty tables with declared types.
                 types={'INTEGER':'BIGINT','REAL':'DOUBLE','TEXT':'VARCHAR','INT':'BIGINT','':'VARCHAR'}
                 declared={r[1]:types.get(r[2].upper(),'VARCHAR') for r in s.execute(f'PRAGMA table_info({t})')}
+                for col in cols:
+                    if col in ('ano','turno','zona','linha','linhas','eleitores','votos'): declared[col]='BIGINT'
+                    if col in ('valor','variacao_4_anos_pct'): declared[col]='DOUBLE'
                 d.execute('CREATE OR REPLACE TABLE stage ('+','.join('"'+col+'" '+declared[col] for col in cols)+')')
                 while rows:=cur.fetchmany(50000):
                     frame=pd.DataFrame.from_records(rows,columns=cols)
