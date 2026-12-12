@@ -22,5 +22,6 @@
   "cargos_ausentes": [],
   "medidas_obrigatorias_ausentes": 0,
   "candidaturas_medida_ausente": 0,
-  "status": "OK"
+  "status": "ERRO_TECNICO",
+  "motivo": "Agregados aprovados ausentes"
 }
