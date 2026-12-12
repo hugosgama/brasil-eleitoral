@@ -48,7 +48,8 @@ def aggregate(con,raw,table,mapping,measures,year,audit=None,optional=()):
                     if missing: raise ValueError(f'{name}: colunas ausentes: {sorted(missing)}; disponíveis: {list(chunk.columns)}')
                     d=chunk[list(mapping)].rename(columns=mapping)
                     if not (d.ano==str(year)).all(): raise ValueError('Ano divergente')
-                    if not d.uf.isin(p.UF).all(): raise ValueError('UF inválida')
+                    if not d.uf.isin(p.UF).all():
+                        raise ValueError(f'UF inválida em {name}: {d.loc[~d.uf.isin(p.UF),"uf"].value_counts().to_dict()}')
                     for k in ('ano','eleicao','turno','cargo_id','codigo_tse'):
                         if not d[k].str.fullmatch(r'-?\d+').all(): raise ValueError(f'Código inválido: {k}')
                         d[k]=d[k].map(lambda x:str(int(x)))
@@ -129,12 +130,14 @@ def run(year,out):
         con.execute("UPDATE check_votes SET observado=0,diferenca=0 WHERE observado IS NULL AND referencia=0 AND linhas_candidato IS NULL")
         bad=con.execute("SELECT COUNT(*) FROM check_votes WHERE observado IS NULL OR referencia IS NULL OR diferenca<>0").fetchone()[0]
         print('Divergências por UF/cargo:',con.execute("SELECT uf,cargo_id,COUNT(*) FROM check_votes WHERE observado IS NULL OR referencia IS NULL OR diferenca<>0 GROUP BY ALL ORDER BY 3 DESC").fetchall(),flush=True)
-        turnout_bad=con.execute("SELECT COUNT(*) FROM d_gold WHERE aptos IS NULL OR comparecimento IS NULL OR abstencoes IS NULL OR aptos<>comparecimento+abstencoes").fetchone()[0]
-        con.execute("COPY (SELECT ano,eleicao,turno,cargo_id,uf,codigo_tse,aptos,comparecimento,abstencoes,eleitores_secoes_nao_instaladas,aptos-comparecimento-abstencoes AS diferenca FROM d_gold WHERE aptos IS NULL OR comparecimento IS NULL OR abstencoes IS NULL OR aptos<>comparecimento+abstencoes) TO ? (FORMAT CSV,HEADER)",[str(out/f'quality_comparecimento_{year}.csv')])
+        turnout_bad=con.execute("SELECT COUNT(*) FROM d_gold WHERE aptos IS NULL OR comparecimento IS NULL OR abstencoes IS NULL OR (aptos-comparecimento-abstencoes <> COALESCE(eleitores_secoes_nao_instaladas,0))").fetchone()[0]
+        con.execute("COPY (SELECT ano,eleicao,turno,cargo_id,uf,codigo_tse,aptos,comparecimento,abstencoes,eleitores_secoes_nao_instaladas,aptos-comparecimento-abstencoes AS diferenca FROM d_gold WHERE aptos IS NULL OR comparecimento IS NULL OR abstencoes IS NULL OR (aptos-comparecimento-abstencoes <> COALESCE(eleitores_secoes_nao_instaladas,0))) TO ? (FORMAT CSV,HEADER)",[str(out/f'quality_comparecimento_{year}.csv')])
+        explained=con.execute("SELECT COUNT(*) FROM d_gold WHERE eleitores_secoes_nao_instaladas>0 AND aptos-comparecimento-abstencoes=eleitores_secoes_nao_instaladas").fetchone()[0]
+        con.execute("COPY (SELECT ano,eleicao,turno,cargo_id,uf,codigo_tse,aptos,comparecimento,abstencoes,eleitores_secoes_nao_instaladas FROM d_gold WHERE eleitores_secoes_nao_instaladas>0 AND aptos-comparecimento-abstencoes=eleitores_secoes_nao_instaladas) TO ? (FORMAT CSV,HEADER)",[str(out/f'quality_secoes_nao_instaladas_{year}.csv')])
         con.execute("COPY check_votes TO ? (FORMAT CSV,HEADER)",[str(out/f'quality_{year}.csv')])
         con.execute("""COPY (SELECT ano,uf,COUNT(*) chaves_total,COUNT(*) FILTER(WHERE observado IS NOT NULL AND referencia IS NOT NULL AND diferenca=0) chaves_conciliadas,COUNT(*) FILTER(WHERE observado IS NULL OR referencia IS NULL OR diferenca<>0) chaves_pendentes,COUNT(*) FILTER(WHERE observado IS NULL) sem_votacao_nominal,COALESCE(SUM(referencia) FILTER(WHERE observado IS NULL),0) votos_referencia_sem_distribuicao,ROUND(100.0*COUNT(*) FILTER(WHERE observado IS NOT NULL AND referencia IS NOT NULL AND diferenca=0)/COUNT(*),4) percentual_conciliado,CASE WHEN COUNT(*) FILTER(WHERE observado IS NULL OR referencia IS NULL OR diferenca<>0)=0 THEN 'OK' ELSE 'PENDENTE' END status FROM check_votes GROUP BY ano,uf ORDER BY uf) TO ? (FORMAT CSV,HEADER)""",[str(out/f'quality_uf_{year}.csv')])
         total=con.execute('SELECT COUNT(*) FROM check_votes').fetchone()[0]
-        manifest={'ano':year,'linhas_votos':a,'linhas_apuracao':b,'chaves_total':total,'chaves_conciliadas':total-bad,'divergencias_nominais':bad,'divergencias_comparecimento':turnout_bad,'sentinelas':audit,'fontes':{k:{'url':v[1],'sha256':v[2]} for k,v in inputs.items()}}
+        manifest={'ano':year,'linhas_votos':a,'linhas_apuracao':b,'chaves_total':total,'chaves_conciliadas':total-bad,'divergencias_nominais':bad,'divergencias_comparecimento':turnout_bad,'chaves_explicadas_secoes_nao_instaladas':explained,'sentinelas':audit,'fontes':{k:{'url':v[1],'sha256':v[2]} for k,v in inputs.items()}}
         # Require national coverage of every domestic UF in scope.
         ufs={r[0] for r in con.execute('SELECT DISTINCT uf FROM d_gold').fetchall()}
         expected=p.UF-{'ZZ'}-({'DF'} if year%4==0 else set())
