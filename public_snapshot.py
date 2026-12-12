@@ -22,9 +22,21 @@ def export(db,out):
             if not rows: continue
             if name=='perfil':
                 for year in {r['ano'] for r in rows}:
-                    ufs={r['uf'] for r in rows if r['ano']==year}
+                    ref=c.execute('SELECT tipo,eleitores FROM gold_nacional WHERE ano=?',(year,)).fetchone()
+                    if ref is None: raise ValueError(f'Perfil {year} incompleto: sem referência oficial')
                     expected=set('AC AL AP AM BA CE DF ES GO MA MT MS MG PA PB PR PE PI RJ RN RS RO RR SC SP SE TO'.split())
+                    if ref['tipo']=='Municipal': expected-={'DF'}
+                    ufs={r['uf'] for r in rows if r['ano']==year}
                     if not expected.issubset(ufs): raise ValueError(f'Perfil {year} incompleto: {sorted(expected-ufs)}')
+                    # Municipal elections exclude DF and overseas; general elections include ZZ.
+                    allowed=expected | ({'ZZ'} if ref['tipo']=='Geral' else set())
+                    scoped=[r for r in rows if r['ano']==year and r['uf'] in allowed]
+                    totals={dim:sum(r['eleitores'] for r in scoped if r['dimensao']==dim)
+                            for dim in ('genero','idade','escolaridade','raca')}
+                    print(f'Perfil {year}: totais por dimensão {totals}; referência {ref["eleitores"]}',flush=True)
+                    if any(v!=ref['eleitores'] for v in totals.values()):
+                        raise ValueError(f'Perfil {year}: divergência do total oficial; publicação bloqueada')
+                    rows=[r for r in rows if r['ano']!=year or r['uf'] in allowed]
             target=out/(name+'.csv')
             partition=lambda r: tuple(str(r[k]) for k in keys)
             replaced={partition(r) for r in rows}
