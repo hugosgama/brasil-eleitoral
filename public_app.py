@@ -3,6 +3,7 @@ from pathlib import Path
 import pandas as pd
 import altair as alt
 import streamlit as st
+from dashboard_analytics import results, census_map
 
 ROOT=Path(__file__).resolve().parent
 st.set_page_config(page_title='Brasil Eleitoral',page_icon='📊',layout='wide')
@@ -69,7 +70,7 @@ st.caption('OBSERVATÓRIO DE DADOS PÚBLICOS  /  BRASIL • RIO DE JANEIRO')
 st.title('Brasil Eleitoral')
 st.write('Explore a evolução do eleitorado e o contexto demográfico do Brasil com dados oficiais, filtros e metodologia transparente.')
 st.sidebar.header('Explorar')
-page=st.sidebar.radio('Seção',['Visão geral','Perfil eleitoral','Censo e territórios','Rio de Janeiro','Fontes e qualidade'],label_visibility='collapsed')
+page=st.sidebar.radio('Seção',['Visão geral','Resultados eleitorais','Perfil eleitoral','Censo e territórios','Rio de Janeiro','Fontes e qualidade'],label_visibility='collapsed')
 st.sidebar.markdown('---')
 st.sidebar.caption('Dados históricos, não apuração em tempo real. Os recortes eleitorais e censitários têm universos distintos.')
 st.sidebar.markdown('[Código e documentação](https://github.com/hugosgama/brasil-eleitoral)')
@@ -110,6 +111,9 @@ if page=='Visão geral':
     c2.metric('Anos de perfil eleitoral',str(profile.ano.nunique()) if not profile.empty else '0')
     c3.metric('Fontes com dados publicados',str(1+int(not population.empty)))
     if profile.empty: st.info('Perfil por UF: publicação condicionada à reconciliação com os totais oficiais. Ausência de dados não significa zero.')
+
+elif page=='Resultados eleitorais':
+    results(UF,fmt,pct,bars,csv_table)
 
 elif page=='Perfil eleitoral':
     st.subheader('02  |  Perfil do eleitorado')
@@ -155,6 +159,7 @@ elif page=='Censo e territórios':
         matches=q[q.local.str.contains(term,case=False,regex=False)] if term else q
         csv_table(matches[['territorio','municipio','estado','regiao','valor','referencia']],'censo_municipios')
         st.caption('Fonte: SIDRA/IBGE, tabela 4714. População residente não corresponde ao eleitorado.')
+        census_map(q,UF)
 
 elif page=='Rio de Janeiro':
     st.subheader('04  |  Rio de Janeiro em foco')
@@ -189,6 +194,8 @@ else:
     status=pd.DataFrame([
         ['TSE · Série nacional','Disponível' if not series.empty else 'Pendente','Totais por eleição'],
         ['TSE · Perfil por UF','Disponível' if not profile.empty else 'Pendente','Reconciliação obrigatória'],
+        ['TSE · Resultados eleitorais','Disponível' if any((ROOT/'public_data'/'results').glob('votos_uf_*.parquet')) else 'Pendente','Votação e apuração por cargo/turno'],
+        ['IBGE · Malhas 2022','Disponível' if (ROOT/'public_data'/'maps'/'manifest.json').exists() else 'Pendente','Polígonos simplificados'],
         ['IBGE · Censo 2022','Disponível' if not population.empty else 'Pendente','População residente'],
         ['FGV CPDOC','Pendente','Importação histórica'],
         ['Base dos Dados','Pendente','Importação e validação'],
