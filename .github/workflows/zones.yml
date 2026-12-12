@@ -1,0 +1,39 @@
+name: Granularidade eleitoral por zona
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/zones.yml','build_zones.py','public_data/eleitorado_municipal.csv']
+permissions:
+  contents: write
+concurrency:
+  group: zones-publish
+  cancel-in-progress: false
+jobs:
+  zones:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          python - <<'PY'
+          import csv,subprocess,sys
+          with open('public_data/eleitorado_municipal.csv') as f:
+              years=sorted({int(r['ano']) for r in csv.DictReader(f)})
+          for year in years: subprocess.run([sys.executable,'build_zones.py','--ano',str(year)],check=True)
+          PY
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public_data/zones
+          if ! git diff --cached --quiet; then
+            git commit -m "data: eleitorado e perfil por zona reconciliados"
+            git pull --rebase origin main
+            git push origin HEAD:main
+          fi
+      - run: python -c "import json,pathlib; m=[json.loads(p.read_text()) for p in pathlib.Path('public_data/zones').glob('manifest_*.json')]; assert m and all(x['status']=='OK' for x in m)"
