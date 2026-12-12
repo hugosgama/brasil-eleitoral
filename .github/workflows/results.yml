@@ -9,7 +9,7 @@ on:
         default: 'todos'
   push:
     branches: [main]
-    paths: ['.github/workflows/results.yml']
+    paths: ['.github/workflows/results.yml', 'build_results.py', 'publish_results.py']
 permissions:
   contents: read
 concurrency:
@@ -83,10 +83,18 @@ jobs:
             git push origin HEAD:main
           fi
       - name: Sinalizar resultados não conciliados
+        env:
+          REQUESTED: ${{ inputs.ano || 'todos' }}
         run: |
           python - <<'PY'
-          import json
+          import json,os
           from pathlib import Path
-          manifests=[json.loads(f.read_text()) for f in Path('reconciliation_results').glob('manifest_*.json')]
-          assert manifests and all(m.get('status')=='OK' for m in manifests), manifests
+          years=[2018,2020,2022,2024,2026] if os.environ['REQUESTED']=='todos' else [int(os.environ['REQUESTED'])]
+          failures=[]
+          for year in years:
+              fresh=Path(f'reconciliation_results/manifest_{year}.json')
+              published=Path(f'public_data/results/manifest_{year}.json')
+              if not fresh.exists() or not published.exists() or json.loads(published.read_text()).get('status')!='OK': failures.append(year)
+          assert not failures, failures
+          PY
           PY
