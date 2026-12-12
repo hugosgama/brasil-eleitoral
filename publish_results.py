@@ -20,7 +20,7 @@ for f in SRC.glob('manifest_*.json'):
             for p in paths: shutil.copy2(p,OUT/p.name)
     (OUT/f.name).write_text(json.dumps(m,ensure_ascii=False,indent=2),encoding='utf-8')
 summary=[]
-for y in (2018,2020,2022,2024,2026):
+for y in range(1994,2027,2):
     f=OUT/f'manifest_{y}.json'
     m=json.loads(f.read_text()) if f.exists() else {}
     total=m.get('chaves_total')
