@@ -13,8 +13,12 @@ DETAIL=dict(zip(['QT_APTOS','QT_COMPARECIMENTO','QT_ABSTENCOES','QT_VOTOS_BRANCO
 def files(z):
     names=[n for n in z.namelist() if n.lower().endswith('.csv') and not Path(n).name.lower().startswith('leiame')]
     suf=lambda n: Path(n).stem.split('_')[-1].upper()
-    national=[n for n in names if suf(n) in ('BR','BRASIL')]
+    national=[n for n in names if suf(n)=='BRASIL'] or [n for n in names if suf(n)=='BR']
     regional=[n for n in names if suf(n) in p.UF]
+    # National and regional mirrors must not be concatenated. Prefer complete state coverage.
+    expected=p.UF-{'ZZ'}
+    if len({suf(n) for n in regional})==len(regional) and (expected-{'DF'}).issubset({suf(n) for n in regional}):
+        return regional
     if len(national)==1: return national
     if regional and len({suf(n) for n in regional})==len(regional): return regional
     if len(names)==1: return names
@@ -32,6 +36,9 @@ def aggregate(con,raw,table,mapping,measures,year):
                     d=chunk[list(mapping)].rename(columns=mapping)
                     if not (d.ano==str(year)).all(): raise ValueError('Ano divergente')
                     if not d.uf.isin(p.UF).all(): raise ValueError('UF inválida')
+                    for k in ('ano','eleicao','turno','cargo_id','codigo_tse'):
+                        if not d[k].str.fullmatch(r'-?\d+').all(): raise ValueError(f'Código inválido: {k}')
+                        d[k]=d[k].map(lambda x:str(int(x)))
                     for m in measures:
                         d[m]=pd.to_numeric(d[m],errors='raise').astype('int64')
                         # Alguns leiautes usam -1/-3 para não aplicável; não converter sem regra.
@@ -71,6 +78,7 @@ def run(year,out):
         # Absence of candidate rows for an official zero is a valid zero, not a missing positive total.
         con.execute("UPDATE check_votes SET observado=0,diferenca=0 WHERE observado IS NULL AND referencia=0")
         bad=con.execute("SELECT COUNT(*) FROM check_votes WHERE observado IS NULL OR referencia IS NULL OR diferenca<>0").fetchone()[0]
+        print('Divergências por UF/cargo:',con.execute("SELECT uf,cargo_id,COUNT(*) FROM check_votes WHERE observado IS NULL OR referencia IS NULL OR diferenca<>0 GROUP BY ALL ORDER BY 3 DESC").fetchall(),flush=True)
         turnout_bad=con.execute("SELECT COUNT(*) FROM d_gold WHERE aptos<>comparecimento+abstencoes").fetchone()[0]
         con.execute("COPY check_votes TO ? (FORMAT CSV,HEADER)",[str(out/f'quality_{year}.csv')])
         manifest={'ano':year,'linhas_votos':a,'linhas_apuracao':b,'divergencias_nominais':bad,'divergencias_comparecimento':turnout_bad,'fontes':{k:{'url':v[1],'sha256':v[2]} for k,v in inputs.items()}}
