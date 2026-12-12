@@ -1,14 +1,25 @@
 """Contexto territorial: fontes independentes, sem inferência de voto por grupo."""
-import argparse,hashlib,io,json
+import argparse,hashlib,io,json,time
 from pathlib import Path
 from urllib.request import urlopen,Request
+from urllib.error import URLError,HTTPError
 import pandas as pd
 ROOT=Path(__file__).resolve().parent
 OUT=ROOT/'public_data'/'context'
 SIDRA='https://apisidra.ibge.gov.br/values'
 ISP='https://www.ispdados.rj.gov.br/Arquivos/BaseMunicipioMensal.csv'
 def fetch(url):
-    with urlopen(Request(url,headers={'User-Agent':'BrasilEleitoral/4.0'}),timeout=120) as r:return r.read()
+    for attempt in range(3):
+        try:
+            with urlopen(Request(url,headers={'User-Agent':'BrasilEleitoral/4.1','Accept':'*/*'}),timeout=90) as r:
+                data=r.read()
+                if not data:raise ValueError('Resposta vazia')
+                return data
+        except (URLError,TimeoutError,ConnectionError) as exc:
+            if isinstance(exc,HTTPError) and exc.code not in (408,429,500,502,503,504):raise
+            if attempt==2:raise
+            print(f'Tentativa {attempt+1} falhou: {url}: {exc}',flush=True)
+            time.sleep(5*(attempt+1))
 def ibge():
     pop=pd.read_csv(ROOT/'public_data/populacao.csv',dtype={'territorio':str})
     expected={1:{'1'},2:set('1 2 3 4 5'.split()),3:set(pop.territorio.str[:2]),6:set(pop.territorio)}
@@ -26,7 +37,7 @@ def ibge():
                 k=r['D1C']
                 if k in seen:raise ValueError(f'Duplicata {label} {k}')
                 seen.add(k)
-                if r['MC']!='2' and label.startswith('Taxa') and r['MN']!='%':raise ValueError('Unidade inesperada')
+                if label.startswith('Taxa') and r['MN'] not in ('%','Percentual'):raise ValueError(f'Unidade inesperada: {r["MN"]}')
                 if not r['D2C']==str(var):raise ValueError('Variável inesperada')
                 value=pd.to_numeric(r['V'],errors='coerce')
                 if pd.isna(value) or value<0 or (unit=='%' and value>100):raise ValueError(f'Medida inválida {label} {k}')
@@ -60,6 +71,8 @@ def isp():
     pop=pd.read_csv(ROOT/'public_data/populacao.csv',dtype={'territorio':str})
     expected=set(pop[pop.territorio.str.startswith('33')].territorio)
     # Only official IBGE municipality identifiers; never join on spelling.
+    excluded=sorted(set(d.codigo.dropna())-expected)
+    print('Códigos fora do universo municipal do RJ:',excluded,flush=True)
     d=d[d.codigo.isin(expected)].copy()
     d['ano']=pd.to_numeric(d.ano,errors='raise').astype(int);d['mes']=pd.to_numeric(d.mes,errors='raise').astype(int)
     d=d[d.ano>=2014]
@@ -74,9 +87,9 @@ def isp():
             if q[c].isna().any():continue
             for k,g in q.groupby('codigo'):
                 rows.append(dict(ano=int(year),codigo=k,indicador=label,valor=int(g[c].sum()),unidade='Registros / vítimas conforme ISP',fonte=ISP))
-    if not rows:raise ValueError('Nenhum ano completo e válido')
+    if not rows:raise ValueError('Nenhum ano completo e válido; conferir códigos municipais e meses')
     out=pd.DataFrame(rows);out.to_csv(OUT/'isp.csv',index=False)
-    (OUT/'isp_manifest.json').write_text(json.dumps(dict(status='OK',fonte=ISP,sha256=hashlib.sha256(raw).hexdigest(),anos=sorted(out.ano.unique().tolist()),municipios=len(expected),linhas=len(out),observacoes='Anos completos; contagens registradas, não risco individual; validação de cobertura e integridade, não auditoria independente.'),ensure_ascii=False,indent=2))
+    (OUT/'isp_manifest.json').write_text(json.dumps(dict(status='OK',fonte=ISP,sha256=hashlib.sha256(raw).hexdigest(),anos=sorted(out.ano.unique().tolist()),municipios=len(expected),linhas=len(out),codigos_fora_do_universo=excluded,observacoes='Anos completos; contagens registradas, não risco individual; validação de cobertura e integridade, não auditoria independente.'),ensure_ascii=False,indent=2))
     print('ISP',len(out),flush=True)
 if __name__=='__main__':
     OUT.mkdir(parents=True,exist_ok=True)
