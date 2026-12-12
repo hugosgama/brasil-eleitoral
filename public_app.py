@@ -3,7 +3,6 @@ from pathlib import Path
 import pandas as pd
 import altair as alt
 import streamlit as st
-from dashboard_analytics import results, census_map
 from integrated_explorer import integrated
 
 ROOT=Path(__file__).resolve().parent
@@ -96,6 +95,10 @@ st.caption('OBSERVATÓRIO DE DADOS PÚBLICOS  /  BRASIL • RIO DE JANEIRO')
 st.title('Brasil Eleitoral')
 st.write('Explore a história eleitoral brasileira, resultados validados e contexto demográfico com dados oficiais, mapas e metodologia transparente.')
 st.sidebar.header('Explorar')
+# Reattach filter values so visiting a non-analytic page does not discard the shared context.
+for key in list(st.session_state):
+    if key.startswith('ix_') and key not in ('ix_reset','ix_drill_btn','ix_approved','ix_rio_capital'):
+        st.session_state[key]=st.session_state[key]
 page=st.sidebar.radio('Seção',['Visão geral','Exploração integrada','Resultados eleitorais','Acervo histórico','Perfil eleitoral','Censo e territórios','Rio de Janeiro','Fontes e qualidade'],label_visibility='collapsed',key='nav_page')
 st.sidebar.markdown('---')
 st.sidebar.caption('Dados históricos, não apuração em tempo real. Os recortes eleitorais e censitários têm universos distintos.')
@@ -107,6 +110,7 @@ if not coverage.empty:
 if page=='Visão geral':
     def open_explorer(): st.session_state.nav_page='Exploração integrada'
     st.button('Abrir exploração integrada',on_click=open_explorer,key='open_explorer')
+    st.caption('A visão geral é nacional. Para KPIs filtrados por município ou zona, use a exploração integrada; o recorte é preservado ao retornar.')
     st.subheader('01  |  Evolução do eleitorado')
     if series.empty: st.warning('Série nacional indisponível.')
     else:
@@ -160,11 +164,8 @@ if page=='Visão geral':
         csv_table(history,'cobertura_historica_completa')
 
 
-elif page=='Exploração integrada':
-    integrated(UF,population,profile,municipal,history,fmt,pct,bars,csv_table)
-
-elif page=='Resultados eleitorais':
-    results(UF,fmt,pct,bars,csv_table)
+elif page in ('Exploração integrada','Resultados eleitorais','Perfil eleitoral','Censo e territórios','Rio de Janeiro'):
+    integrated(UF,population,profile,municipal,history,fmt,pct,bars,csv_table,focus=page)
 
 elif page=='Acervo histórico':
     st.subheader('Acervo histórico de eleições brasileiras')
@@ -208,79 +209,6 @@ elif page=='Acervo histórico':
             csv_table(d[d.ano==year],'bronze_historica') if year<1994 else st.caption('Relatório de aquisição Bronze dedicado aos anos anteriores a 1994.')
     else: st.info('Inventário de recursos em processamento.')
     st.caption('1992 e demais anos ausentes do catálogo principal precisam de fontes complementares; não preencher lacunas com dados de outra eleição.')
-
-elif page=='Perfil eleitoral':
-    st.subheader('02  |  Perfil do eleitorado')
-    if profile.empty: st.info('Ainda não há perfil eleitoral reconciliado para publicação. Consulte a seção Fontes e qualidade.')
-    else:
-        cols=st.columns(3)
-        with cols[0]: year=st.selectbox('Ano',sorted(profile.ano.unique()),key='perfil_year')
-        p=profile[profile.ano==year]
-        with cols[1]: uf=st.selectbox('UF',['Brasil']+sorted(p.uf.unique()),format_func=lambda x: UF_NAME.get(x,x))
-        with cols[2]: dim=st.selectbox('Dimensão',list(DIM))
-        q=p[p.dimensao==DIM[dim]]
-        if uf!='Brasil': q=q[q.uf==uf]
-        q=q.groupby('categoria',as_index=False).eleitores.sum().sort_values('eleitores',ascending=False)
-        total=q.eleitores.sum()
-        if q.empty or total<=0: st.info('Sem dados no recorte.')
-        else:
-            q['participacao_pct']=100*q.eleitores/total
-            a,b=st.columns(2);a.metric('Eleitores no recorte',fmt(total));b.metric('Categorias',len(q))
-            bars(q,'categoria','eleitores','Eleitores')
-            csv_table(q,'perfil_'+DIM[dim])
-            st.caption('Fonte: TSE. Distribuições marginais; não somar dimensões. Não é possível inferir voto individual.')
-
-elif page=='Censo e territórios':
-    st.subheader('03  |  População residente — Censo 2022')
-    if population.empty: st.info('Aguardando dados SIDRA validados.')
-    else:
-        a,b=st.columns(2)
-        with a: regiao=st.selectbox('Região',['Brasil']+sorted(population.regiao.dropna().unique()))
-        p=population if regiao=='Brasil' else population[population.regiao==regiao]
-        with b: estado=st.selectbox('Estado',['Todos']+sorted(p.estado.dropna().unique()))
-        q=p if estado=='Todos' else p[p.estado==estado]
-        total=q.valor.sum()
-        x,y,z=st.columns(3);x.metric('População residente',fmt(total));y.metric('Municípios',fmt(q.territorio.nunique()))
-        z.metric('Participação no Brasil',pct(total/population.valor.sum()*100))
-        if estado=='Todos':
-            d=q.groupby('estado',as_index=False).valor.sum().sort_values('valor',ascending=False)
-            st.markdown('**População por estado**')
-            bars(d,'estado','valor','Habitantes')
-        else:
-            st.markdown('**Municípios mais populosos no recorte**')
-            bars(q.sort_values('valor',ascending=False),'local','valor','Habitantes',limit=15)
-        term=st.text_input('Pesquisar município pelo nome ou código IBGE',key='search')
-        matches=q[q.local.str.contains(term,case=False,regex=False)] if term else q
-        csv_table(matches[['territorio','municipio','estado','regiao','valor','referencia']],'censo_municipios')
-        st.caption('Fonte: SIDRA/IBGE, tabela 4714. População residente não corresponde ao eleitorado.')
-        census_map(q,UF)
-
-elif page=='Rio de Janeiro':
-    st.subheader('04  |  Rio de Janeiro em foco')
-    if population.empty: st.info('Aguardando dados censitários.')
-    else:
-        rj=population[population.uf=='RJ'].sort_values('valor',ascending=False)
-        capital=rj[rj.territorio=='3304557']
-        total=rj.valor.sum()
-        a,b,c=st.columns(3);a.metric('População do estado (2022)',fmt(total));b.metric('Municípios',fmt(rj.territorio.nunique()))
-        c.metric('População da capital (2022)',fmt(capital.valor.iloc[0]) if not capital.empty else '—')
-        st.markdown('**Municípios mais populosos**')
-        bars(rj,'local','valor','Habitantes',limit=15)
-        chosen=st.selectbox('Detalhar município',rj.local.tolist(),key='rj_mun')
-        d=rj[rj.local==chosen]
-        if not d.empty: st.metric('População residente no município',fmt(d.valor.iloc[0]))
-        csv_table(rj[['territorio','municipio','valor','referencia']],'censo_rj')
-    st.divider()
-    st.markdown('**Eleitorado e território**')
-    if profile.empty or not (profile.uf=='RJ').any():
-        st.info('Perfil do eleitorado do RJ ainda não reconciliado. Locais de votação, bairros, AP e RA aguardam integração.')
-    else:
-        p=profile[profile.uf=='RJ']
-        year=st.selectbox('Ano eleitoral',sorted(p.ano.unique()),key='rj_year')
-        q=p[(p.ano==year)&(p.dimensao=='genero')]
-        if not q.empty: st.metric('Eleitores aptos no RJ',fmt(q.eleitores.sum()))
-        bars(q,'categoria','eleitores','Eleitores')
-        st.caption('Locais de votação, bairros, AP e RA aguardam integração.')
 
 else:
     st.subheader('05  |  Transparência e qualidade')
