@@ -205,10 +205,58 @@ def sections_panel(year,uf,mun,zone,walk,fmt,bars,csv_table):
     csv_table(h[['municipio','zona','local','nome_local','secao','eleitores']],'ix_sections_export')
     st.caption('O filtro de local/seção é exclusivo deste painel. As demais medidas não possuem a mesma granularidade.')
 
+def official_apuracao(year,region,uf,mun,zone,turn,region_map,walk,fmt,pct,bars,csv_table):
+    root=DATA/'tse'/'apuracao'
+    mf=root/f'manifest_{year}.json';fp=root/f'apuracao_{year}.parquet'
+    if zone!=ALL:
+        st.info('Apuração oficial separada por turno: esta partição tem grão municipal, não zona. Retorne ao município.')
+        return
+    if not mf.exists() or json.loads(mf.read_text()).get('status')!='VALIDACAO_INTERNA_OK' or not fp.exists():
+        st.info('Apuração oficial: partição por turno ainda não publicada ou não aprovada na validação interna.')
+        return
+    a=scope(read_parquet(fp),region,uf,region_map)
+    a=municipal_scope(a,mun,walk)
+    a=a[a.turno.astype(str)==str(turn)]
+    if a.empty:
+        st.info(f'Sem registros de apuração no {turn}º turno deste recorte. Isso não significa votação zero.')
+        return
+    st.markdown('**Apuração oficial do TSE — fonte direta**')
+    st.caption('Validação interna de cobertura e comparecimento; a conciliação por candidato é separada. Não somar cargos, eleições ou turnos.')
+    e=choose('Código da eleição (apuração)',sorted(a.eleicao.unique()),'ix_apuracao_election')
+    a=a[a.eleicao==e]
+    labels=dict(zip(a.cargo_id,a.cargo))
+    c=choose('Cargo (apuração)',sorted(labels,key=lambda k:norm(labels[k])),'ix_apuracao_cargo',labels)
+    a=a[a.cargo_id==c]
+    fmtv=lambda x:fmt(x) if x is not None else '—'
+    n={k:sum_or_none(a,k) for k in ('aptos','comparecimento','abstencoes','nominais_validos','legenda_validos','brancos','nulos')}
+    cols=st.columns(3)
+    cols[0].metric('Aptos na apuração',fmtv(n['aptos']))
+    cols[1].metric('Comparecimento',fmtv(n['comparecimento']))
+    cols[2].metric('Abstenções',fmtv(n['abstencoes']))
+    cols=st.columns(3)
+    cols[0].metric('Comparecimento (%)',pct(share(n['comparecimento'],n['aptos'])) if share(n['comparecimento'],n['aptos']) is not None else '—')
+    cols[1].metric('Nominais válidos',fmtv(n['nominais_validos']))
+    cols[2].metric('Legenda válida',fmtv(n['legenda_validos']))
+    q=pd.DataFrame({'categoria':['Nominais válidos','Legenda válida','Brancos','Nulos'],'valor':[n[k] for k in ('nominais_validos','legenda_validos','brancos','nulos')]})
+    if not q.valor.isna().any():distribution(q,'categoria','valor','Contagem de votos','ix_apuracao_chart')
+    st.caption('A composição soma apenas as categorias apresentadas; não equivale necessariamente ao comparecimento, por exemplo em eleições com múltiplos votos por cargo ou anulações.')
+    csv_table(a,'ix_apuracao_detalhe')
+def round_quality(year,region,uf,turn,region_map,fmt,pct,csv_table):
+    f=DATA/'tse'/'qualidade_turnos.csv'
+    if not f.exists():return
+    q=zone_load(f)
+    q=scope(q[q.ano==year],region,uf,region_map)
+    q=q[q.turno.astype(str)==str(turn)]
+    if q.empty:st.info('Sem relatório para este turno no recorte.');return
+    st.markdown(f'**Qualidade — {turn}º turno**')
+    st.caption('Auditoria no grão UF/eleição/cargo; não filtrada por município ou zona. Não equivale à aprovação integral do ano. Votos brutos e válidos são medidas distintas.')
+    a,b,c=st.columns(3);a.metric('Chaves verificadas',fmt(q.chaves.sum()));b.metric('Chaves coincidentes',fmt(q.iguais.sum()));c.metric('Chaves sem par ou divergentes',fmt(q.sem_par.sum()+q.divergentes.sum()))
+    csv_table(q,'ix_round_quality')
+
 def integrated(UF,pop,profile,municipal,history,fmt,pct,bars,csv_table,focus='Exploração integrada'):
     folder=DATA/'results'
     region_map={v[0]:v[2] for v in UF.values()}|{'ZZ':'Exterior','VT':'Voto em trânsito'}
-    names={v[0]:v[1] for v in UF.values()}|{'ZZ':'Exterior'}
+    names={v[0]:v[1] for v in UF.values()}|{'ZZ':'Exterior','VT':'Voto em trânsito'}
     uf_codes={v[0]:k for k,v in UF.items()}
     good=approved_years(folder)
     py=set(municipal.ano.astype(int)) if not municipal.empty else set()
@@ -228,6 +276,8 @@ def integrated(UF,pop,profile,municipal,history,fmt,pct,bars,csv_table,focus='Ex
     uf=choose('Estado',[ALL]+eligible,'ix_uf',names|{ALL:'Todos os estados'})
     if state_term and not eligible: st.warning('Nenhum estado corresponde à busca. Limpe o texto para restaurar as opções.')
     if state_term and uf==ALL: st.caption('A busca restringe as opções; selecione um estado para aplicar o recorte.')
+    turn=choose('Turno da votação e apuração',['1','2'],'ix_round',{'1':'1º turno','2':'2º turno'})
+    st.caption('Turno aplica-se à votação, apuração e auditoria. Censo e perfil cadastral não são duplicados por turno; locais e seções ainda têm referência do primeiro turno.')
     full_e=municipal[municipal.ano==year].copy() if not municipal.empty else pd.DataFrame()
     v=d=pd.DataFrame()
     if year in good:
@@ -361,22 +411,25 @@ def integrated(UF,pop,profile,municipal,history,fmt,pct,bars,csv_table,focus='Ex
             if zone==ALL:
                 historical_comparison(municipal,lambda df:municipal_scope(scope(df[df.ano%4==year%4],region,uf,region_map),mun,walk),fmt)
     with tab_vote:
+        if not d.empty:d=d[d.turno.astype(str)==turn]
+        if not v.empty:v=v[v.turno.astype(str)==turn]
         if year not in good:
             st.info('Votação por candidato e partido indisponível para este ano: a publicação depende de conciliação integral.')
             if good:
                 st.caption('Anos com votação aprovada: '+', '.join(map(str,good)))
                 def go_approved(): st.session_state.ix_year=good[0]
                 st.button('Abrir ano mais recente com votação aprovada',key='ix_approved',on_click=go_approved)
-        elif d.empty or v.empty: st.info('Sem votação/apuração publicada para este território ou zona.')
+            official_apuracao(year,region,uf,mun,zone,turn,region_map,walk,fmt,pct,bars,csv_table)
+        elif d.empty or v.empty:
+            st.info('Sem votação conciliada para este território, zona ou turno.')
+            official_apuracao(year,region,uf,mun,zone,turn,region_map,walk,fmt,pct,bars,csv_table)
         else:
             # Apply election/round/cargo before party/candidate. Keep denominator independent.
-            a,b,c=st.columns(3)
+            a,b=st.columns(2)
             with a: election=choose('Código da eleição',sorted(d.eleicao.unique()),'ix_election')
             d=d[d.eleicao==election];v=v[v.eleicao==election]
-            with b: turn=choose('Turno',sorted(d.turno.unique()),'ix_turn')
-            d=d[d.turno==turn];v=v[v.turno==turn]
             cargo_names=dict(zip(d.cargo_id,d.cargo))
-            with c: cargo=choose('Cargo',sorted(cargo_names,key=lambda k:norm(cargo_names[k])),'ix_cargo',cargo_names)
+            with b: cargo=choose('Cargo',sorted(cargo_names,key=lambda k:norm(cargo_names[k])),'ix_cargo',cargo_names)
             d=d[d.cargo_id==cargo];v=v[v.cargo_id==cargo]
             a,b=st.columns(2)
             party_labels={k:str(k) for k in v.partido.unique()}
@@ -471,8 +524,10 @@ def integrated(UF,pop,profile,municipal,history,fmt,pct,bars,csv_table,focus='Ex
     with tab_context:
         context_panel(region,uf,mun,zone,uf_codes,fmt,bars,csv_table)
     with tab_sections:
-        sections_panel(year,uf,mun,zone,walk,fmt,bars,csv_table)
+        if turn=='1': sections_panel(year,uf,mun,zone,walk,fmt,bars,csv_table)
+        else: st.info('Locais e seções por segundo turno ainda não publicados; selecione o primeiro turno para consultar a referência disponível.')
     with tab_quality:
+        round_quality(year,region,uf,turn,region_map,fmt,pct,csv_table)
         st.markdown('**Disponibilidade por granularidade**')
         st.dataframe(pd.DataFrame([
             ['Censo 2022','Brasil → região → UF → município','Disponível no recorte' if not p.empty else 'Sem dado'],
