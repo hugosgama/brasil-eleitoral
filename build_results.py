@@ -9,7 +9,7 @@ KEY=['ano','eleicao','turno','cargo_id','uf','codigo_tse']
 MEAS=['aptos','comparecimento','abstencoes','brancos','nulos','nominais_validos','legenda_validos']
 COMMON={'ANO_ELEICAO':'ano','CD_ELEICAO':'eleicao','NR_TURNO':'turno','CD_CARGO':'cargo_id','SG_UF':'uf','CD_MUNICIPIO':'codigo_tse','NM_MUNICIPIO':'municipio','DS_CARGO':'cargo'}
 VOTES={'SQ_CANDIDATO':'candidato_id','NM_URNA_CANDIDATO':'candidato','SG_PARTIDO':'partido','QT_VOTOS_NOMINAIS_VALIDOS':'votos'}
-DETAIL=dict(zip(['QT_APTOS','QT_COMPARECIMENTO','QT_ABSTENCOES','QT_VOTOS_BRANCOS','QT_VOTOS_NULOS','QT_VOTOS_NOMINAIS_VALIDOS','QT_VOTOS_LEGENDA_VALIDOS'],MEAS))
+DETAIL=dict(zip(['QT_APTOS','QT_COMPARECIMENTO','QT_ABSTENCOES','QT_VOTOS_BRANCOS','QT_TOTAL_VOTOS_NULOS','QT_VOTOS_NOMINAIS_VALIDOS','QT_TOTAL_VOTOS_LEG_VALIDOS'],MEAS))
 def files(z):
     names=[n for n in z.namelist() if n.lower().endswith('.csv') and not Path(n).name.lower().startswith('leiame')]
     suf=lambda n: Path(n).stem.split('_')[-1].upper()
@@ -28,7 +28,7 @@ def aggregate(con,raw,table,mapping,measures,year):
                 for chunk in pd.read_csv(f,sep=';',encoding='latin-1',dtype=str,keep_default_na=False,chunksize=150000):
                     chunk.columns=chunk.columns.str.strip().str.replace('ï»¿','',regex=False)
                     missing=set(mapping)-set(chunk)
-                    if missing: raise ValueError(f'{name}: colunas ausentes: {sorted(missing)}')
+                    if missing: raise ValueError(f'{name}: colunas ausentes: {sorted(missing)}; disponíveis: {list(chunk.columns)}')
                     d=chunk[list(mapping)].rename(columns=mapping)
                     if not (d.ano==str(year)).all(): raise ValueError('Ano divergente')
                     if not d.uf.isin(p.UF).all(): raise ValueError('UF inválida')
