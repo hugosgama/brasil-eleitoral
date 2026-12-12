@@ -3,24 +3,62 @@ on:
   workflow_dispatch:
     inputs:
       ano:
-        description: Ano eleitoral
+        description: Ano eleitoral ou todos
         type: choice
-        options: ['2018','2020','2022','2024','2026']
-        default: '2024'
+        options: ['todos','2018','2020','2022','2024','2026']
+        default: 'todos'
   push:
     branches: [main]
-    paths: ['.github/workflows/results.yml', 'build_results.py']
+    paths: ['.github/workflows/results.yml']
 permissions:
-  contents: write
+  contents: read
 concurrency:
-  group: public-snapshot
+  group: electoral-results-history
   cancel-in-progress: false
 jobs:
   results:
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        ano: ${{ fromJSON(inputs.ano && inputs.ano != 'todos' && format('["{0}"]', inputs.ano) || '["2018","2020","2022","2024","2026"]') }}
     env:
-      ANO: ${{ inputs.ano || '2024' }}
+      ANO: ${{ matrix.ano }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install 'duckdb>=1.2,<2' 'pandas>=2.2,<3'
+      - name: Conciliar votação e apuração
+        run: python build_results.py --ano "$ANO" --out reconciliation_results
+      - name: Registrar falha técnica
+        if: failure()
+        run: |
+          mkdir -p reconciliation_results
+          python - <<'PY'
+          import os,json
+          from pathlib import Path
+          year=int(os.environ['ANO'])
+          f=Path(f'reconciliation_results/manifest_{year}.json')
+          if not f.exists(): f.write_text(json.dumps({'ano':year,'status':'ERRO_TECNICO','motivo':'Consultar logs do job; nenhuma partição aprovada'}))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: results-${{ matrix.ano }}
+          path: reconciliation_results/
+          retention-days: 7
+          if-no-files-found: warn
+  publish:
+    if: always()
+    needs: results
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
         with:
@@ -28,17 +66,27 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: pip install 'duckdb>=1.2,<2' 'pandas>=2.2,<3'
-      - run: python build_results.py --ano "$ANO"
-      - name: Persistir relatório e resultados aprovados
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: results-*
+          merge-multiple: true
+          path: reconciliation_results
+      - run: python publish_results.py
+      - name: Persistir relatórios e partições aprovadas
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add public_data/results
           if ! git diff --cached --quiet; then
-            git commit -m "data: resultados eleitorais e reconciliação"
+            git commit -m "data: conciliação de resultados históricos"
             git pull --rebase origin main
             git push origin HEAD:main
           fi
-      - name: Verificar aprovação
-        run: python -c "import os,json; m=json.load(open('public_data/results/manifest_'+os.environ['ANO']+'.json')); assert m['status']=='OK',m"
+      - name: Sinalizar resultados não conciliados
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          manifests=[json.loads(f.read_text()) for f in Path('reconciliation_results').glob('manifest_*.json')]
+          assert manifests and all(m.get('status')=='OK' for m in manifests), manifests
+          PY
