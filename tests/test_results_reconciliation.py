@@ -35,3 +35,21 @@ class ResultsReconciliationTest(unittest.TestCase):
             with zipfile.ZipFile(f) as z:
                 self.assertEqual(len(files(z,2018)),28)
                 self.assertIn('v_BR.csv',files(z,2018))
+
+    def test_missing_measure_not_summed_as_zero(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            f=Path(tmp)/'v.zip'
+            header=list((COMMON|VOTES).keys())
+            row=['2024','619','1','11','RJ','120','TESTE','PREFEITO','123','CANDIDATO TESTE','TESTE']
+            with zipfile.ZipFile(f,'w') as z: z.writestr('v_BRASIL.csv',';'.join(header)+'\n'+';'.join(row+['17'])+'\n'+';'.join(row+['-1'])+'\n')
+            with duckdb.connect() as con:
+                audit={}
+                aggregate(con,f,'v',COMMON|VOTES,['votos'],2024,audit)
+                self.assertIsNone(con.execute('SELECT votos FROM v_gold').fetchone()[0])
+                self.assertEqual(audit,{'v.votos.-1':1})
+    def test_legacy_raw_mode(self):
+        from build_results import candidate_mode
+        with tempfile.TemporaryDirectory() as tmp:
+            f=Path(tmp)/'v.zip'
+            with zipfile.ZipFile(f,'w') as z: z.writestr('v_BRASIL.csv','QT_VOTOS_NOMINAIS\n12\n')
+            self.assertEqual(candidate_mode(f,2002),'brutos')
