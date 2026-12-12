@@ -9,7 +9,7 @@ on:
         default: '2024'
   push:
     branches: [main]
-    paths: ['.github/workflows/results.yml']
+    paths: ['.github/workflows/results.yml', 'build_results.py']
 permissions:
   contents: write
 concurrency:
