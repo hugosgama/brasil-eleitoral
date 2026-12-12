@@ -74,10 +74,10 @@ def results(UF,fmt,pct,bars,csv_table):
         if report.exists():
             quality=pd.read_csv(report)
         else:
-            quality=pd.DataFrame([{'ano':y,'status':next((json.loads(p.read_text()).get('status','SEM_RELATORIO') for p in folder.glob(f'manifest_{y}.json')),'SEM_RELATORIO')} for y in (2018,2020,2022,2024,2026)])
+            quality=pd.DataFrame([{'ano':y,'status':next((json.loads(p.read_text()).get('status','SEM_RELATORIO') for p in folder.glob(f'manifest_{y}.json')),'SEM_RELATORIO')} for y in range(1994,2027,2)])
         st.dataframe(quality,hide_index=True,use_container_width=True)
         st.caption('Percentual = chaves município/eleição/cargo/turno conciliadas, não percentual de votos. Anos sem relatório não significam ausência de votação.')
-        available=[y for y in (2018,2020,2022,2024,2026) if (folder/f'quality_uf_{y}.csv').exists()]
+        available=[y for y in range(1994,2027,2) if (folder/f'quality_uf_{y}.csv').exists()]
         if available:
             quality_year=st.selectbox('Ano do relatório estadual',available,index=len(available)-1,key='quality_year_results')
             state=pd.read_csv(folder/f'quality_uf_{quality_year}.csv')
