@@ -169,11 +169,14 @@ def sections_panel(year,uf,mun,zone,walk,fmt,bars,csv_table):
     folder=DATA/'sections'
     if uf==ALL:
         st.info('Selecione uma UF e, preferencialmente, um município ou uma zona para detalhar locais e seções.');return
-    if not zone_approved(folder,year):
+    m=folder/f'manifest_{year}.json'
+    info=json.loads(m.read_text()) if m.exists() else {}
+    if info.get('status') not in ('OK','OK_MUNICIPAL'):
         st.info('Eleitorado por local e seção ainda não aprovado para o ano selecionado.')
-        m=folder/f'manifest_{year}.json'
-        if m.exists():st.json(json.loads(m.read_text()),expanded=False)
+        if info:st.json(info,expanded=False)
         return
+    if info.get('status')=='OK_MUNICIPAL':
+        st.warning('Totais municipais conciliados; distribuição de locais por zona difere do perfil cadastral em '+str(info.get('divergencias_zona','—'))+' chaves nacionais. Os números abaixo são do local de votação, não do perfil por zona.')
     h=zone_load(folder/f'secoes_{year}_{uf}.csv')
     h=zone_scope(municipal_scope(h,mun,walk),zone)
     if h.empty:st.info('Sem registros de seção neste recorte.');return
@@ -182,7 +185,7 @@ def sections_panel(year,uf,mun,zone,walk,fmt,bars,csv_table):
     h['secao_id']=h.codigo_tse.astype(str)+' / '+h.zona.astype(str)+' / '+h.secao.astype(str)
     h['rotulo_local']=h.nome_local+' · '+h.municipio+' · Z'+h.zona.astype(str)+' · '+h.local.astype(str)
     a,b,c=st.columns(3)
-    a.metric('Eleitorado cadastral',fmt(h.eleitores.sum()));b.metric('Seções',fmt(h.secao_id.nunique()));c.metric('Chaves de local',fmt(h.local_id.nunique()))
+    a.metric('Eleitores nos locais',fmt(h.eleitores.sum()));b.metric('Seções',fmt(h.secao_id.nunique()));c.metric('Chaves de local',fmt(h.local_id.nunique()))
     st.caption('Primeiro turno. Identidade de local: UF, município, zona e número. Uma instalação pode aparecer em mais de uma zona. Não são votos nem perfis de eleitores por seção.')
     q=h.groupby(['local_id','rotulo_local'],as_index=False).agg(eleitores=('eleitores','sum'),secoes=('secao_id','nunique')).sort_values('eleitores',ascending=False)
     term=st.text_input('Buscar local de votação',key='ix_local_search',placeholder='Nome ou código')
@@ -478,7 +481,7 @@ def integrated(UF,pop,profile,municipal,history,fmt,pct,bars,csv_table,focus='Ex
             ['Votação e apuração','Brasil → região → UF → município; eleição → turno → cargo → partido → candidato','Ano aprovado' if year in good else 'Aguardando aprovação'],
             ['Zona eleitoral','UF + município + número de zona','Eleitorado aprovado' if zone_approved(zfolder,year) else 'Aguardando conciliação'],
             ['Votação por zona','Ano, eleição, turno, cargo, UF, município, zona e candidato','Aprovado' if zone_approved(zfolder,year,'results_manifest') and year in good else 'Aguardando conciliação'],
-            ['Seção e local de votação','Eleitorado cadastral por primeiro turno','Aprovado' if zone_approved(DATA/'sections',year) else 'Aguardando conciliação'],
+            ['Seção e local de votação','Eleitorado por local no primeiro turno','Consulte manifesto: aprovação municipal não implica igualdade por zona'],
             ['AP, RA, bairro (Rio)','Censo 2022 da capital','IPP conciliado; vínculo eleitoral pendente' if (DATA/'rio'/'manifest.json').exists() and json.loads((DATA/'rio'/'manifest.json').read_text()).get('status')=='OK' else 'Pendente'],
             ['Socioeconomia e violência','IBGE por nível; ISP por município RJ','Consulte manifestos e ano de referência']
         ],columns=['Base','Grão','Situação']),hide_index=True,use_container_width=True)
