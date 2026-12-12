@@ -30,3 +30,6 @@ Bronze: arquivo original imutável, SHA-256, URL e data UTC. Silver: SQLite tran
 
 ## Status
 O seed contém cinco totais nacionais do TSE (2018–2026). O download dos microdados, Censo, exportação e mapas requerem execução e validação externa. FGV e Base dos Dados: adaptador CSV de referência e consulta BigQuery documentados; não há registros reais dessas fontes no seed. Não há deploy público, credenciais de nuvem nem mapa de facções carregado. Ver docs/roadmap.md e docs/fontes.md.
+
+## Hospedagem pública e validação real
+Use `public_app.py` no Streamlit Community Cloud. Veja [deploy](docs/deploy.md), [dicionário](docs/dicionario.md) e [Actions](../../actions). A integração SIDRA 2022 foi executada e os 5.570 registros municipais publicados em `public_data/populacao.csv`. O workflow `integration.yml` executa o piloto TSE 2024/IBGE 2022 e versiona agregados após validação; `refresh.yml` é manual. O app detalhado permanece em `app.py`. O deploy externo exige autorização do titular no Streamlit e confirmação da URL pública. A carga integral de todos os anos, FGV, BD, apuração e mapas ainda está em andamento no backlog.
