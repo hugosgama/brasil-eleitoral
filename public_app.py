@@ -4,6 +4,7 @@ import pandas as pd
 import altair as alt
 import streamlit as st
 from dashboard_analytics import results, census_map
+from integrated_explorer import integrated
 
 ROOT=Path(__file__).resolve().parent
 st.set_page_config(page_title='Brasil Eleitoral',page_icon='📊',layout='wide')
@@ -64,6 +65,7 @@ def state_population(pop):
     return d
 series=load('nacional').sort_values('ano')
 profile=load('perfil')
+municipal=load('eleitorado_municipal')
 population=state_population(load('populacao'))
 coverage=load('cobertura')
 historical=load('historico/cobertura_tse')
@@ -94,7 +96,7 @@ st.caption('OBSERVATÓRIO DE DADOS PÚBLICOS  /  BRASIL • RIO DE JANEIRO')
 st.title('Brasil Eleitoral')
 st.write('Explore a história eleitoral brasileira, resultados validados e contexto demográfico com dados oficiais, mapas e metodologia transparente.')
 st.sidebar.header('Explorar')
-page=st.sidebar.radio('Seção',['Visão geral','Resultados eleitorais','Acervo histórico','Perfil eleitoral','Censo e territórios','Rio de Janeiro','Fontes e qualidade'],label_visibility='collapsed')
+page=st.sidebar.radio('Seção',['Visão geral','Exploração integrada','Resultados eleitorais','Acervo histórico','Perfil eleitoral','Censo e territórios','Rio de Janeiro','Fontes e qualidade'],label_visibility='collapsed',key='nav_page')
 st.sidebar.markdown('---')
 st.sidebar.caption('Dados históricos, não apuração em tempo real. Os recortes eleitorais e censitários têm universos distintos.')
 st.sidebar.markdown('[Código e documentação](https://github.com/hugosgama/brasil-eleitoral) · [Qualidade e metodologia](https://github.com/hugosgama/brasil-eleitoral/blob/main/docs/reconciliacao.md)')
@@ -103,6 +105,8 @@ if not coverage.empty:
     if pd.notna(dt): st.sidebar.caption('Última carga do manifesto geral: '+dt.strftime('%d/%m/%Y')+' (UTC)')
 
 if page=='Visão geral':
+    def open_explorer(): st.session_state.nav_page='Exploração integrada'
+    st.button('Abrir exploração integrada',on_click=open_explorer,key='open_explorer')
     st.subheader('01  |  Evolução do eleitorado')
     if series.empty: st.warning('Série nacional indisponível.')
     else:
@@ -155,6 +159,9 @@ if page=='Visão geral':
                 ).properties(height=220),use_container_width=True)
         csv_table(history,'cobertura_historica_completa')
 
+
+elif page=='Exploração integrada':
+    integrated(UF,population,profile,municipal,history,fmt,pct,bars,csv_table)
 
 elif page=='Resultados eleitorais':
     results(UF,fmt,pct,bars,csv_table)
