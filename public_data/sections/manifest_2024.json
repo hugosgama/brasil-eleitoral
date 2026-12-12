@@ -1,1 +1,15 @@
-{"ano": 2024, "status": "ERRO_TECNICO", "motivo": "Consultar logs"}
+{
+  "ano": 2024,
+  "status": "OK_MUNICIPAL",
+  "fonte": "https://cdn.tse.jus.br/estatistica/sead/odsele/eleitorado_locais_votacao/eleitorado_local_votacao_2024.zip",
+  "sha256": "352ea0731f862b8a52a749f076e1b597438cfafdd03621fcc772f3076bb35aed",
+  "ufs": 26,
+  "secoes": 500341,
+  "locais_chaves": 93322,
+  "zonas_verificadas": 6085,
+  "divergencias_zona": 676,
+  "municipios_verificados": 5569,
+  "divergencias_municipio": 0,
+  "locais_com_aliases": 54,
+  "observacao": "Eleitorado no local de votação, não votos. OK_MUNICIPAL indica igualdade municipal e divergência cadastral por zona; não significa aprovação do cruzamento por zona. Chave de local por UF, município, zona e número."
+}
