@@ -55,7 +55,9 @@ def run(path):
         f=RESULTS/(f'quality_brutos_{year}.csv' if year in RAW else f'quality_{year}.csv')
         if not f.exists():row['status']='SEM_RELATORIO_TSE';summary.append(row);continue
         t=pd.read_csv(f,dtype=str)
-        d=compare(q,t,measure)
+        try: d=compare(q,t,measure)
+        except ValueError as exc:
+            row['status']='CONTRATO_INVALIDO';row['motivo']=str(exc);summary.append(row);continue
         d.to_csv(OUT/f'comparacao_{year}.csv',index=False)
         counts=d.status.value_counts()
         row.update(status='OK' if (d.status=='IGUAL').all() else 'DIVERGENTE',chaves_comparadas=int((d.status!='SEM_PAR').sum()),iguais=int(counts.get('IGUAL',0)),divergentes=int(counts.get('DIVERGENTE',0)),sem_par=int(counts.get('SEM_PAR',0)))
