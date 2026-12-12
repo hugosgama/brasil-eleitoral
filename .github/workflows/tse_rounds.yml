@@ -1,0 +1,36 @@
+name: Qualidade eleitoral por turno
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/tse_rounds.yml','audit_rounds.py']
+  workflow_run:
+    workflows: ['Resultados eleitorais reconciliados']
+    types: [completed]
+permissions:
+  contents: write
+concurrency:
+  group: tse-rounds
+  cancel-in-progress: false
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python audit_rounds.py
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public_data/tse/resumo_turnos.csv public_data/tse/qualidade_turnos.csv
+          if ! git diff --cached --quiet; then
+            git commit -m "data: auditoria por turno eleição UF e cargo"
+            git pull --rebase origin main
+            git push origin HEAD:main
+          fi
