@@ -1,11 +1,6 @@
 name: Integração real e publicação de agregados
 on:
-  schedule:
-    - cron: '30 8 1 * *'
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths: ['.github/workflows/integration.yml', 'pipeline.py', 'public_snapshot.py']
 permissions:
   contents: write
 concurrency:
@@ -49,7 +44,8 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add public_data/*.csv
+          git add public_data/nacional.csv public_data/populacao.csv public_data/cobertura.csv
+          # O perfil é publicado exclusivamente pelo reconciliador territorial.
           if ! git diff --cached --quiet; then
             git commit -m "data: atualizar agregados validados"
             git pull --rebase origin main
