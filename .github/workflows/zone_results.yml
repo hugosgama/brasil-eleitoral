@@ -1,6 +1,9 @@
 name: Resultados eleitorais por zona
 on:
   workflow_dispatch:
+  workflow_run:
+    workflows: ['Restaurar partições municipais']
+    types: [completed]
   push:
     branches: [main]
     paths: ['.github/workflows/zone_results.yml','build_zone_results.py','public_data/results/summary.csv']
@@ -11,12 +14,14 @@ concurrency:
   cancel-in-progress: false
 jobs:
   results:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+          ref: main
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
