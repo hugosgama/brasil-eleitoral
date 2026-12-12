@@ -61,7 +61,7 @@ def read_rows(path,dataset):
         with path.open('rb') as f: yield from parse(f,path.name)
 def req(r,k):
     v=r.get(k,'').strip()
-    if not v: raise ValueError(f'Campo obrigatório: {k}')
+    if not v: raise ValueError(f'Campo obrigatório: {k}; colunas disponíveis: {sorted(r)}')
     return v
 def label(r,k):
     v=r.get(k,'').strip()
@@ -92,7 +92,9 @@ def ingest(c,root,path,dataset,year,origem):
                 if not math.isfinite(v) or v<0: raise ValueError('Medida inválida')
                 values=(dataset,year,req(r,'territorio'),req(r,'indicador'),v,req(r,'referencia'),sha)
             else:
-                if integer(r,'ANO_ELEICAO')!=year: raise ValueError('Ano divergente')
+                year_col=next((k for k in ('ANO_ELEICAO','AA_ELEICAO','ANO') if k in r),None)
+                if year_col is None: raise ValueError(f'Coluna de ano ausente: {sorted(r)}')
+                if integer(r,year_col)!=year: raise ValueError('Ano divergente')
                 uf=req(r,'SG_UF').upper()
                 if uf not in UF: raise ValueError('UF inválida')
                 mun=req(r,'CD_MUNICIPIO');nome=req(r,'NM_MUNICIPIO').upper();zona=integer(r,'NR_ZONA')
