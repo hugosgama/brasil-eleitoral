@@ -28,15 +28,19 @@ jobs:
       - name: Perfil TSE 2024 real
         id: perfil
         continue-on-error: true
-        run: python pipeline.py download --anos 2024 --datasets perfil
+        run: python pipeline.py download --anos 2024 --datasets perfil --deduplicar-perfil-exato
       - name: Gerar agregados e verificar cobertura
         run: python public_snapshot.py
       - name: Validar saída pública
+        env:
+          PERFIL_OK: ${{ steps.perfil.outcome }}
         run: |
           python - <<'PY'
-          import csv
+          import csv, os
           from pathlib import Path
-          for name in ('nacional','populacao','cobertura'):
+          names=['nacional','populacao','cobertura']
+          if os.environ['PERFIL_OK']=='success': names.append('perfil')
+          for name in names:
               path=Path('public_data')/(name+'.csv')
               assert path.stat().st_size>0
               with path.open() as f: assert next(csv.DictReader(f),None)
