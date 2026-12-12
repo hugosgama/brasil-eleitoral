@@ -17,6 +17,8 @@ jobs:
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -24,6 +26,8 @@ jobs:
       - name: Censo 2022 real
         run: python pipeline.py censo
       - name: Perfil TSE 2024 real
+        id: perfil
+        continue-on-error: true
         run: python pipeline.py download --anos 2024 --datasets perfil
       - name: Gerar agregados e verificar cobertura
         run: python public_snapshot.py
@@ -32,7 +36,7 @@ jobs:
           python - <<'PY'
           import csv
           from pathlib import Path
-          for name in ('nacional','perfil','populacao','cobertura'):
+          for name in ('nacional','populacao','cobertura'):
               path=Path('public_data')/(name+'.csv')
               assert path.stat().st_size>0
               with path.open() as f: assert next(csv.DictReader(f),None)
@@ -44,5 +48,10 @@ jobs:
           git add public_data/*.csv
           if ! git diff --cached --quiet; then
             git commit -m "data: atualizar agregados validados"
+            git pull --rebase origin main
             git push origin HEAD:main
           fi
+
+      - name: Sinalizar falha da fonte TSE após preservar IBGE
+        if: steps.perfil.outcome == 'failure'
+        run: exit 1
