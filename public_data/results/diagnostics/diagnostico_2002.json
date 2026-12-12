@@ -1,0 +1,140 @@
+{
+  "votacao_candidato_munzona": {
+    "url": "https://cdn.tse.jus.br/estatistica/sead/odsele/votacao_candidato_munzona/votacao_candidato_munzona_2002.zip",
+    "sha256": "c1b7eabc9415ad853e10b11958c3e22ad6f248afbc6acb6a0cab38f4b25635ee",
+    "arquivos": [
+      "votacao_candidato_munzona_2002_BRASIL.csv"
+    ],
+    "colunas": [
+      "ANO_ELEICAO",
+      "CD_CARGO",
+      "CD_DETALHE_SITUACAO_CAND",
+      "CD_ELEICAO",
+      "CD_MUNICIPIO",
+      "CD_SITUACAO_CANDIDATURA",
+      "CD_SIT_TOT_TURNO",
+      "CD_TIPO_ELEICAO",
+      "DS_CARGO",
+      "DS_COMPOSICAO_COLIGACAO",
+      "DS_DETALHE_SITUACAO_CAND",
+      "DS_ELEICAO",
+      "DS_SITUACAO_CANDIDATURA",
+      "DS_SIT_TOT_TURNO",
+      "DT_ELEICAO",
+      "DT_GERACAO",
+      "HH_GERACAO",
+      "NM_CANDIDATO",
+      "NM_COLIGACAO",
+      "NM_MUNICIPIO",
+      "NM_PARTIDO",
+      "NM_SOCIAL_CANDIDATO",
+      "NM_TIPO_ELEICAO",
+      "NM_UE",
+      "NM_URNA_CANDIDATO",
+      "NR_CANDIDATO",
+      "NR_PARTIDO",
+      "NR_TURNO",
+      "NR_ZONA",
+      "QT_VOTOS_NOMINAIS",
+      "SG_PARTIDO",
+      "SG_UE",
+      "SG_UF",
+      "SQ_CANDIDATO",
+      "SQ_COLIGACAO",
+      "ST_VOTO_EM_TRANSITO",
+      "TP_ABRANGENCIA",
+      "TP_AGREMIACAO"
+    ],
+    "contagens": {
+      "linhas": 1902577
+    },
+    "sentinelas": [],
+    "situacoes": {
+      "('1', 'ELEITO', 'N')": 361140,
+      "('2', 'SUPLENTE', 'N')": 1188912,
+      "('4', 'NÃO ELEITO', 'N')": 296737,
+      "('5', 'MÉDIA', 'N')": 36912,
+      "('6', '2º TURNO', 'N')": 18616,
+      "('10', 'RENÚNCIA/FALECIMENTO COM SUBSTITUIÇÃO', 'N')": 260
+    },
+    "amostras_comparecimento": []
+  },
+  "detalhe_votacao_munzona": {
+    "url": "https://cdn.tse.jus.br/estatistica/sead/odsele/detalhe_votacao_munzona/detalhe_votacao_munzona_2002.zip",
+    "sha256": "2b4d6a6f5af47e031769e6f0fa15b24759cfd3d9e8622730d8c59e311cdf276a",
+    "arquivos": [
+      "detalhe_votacao_munzona_2002_BRASIL.csv"
+    ],
+    "colunas": [
+      "ANO_ELEICAO",
+      "CD_CARGO",
+      "CD_ELEICAO",
+      "CD_MUNICIPIO",
+      "CD_TIPO_ELEICAO",
+      "DS_CARGO",
+      "DS_ELEICAO",
+      "DT_ELEICAO",
+      "DT_GERACAO",
+      "DT_ULTIMA_TOTALIZACAO",
+      "HH_GERACAO",
+      "HH_ULTIMA_TOTALIZACAO",
+      "NM_MUNICIPIO",
+      "NM_TIPO_ELEICAO",
+      "NM_UE",
+      "NR_TURNO",
+      "NR_ZONA",
+      "QT_ABSTENCOES",
+      "QT_APTOS",
+      "QT_COMPARECIMENTO",
+      "QT_ELEITORES_SECOES_NAO_INSTALADAS",
+      "QT_SECOES_AGREGADAS",
+      "QT_SECOES_NAO_INSTALADAS",
+      "QT_SECOES_PRINCIPAIS",
+      "QT_TOTAL_SECOES",
+      "QT_TOTAL_VOTOS_ANULADOS",
+      "QT_TOTAL_VOTOS_ANUL_SUBJUD",
+      "QT_TOTAL_VOTOS_LEG_VALIDOS",
+      "QT_TOTAL_VOTOS_NULOS",
+      "QT_TOTAL_VOTOS_VALIDOS",
+      "QT_VOTOS",
+      "QT_VOTOS_ANULADOS_APU_SEP",
+      "QT_VOTOS_BRANCOS",
+      "QT_VOTOS_CONCORRENTES",
+      "QT_VOTOS_LEGENDA_ANULADOS",
+      "QT_VOTOS_LEGENDA_ANUL_SUBJUD",
+      "QT_VOTOS_LEG_VALIDOS",
+      "QT_VOTOS_NOMINAIS_ANULADOS",
+      "QT_VOTOS_NOMINAIS_ANUL_SUBJUD",
+      "QT_VOTOS_NOMINAIS_VALIDOS",
+      "QT_VOTOS_NOM_CONVR_LEG_VALIDOS",
+      "QT_VOTOS_NULOS",
+      "QT_VOTOS_NULOS_TECNICOS",
+      "SG_UE",
+      "SG_UF",
+      "ST_VOTO_EM_TRANSITO",
+      "TP_ABRANGENCIA"
+    ],
+    "contagens": {
+      "linhas_comparecimento_divergente": 1,
+      "linhas": 40205
+    },
+    "sentinelas": [],
+    "situacoes": {
+      "N": 40205
+    },
+    "amostras_comparecimento": [
+      {
+        "SG_UF": "AM",
+        "CD_MUNICIPIO": "02399",
+        "NR_ZONA": "45",
+        "CD_CARGO": "1",
+        "CD_ELEICAO": "200202",
+        "NR_TURNO": "2",
+        "ST_VOTO_EM_TRANSITO": "N",
+        "QT_APTOS": "7268",
+        "QT_COMPARECIMENTO": "2718",
+        "QT_ABSTENCOES": "4181"
+      }
+    ]
+  }
+}
