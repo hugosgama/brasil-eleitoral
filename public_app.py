@@ -1,58 +1,204 @@
+"""Observatório público: somente snapshots Gold, sem ingestão durante a navegação."""
 from pathlib import Path
 import pandas as pd
+import altair as alt
 import streamlit as st
+
 ROOT=Path(__file__).resolve().parent
 st.set_page_config(page_title='Brasil Eleitoral',page_icon='📊',layout='wide')
-st.title('Brasil Eleitoral | Observatório de dados')
-st.caption('Dados públicos e metodologia transparente')
-@st.cache_data
+UF={
+ '11':('RO','Rondônia','Norte'),'12':('AC','Acre','Norte'),'13':('AM','Amazonas','Norte'),
+ '14':('RR','Roraima','Norte'),'15':('PA','Pará','Norte'),'16':('AP','Amapá','Norte'),'17':('TO','Tocantins','Norte'),
+ '21':('MA','Maranhão','Nordeste'),'22':('PI','Piauí','Nordeste'),'23':('CE','Ceará','Nordeste'),
+ '24':('RN','Rio Grande do Norte','Nordeste'),'25':('PB','Paraíba','Nordeste'),'26':('PE','Pernambuco','Nordeste'),
+ '27':('AL','Alagoas','Nordeste'),'28':('SE','Sergipe','Nordeste'),'29':('BA','Bahia','Nordeste'),
+ '31':('MG','Minas Gerais','Sudeste'),'32':('ES','Espírito Santo','Sudeste'),'33':('RJ','Rio de Janeiro','Sudeste'),
+ '35':('SP','São Paulo','Sudeste'),'41':('PR','Paraná','Sul'),'42':('SC','Santa Catarina','Sul'),'43':('RS','Rio Grande do Sul','Sul'),
+ '50':('MS','Mato Grosso do Sul','Centro-Oeste'),'51':('MT','Mato Grosso','Centro-Oeste'),
+ '52':('GO','Goiás','Centro-Oeste'),'53':('DF','Distrito Federal','Centro-Oeste')}
+UF_NAME={v[0]:v[1] for v in UF.values()}|{'ZZ':'Exterior'}
+DIM={'Gênero':'genero','Faixa etária':'idade','Escolaridade':'escolaridade','Raça/cor':'raca'}
+COLORS=['#087F8C','#C68B32','#65758B','#3F8060','#806AA3']
+st.markdown("""<style>
+.block-container {max-width: 1250px; padding-top: 2.2rem; padding-bottom: 3rem}
+[data-testid="stMetric"] {border:1px solid rgba(120,130,145,.25); border-radius:12px; padding:1rem}
+[data-testid="stMetricValue"] {font-size:clamp(1.35rem, 2.7vw, 2rem)}
+</style>""",unsafe_allow_html=True)
+@st.cache_data(show_spinner=False)
+def read_csv(path,mtime):
+    return pd.read_csv(path,dtype={'territorio':str,'codigo_ibge':str})
 def load(name):
     path=ROOT/'public_data'/f'{name}.csv'
     if name=='nacional' and not path.exists(): path=ROOT/'data/seed/eleitorado_nacional.csv'
-    return pd.read_csv(path,dtype={'territorio':str}) if path.exists() else pd.DataFrame()
-def export(d,key):
-    st.dataframe(d,hide_index=True)
-    st.download_button('Exportar CSV',d.to_csv(index=False).encode('utf-8-sig'),key+'.csv',key=key)
+    return read_csv(str(path),path.stat().st_mtime_ns) if path.exists() else pd.DataFrame()
 def fmt(n): return f'{int(n):,}'.replace(',','.')
-a,b,c,d=st.tabs(['Brasil','Perfil por UF','Censo 2022','Fontes e qualidade'])
-with a:
-    series=load('nacional')
-    tipo=st.radio('Tipo de eleição',['Todas','Geral','Municipal'],horizontal=True)
-    if tipo!='Todas': series=series[series.tipo==tipo]
-    if not series.empty:
-        anos=sorted(series.ano.unique().tolist())
-        ano=st.selectbox('Ano',anos,index=len(anos)-1)
-        r=series[series.ano==ano].iloc[0]
-        st.metric('Eleitorado apto',fmt(r.eleitores))
-        st.bar_chart(series.set_index('ano').eleitores)
-        st.caption('Eleições gerais e municipais têm universos diferentes. Não somar anos.')
-        export(series,'nacional')
-with b:
-    p=load('perfil')
-    if p.empty: st.info('Aguardando agregados estaduais validados. Não há dados simulados.')
+def pct(n): return f'{n:.2f}%'.replace('.',',')
+def csv_table(d,key):
+    with st.expander('Ver tabela e exportar CSV'):
+        st.dataframe(d,hide_index=True,use_container_width=True)
+        st.download_button('Baixar CSV do recorte',d.to_csv(index=False).encode('utf-8-sig'),key+'.csv',key=key)
+def bars(d,label,value,axis_title,limit=None,color=COLORS[0]):
+    if d.empty: return
+    if limit: d=d.head(limit)
+    c=alt.Chart(d).mark_bar(color=color,cornerRadiusEnd=4).encode(
+        y=alt.Y(label+':N',sort='-x',title=None,axis=alt.Axis(labelLimit=200)),
+        x=alt.X(value+':Q',title=axis_title,axis=alt.Axis(format='~s')),
+        tooltip=[alt.Tooltip(label+':N',title='Categoria'),alt.Tooltip(value+':Q',title=axis_title,format=',.0f')]
+    ).properties(height=max(160,min(720,28*len(d)+30)))
+    st.altair_chart(c,use_container_width=True)
+def state_population(pop):
+    if pop.empty: return pop
+    d=pop.copy()
+    d['uf']=d.territorio.str[:2].map({k:v[0] for k,v in UF.items()})
+    d['estado']=d.territorio.str[:2].map({k:v[1] for k,v in UF.items()})
+    d['regiao']=d.territorio.str[:2].map({k:v[2] for k,v in UF.items()})
+    # Historical municipality membership is derived from the Censo codes, not a current municipality list.
+    names=load('municipios')
+    if not names.empty and {'codigo_ibge','municipio'}.issubset(names.columns):
+        d=d.merge(names[['codigo_ibge','municipio']].drop_duplicates('codigo_ibge'),left_on='territorio',right_on='codigo_ibge',how='left',validate='many_to_one')
+        d['municipio']=d.municipio.fillna(d.territorio)
     else:
-        y=st.selectbox('Ano do perfil',sorted(p.ano.unique()),key='perfil')
-        u=st.selectbox('UF',['Brasil (UFs carregadas)']+sorted(p[p.ano==y].uf.unique()))
-        dim=st.selectbox('Dimensão',['genero','idade','escolaridade','raca'])
-        q=p[(p.ano==y)&(p.dimensao==dim)]
-        if u!='Brasil (UFs carregadas)': q=q[q.uf==u]
+        d['municipio']=d.territorio.map({'3304557':'Rio de Janeiro'}).fillna(d.territorio)
+    d['local']=d.municipio+' · '+d.territorio
+    return d
+series=load('nacional').sort_values('ano')
+profile=load('perfil')
+population=state_population(load('populacao'))
+coverage=load('cobertura')
+st.caption('OBSERVATÓRIO DE DADOS PÚBLICOS  /  BRASIL • RIO DE JANEIRO')
+st.title('Brasil Eleitoral')
+st.write('Explore a evolução do eleitorado e o contexto demográfico do Brasil com dados oficiais, filtros e metodologia transparente.')
+st.sidebar.header('Explorar')
+page=st.sidebar.radio('Seção',['Visão geral','Perfil eleitoral','Censo e territórios','Rio de Janeiro','Fontes e qualidade'],label_visibility='collapsed')
+st.sidebar.markdown('---')
+st.sidebar.caption('Dados históricos, não apuração em tempo real. Os recortes eleitorais e censitários têm universos distintos.')
+st.sidebar.markdown('[Código e documentação](https://github.com/hugosgama/brasil-eleitoral)')
+if not coverage.empty:
+    dt=pd.to_datetime(coverage.carregado_em,errors='coerce',utc=True).max()
+    if pd.notna(dt): st.sidebar.caption('Última carga registrada: '+dt.strftime('%d/%m/%Y')+' (UTC)')
+
+if page=='Visão geral':
+    st.subheader('01  |  Evolução do eleitorado')
+    if series.empty: st.warning('Série nacional indisponível.')
+    else:
+        left,right=st.columns(2)
+        with left: tipo=st.selectbox('Tipo de eleição',['Todas','Geral','Municipal'])
+        filtered=series if tipo=='Todas' else series[series.tipo==tipo]
+        years=filtered.ano.astype(int).tolist()
+        with right: ano=st.selectbox('Ano de referência',years,index=len(years)-1)
+        row=filtered[filtered.ano==ano].iloc[0]
+        prev=series[(series.ano==ano-4)&(series.tipo==row.tipo)]
+        cols=st.columns(3)
+        cols[0].metric('Eleitores aptos',fmt(row.eleitores))
+        cols[1].metric('Variação em quatro anos',pct((row.eleitores/prev.iloc[0].eleitores-1)*100) if not prev.empty else '—')
+        cols[2].metric('Eleições na série',str(len(filtered)))
+        st.caption('Variação calculada somente entre eleições do mesmo tipo, com quatro anos de intervalo.')
+        c=alt.Chart(filtered).mark_bar(cornerRadiusEnd=5).encode(
+            x=alt.X('ano:O',title='Ano eleitoral'),y=alt.Y('eleitores:Q',title='Eleitores aptos',axis=alt.Axis(format='~s')),
+            color=alt.Color('tipo:N',title='Tipo',scale=alt.Scale(domain=['Geral','Municipal'],range=COLORS[:2])),
+            opacity=alt.condition(alt.datum.ano==ano,alt.value(1),alt.value(.64)),
+            tooltip=[alt.Tooltip('ano:O',title='Ano'),alt.Tooltip('tipo:N',title='Eleição'),alt.Tooltip('eleitores:Q',title='Aptos',format=',.0f')]
+        ).properties(height=320)
+        st.altair_chart(c,use_container_width=True)
+        st.caption('Fonte: TSE. Eleições gerais e municipais não abrangem exatamente o mesmo universo.')
+        st.markdown(f'[Publicação de referência de {ano}]({row.fonte_url})')
+        csv_table(filtered,'eleitorado_nacional')
+    st.divider()
+    st.subheader('Dados disponíveis no observatório')
+    c1,c2,c3=st.columns(3)
+    c1.metric('Registros municipais do Censo',fmt(population.territorio.nunique()) if not population.empty else '—')
+    c2.metric('Anos de perfil eleitoral',str(profile.ano.nunique()) if not profile.empty else '0')
+    c3.metric('Fontes com dados publicados',str(1+int(not population.empty)))
+    if profile.empty: st.info('Perfil por UF: publicação condicionada à reconciliação com os totais oficiais. Ausência de dados não significa zero.')
+
+elif page=='Perfil eleitoral':
+    st.subheader('02  |  Perfil do eleitorado')
+    if profile.empty: st.info('Ainda não há perfil eleitoral reconciliado para publicação. Consulte a seção Fontes e qualidade.')
+    else:
+        cols=st.columns(3)
+        with cols[0]: year=st.selectbox('Ano',sorted(profile.ano.unique()),key='perfil_year')
+        p=profile[profile.ano==year]
+        with cols[1]: uf=st.selectbox('UF',['Brasil']+sorted(p.uf.unique()),format_func=lambda x: UF_NAME.get(x,x))
+        with cols[2]: dim=st.selectbox('Dimensão',list(DIM))
+        q=p[p.dimensao==DIM[dim]]
+        if uf!='Brasil': q=q[q.uf==uf]
         q=q.groupby('categoria',as_index=False).eleitores.sum().sort_values('eleitores',ascending=False)
-        st.metric('Eleitores no recorte',fmt(q.eleitores.sum()))
-        st.bar_chart(q.set_index('categoria').eleitores)
-        export(q,'perfil')
-        st.caption('Dimensões marginais; não permitem inferir características ou voto de indivíduos.')
-with c:
-    p=load('populacao')
-    if p.empty: st.info('Aguardando publicação de dados SIDRA validados.')
+        total=q.eleitores.sum()
+        if q.empty or total<=0: st.info('Sem dados no recorte.')
+        else:
+            q['participacao_pct']=100*q.eleitores/total
+            a,b=st.columns(2);a.metric('Eleitores no recorte',fmt(total));b.metric('Categorias',len(q))
+            bars(q,'categoria','eleitores','Eleitores')
+            csv_table(q,'perfil_'+DIM[dim])
+            st.caption('Fonte: TSE. Distribuições marginais; não somar dimensões. Não é possível inferir voto individual.')
+
+elif page=='Censo e territórios':
+    st.subheader('03  |  População residente — Censo 2022')
+    if population.empty: st.info('Aguardando dados SIDRA validados.')
     else:
-        u=st.text_input('Prefixo de código IBGE (33 = RJ)','33')
-        q=p[p.territorio.str.startswith(u)]
-        st.metric('População residente no recorte',fmt(q.valor.sum()))
-        export(q,'populacao')
-        st.caption('População residente não é eleitorado. Referência: Censo 2022.')
-with d:
+        a,b=st.columns(2)
+        with a: regiao=st.selectbox('Região',['Brasil']+sorted(population.regiao.dropna().unique()))
+        p=population if regiao=='Brasil' else population[population.regiao==regiao]
+        with b: estado=st.selectbox('Estado',['Todos']+sorted(p.estado.dropna().unique()))
+        q=p if estado=='Todos' else p[p.estado==estado]
+        total=q.valor.sum()
+        x,y,z=st.columns(3);x.metric('População residente',fmt(total));y.metric('Municípios',fmt(q.territorio.nunique()))
+        z.metric('Participação no Brasil',pct(total/population.valor.sum()*100))
+        if estado=='Todos':
+            d=q.groupby('estado',as_index=False).valor.sum().sort_values('valor',ascending=False)
+            st.markdown('**População por estado**')
+            bars(d,'estado','valor','Habitantes')
+        else:
+            st.markdown('**Municípios mais populosos no recorte**')
+            bars(q.sort_values('valor',ascending=False),'local','valor','Habitantes',limit=15)
+        term=st.text_input('Pesquisar município pelo nome ou código IBGE',key='search')
+        matches=q[q.local.str.contains(term,case=False,regex=False)] if term else q
+        csv_table(matches[['territorio','municipio','estado','regiao','valor','referencia']],'censo_municipios')
+        st.caption('Fonte: SIDRA/IBGE, tabela 4714. População residente não corresponde ao eleitorado.')
+
+elif page=='Rio de Janeiro':
+    st.subheader('04  |  Rio de Janeiro em foco')
+    if population.empty: st.info('Aguardando dados censitários.')
+    else:
+        rj=population[population.uf=='RJ'].sort_values('valor',ascending=False)
+        capital=rj[rj.territorio=='3304557']
+        total=rj.valor.sum()
+        a,b,c=st.columns(3);a.metric('População do estado (2022)',fmt(total));b.metric('Municípios',fmt(rj.territorio.nunique()))
+        c.metric('População da capital (2022)',fmt(capital.valor.iloc[0]) if not capital.empty else '—')
+        st.markdown('**Municípios mais populosos**')
+        bars(rj,'local','valor','Habitantes',limit=15)
+        chosen=st.selectbox('Detalhar município',rj.local.tolist(),key='rj_mun')
+        d=rj[rj.local==chosen]
+        if not d.empty: st.metric('População residente no município',fmt(d.valor.iloc[0]))
+        csv_table(rj[['territorio','municipio','valor','referencia']],'censo_rj')
+    st.divider()
+    st.markdown('**Eleitorado e território**')
+    if profile.empty or not (profile.uf=='RJ').any():
+        st.info('Perfil do eleitorado do RJ ainda não reconciliado. Locais de votação, bairros, AP e RA aguardam integração.')
+    else:
+        p=profile[profile.uf=='RJ']
+        year=st.selectbox('Ano eleitoral',sorted(p.ano.unique()),key='rj_year')
+        q=p[(p.ano==year)&(p.dimensao=='genero')]
+        if not q.empty: st.metric('Eleitores aptos no RJ',fmt(q.eleitores.sum()))
+        bars(q,'categoria','eleitores','Eleitores')
+        st.caption('Locais de votação, bairros, AP e RA aguardam integração.')
+
+else:
+    st.subheader('05  |  Transparência e qualidade')
+    st.write('Os painéis utilizam exclusivamente dados agregados publicados. Arquivos brutos permanecem fora da interface pública.')
+    status=pd.DataFrame([
+        ['TSE · Série nacional','Disponível' if not series.empty else 'Pendente','Totais por eleição'],
+        ['TSE · Perfil por UF','Disponível' if not profile.empty else 'Pendente','Reconciliação obrigatória'],
+        ['IBGE · Censo 2022','Disponível' if not population.empty else 'Pendente','População residente'],
+        ['FGV CPDOC','Pendente','Importação histórica'],
+        ['Base dos Dados','Pendente','Importação e validação'],
+        ['IPP / Data Rio','Pendente','AP, RA, bairros e locais de votação'],
+    ],columns=['Fonte','Situação','Cobertura'])
+    st.dataframe(status,hide_index=True,use_container_width=True)
+    if not coverage.empty: csv_table(coverage,'manifesto_cargas')
+    st.markdown('**Metodologia e fontes**')
     st.markdown('[TSE – Dados Abertos](https://dadosabertos.tse.jus.br/) · [FGV CPDOC](https://cpdoc.fgv.br/banco-de-dados-eleitorais) · [Base dos Dados](https://basedosdados.org/dataset/eef764df-bde8-4905-b115-6fc23b6ba9d6) · [SIDRA/IBGE](https://sidra.ibge.gov.br/tabela/4714)')
-    p=load('cobertura')
-    if p.empty: st.info('Base inicial: totais nacionais TSE; demais fontes em integração.')
-    else: export(p,'cobertura')
-    st.write('Dados históricos, não apuração em tempo real. FGV e Base dos Dados não são somadas ao TSE. Votos, candidaturas, abstenção e mapas aguardam validação antes de publicação pública.')
+    st.markdown('[Dicionário de dados](https://github.com/hugosgama/brasil-eleitoral/blob/main/docs/dicionario.md) · [Pipelines e logs](https://github.com/hugosgama/brasil-eleitoral/actions)')
+    st.caption('Sem apuração em tempo real. Sem inferência de preferências individuais. Fontes sobrepostas não são somadas.')
+st.divider()
+st.caption('BRASIL ELEITORAL  •  Dados públicos, transparência e engenharia de dados.')
