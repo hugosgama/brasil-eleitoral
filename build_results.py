@@ -26,6 +26,9 @@ def files(z,year=None):
         return regional+presidential
     if len(names)==1: return names
     raise ValueError(f'ZIP ambíguo: {names}')
+def territorial_codes(year):
+    # VT is a distinct TSE territorial category (voto em trânsito), not a domestic UF.
+    return p.UF|({'VT'} if year==2010 else set())
 def aggregate(con,raw,table,mapping,measures,year,audit=None,optional=()):
     audit={} if audit is None else audit
     count=0
@@ -48,8 +51,8 @@ def aggregate(con,raw,table,mapping,measures,year,audit=None,optional=()):
                     if missing: raise ValueError(f'{name}: colunas ausentes: {sorted(missing)}; disponíveis: {list(chunk.columns)}')
                     d=chunk[list(mapping)].rename(columns=mapping)
                     if not (d.ano==str(year)).all(): raise ValueError('Ano divergente')
-                    if not d.uf.isin(p.UF).all():
-                        raise ValueError(f'UF inválida em {name}: {d.loc[~d.uf.isin(p.UF),"uf"].value_counts().to_dict()}')
+                    if not d.uf.isin(territorial_codes(year)).all():
+                        raise ValueError(f'UF inválida em {name}: {d.loc[~d.uf.isin(territorial_codes(year)),"uf"].value_counts().to_dict()}')
                     for k in ('ano','eleicao','turno','cargo_id','codigo_tse'):
                         if not d[k].str.fullmatch(r'-?\d+').all(): raise ValueError(f'Código inválido: {k}')
                         d[k]=d[k].map(lambda x:str(int(x)))
