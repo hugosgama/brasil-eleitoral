@@ -26,7 +26,8 @@ def files(z,year=None):
         return regional+presidential
     if len(names)==1: return names
     raise ValueError(f'ZIP ambíguo: {names}')
-def aggregate(con,raw,table,mapping,measures,year):
+def aggregate(con,raw,table,mapping,measures,year,audit=None,optional=()):
+    audit={} if audit is None else audit
     count=0
     keys=[v for v in mapping.values() if v not in measures]
     with zipfile.ZipFile(raw) as z:
@@ -40,6 +41,9 @@ def aggregate(con,raw,table,mapping,measures,year):
                         if canonical in mapping and canonical not in chunk:
                             found=next((k for k in alternatives if k in chunk),None)
                             if found: chunk=chunk.rename(columns={found:canonical})
+                    # Optional measures remain unknown if the historical schema does not supply them.
+                    for col in optional:
+                        if col not in chunk: chunk[col]=pd.NA
                     missing=set(mapping)-set(chunk)
                     if missing: raise ValueError(f'{name}: colunas ausentes: {sorted(missing)}; disponíveis: {list(chunk.columns)}')
                     d=chunk[list(mapping)].rename(columns=mapping)
@@ -49,10 +53,20 @@ def aggregate(con,raw,table,mapping,measures,year):
                         if not d[k].str.fullmatch(r'-?\d+').all(): raise ValueError(f'Código inválido: {k}')
                         d[k]=d[k].map(lambda x:str(int(x)))
                     for m in measures:
-                        d[m]=pd.to_numeric(d[m],errors='raise').astype('int64')
-                        # Alguns leiautes usam -1/-3 para não aplicável; não converter sem regra.
-                        if (d[m]<0).any(): raise ValueError(f'Medida negativa: {m}')
-                    part=d.groupby(keys,as_index=False,dropna=False)[measures].sum()
+                        vals=pd.to_numeric(d[m],errors='raise').astype('Int64')
+                        neg=vals.lt(0).fillna(False)
+                        if neg.any():
+                            # Preserve negative source codes in the audit; never turn unknown into zero.
+                            for value,n in vals[neg].value_counts().items():
+                                k=f'{table}.{m}.{value}';audit[k]=audit.get(k,0)+int(n)
+                            vals=vals.mask(neg)
+                        d[m]=vals
+                    grouped=d.groupby(keys,as_index=False,dropna=False)
+                    part=grouped[measures].sum(min_count=1)
+                    counts=grouped[measures].count()
+                    sizes=grouped.size()['size']
+                    for m in measures:
+                        part[m]=part[m].mask(counts[m].ne(sizes))
                     con.register('part',part)
                     if not count: con.execute(f'CREATE TABLE {table} AS SELECT * FROM part')
                     else: con.execute(f'INSERT INTO {table} SELECT * FROM part')
@@ -60,9 +74,18 @@ def aggregate(con,raw,table,mapping,measures,year):
                     count+=len(d)
             print(table,name,count,flush=True)
     if not count: raise ValueError('Arquivo vazio')
-    cols=','.join(keys); sums=','.join(f'SUM({m})::BIGINT AS {m}' for m in measures)
+    cols=','.join(keys); sums=','.join(f'CASE WHEN COUNT({m})=COUNT(*) THEN SUM({m})::BIGINT END AS {m}' for m in measures)
     con.execute(f'CREATE TABLE {table}_gold AS SELECT {cols},{sums} FROM {table} GROUP BY {cols}')
     return count
+def candidate_mode(raw,year):
+    with zipfile.ZipFile(raw) as z:
+        modes=set()
+        for name in files(z,year):
+            with z.open(name) as f:
+                header=pd.read_csv(f,sep=';',encoding='latin-1',nrows=0).columns.str.strip()
+                modes.add('validos' if 'QT_VOTOS_NOMINAIS_VALIDOS' in header else 'brutos' if 'QT_VOTOS_NOMINAIS' in header else 'ausente')
+        if len(modes)!=1 or 'ausente' in modes: raise ValueError(f'Leiautes de votação mistos ou ausentes: {modes}')
+        return modes.pop()
 def run(year,out):
     out.mkdir(parents=True,exist_ok=True)
     inputs={}
@@ -76,23 +99,42 @@ def run(year,out):
     with duckdb.connect(str(db)) as con:
         con.execute("SET memory_limit='3GB'")
         con.execute("SET threads=2")
-        a=aggregate(con,inputs['votacao_candidato_munzona'][0],'v',COMMON|VOTES,['votos'],year)
-        b=aggregate(con,inputs['detalhe_votacao_munzona'][0],'d',COMMON|DETAIL,MEAS,year)
+        audit={}
+        mode=candidate_mode(inputs['votacao_candidato_munzona'][0],year)
+        vm=VOTES if mode=='validos' else {k:v for k,v in VOTES.items() if k!='QT_VOTOS_NOMINAIS_VALIDOS'}|{'QT_VOTOS_NOMINAIS':'votos'}
+        extra={'QT_VOTOS_NOMINAIS_ANULADOS':'nominais_anulados','QT_VOTOS_NOMINAIS_ANUL_SUBJUD':'nominais_subjudice','QT_VOTOS_NOM_CONVR_LEG_VALIDOS':'nominais_convertidos','QT_ELEITORES_SECOES_NAO_INSTALADAS':'eleitores_secoes_nao_instaladas'}
+        a=aggregate(con,inputs['votacao_candidato_munzona'][0],'v',COMMON|vm,['votos'],year,audit)
+        b=aggregate(con,inputs['detalhe_votacao_munzona'][0],'d',COMMON|DETAIL|extra,MEAS+list(extra.values()),year,audit,optional=tuple(extra))
+        if mode=='brutos':
+            # A raw nominal count is NOT a valid nominal count. Reconcile only against a documented
+            # component breakdown, and keep the result exploratory until the historical leiaute is validated.
+            key=','.join(KEY);join=' AND '.join(f'v.{k}=d.{k}' for k in KEY)
+            con.execute(f"""CREATE TABLE raw_check AS
+                WITH v AS (SELECT {key},CASE WHEN COUNT(votos)=COUNT(*) THEN SUM(votos) END observado FROM v_gold GROUP BY {key}),
+                     d AS (SELECT {key},CASE WHEN COUNT(nominais_validos+nominais_anulados+nominais_subjudice+nominais_convertidos)=COUNT(*) THEN SUM(nominais_validos+nominais_anulados+nominais_subjudice+nominais_convertidos) END referencia FROM d_gold GROUP BY {key})
+                SELECT {','.join(f'COALESCE(v.{k},d.{k}) AS {k}' for k in KEY)},observado,referencia,observado-referencia diferenca FROM v FULL JOIN d ON {join}""")
+            con.execute("COPY raw_check TO ? (FORMAT CSV,HEADER)",[str(out/f'quality_brutos_{year}.csv')])
+            total,good,missing=con.execute("SELECT COUNT(*),COUNT(*) FILTER(WHERE observado IS NOT NULL AND referencia IS NOT NULL AND diferenca=0),COUNT(*) FILTER(WHERE observado IS NULL OR referencia IS NULL) FROM raw_check").fetchone()
+            manifest={'ano':year,'status':'MEDIDA_NAO_COMPARAVEL','medida_candidato':'nominais_brutos','linhas_votos':a,'linhas_apuracao':b,'chaves_brutas_total':total,'chaves_brutas_iguais':good,'chaves_brutas_sem_referencia':missing,'sentinelas':audit,'motivo':'Fonte não oferece votos nominais válidos por candidato. Comparação bruta exploratória; sem publicação de votos válidos.','fontes':{k:{'url':v[1],'sha256':v[2]} for k,v in inputs.items()}}
+            (out/f'manifest_{year}.json').write_text(json.dumps(manifest,ensure_ascii=False,indent=2))
+            print(manifest,flush=True)
+            return
         key=','.join(KEY); join=' AND '.join(f'v.{k}=d.{k}' for k in KEY)
         con.execute(f"""CREATE TABLE check_votes AS
-            WITH v AS (SELECT {key},SUM(votos) observado FROM v_gold GROUP BY {key}),
-                 d AS (SELECT {key},SUM(nominais_validos) referencia FROM d_gold GROUP BY {key})
+            WITH v AS (SELECT {key},CASE WHEN COUNT(votos)=COUNT(*) THEN SUM(votos) END observado FROM v_gold GROUP BY {key}),
+                 d AS (SELECT {key},CASE WHEN COUNT(nominais_validos)=COUNT(*) THEN SUM(nominais_validos) END referencia FROM d_gold GROUP BY {key})
             SELECT {','.join(f'COALESCE(v.{k},d.{k}) AS {k}' for k in KEY)},observado,referencia,
             observado-referencia AS diferenca FROM v FULL JOIN d ON {join}""")
         # Absence of candidate rows for an official zero is a valid zero, not a missing positive total.
         con.execute("UPDATE check_votes SET observado=0,diferenca=0 WHERE observado IS NULL AND referencia=0")
         bad=con.execute("SELECT COUNT(*) FROM check_votes WHERE observado IS NULL OR referencia IS NULL OR diferenca<>0").fetchone()[0]
         print('Divergências por UF/cargo:',con.execute("SELECT uf,cargo_id,COUNT(*) FROM check_votes WHERE observado IS NULL OR referencia IS NULL OR diferenca<>0 GROUP BY ALL ORDER BY 3 DESC").fetchall(),flush=True)
-        turnout_bad=con.execute("SELECT COUNT(*) FROM d_gold WHERE aptos<>comparecimento+abstencoes").fetchone()[0]
+        turnout_bad=con.execute("SELECT COUNT(*) FROM d_gold WHERE aptos IS NULL OR comparecimento IS NULL OR abstencoes IS NULL OR aptos<>comparecimento+abstencoes").fetchone()[0]
+        con.execute("COPY (SELECT ano,eleicao,turno,cargo_id,uf,codigo_tse,aptos,comparecimento,abstencoes,eleitores_secoes_nao_instaladas,aptos-comparecimento-abstencoes AS diferenca FROM d_gold WHERE aptos IS NULL OR comparecimento IS NULL OR abstencoes IS NULL OR aptos<>comparecimento+abstencoes) TO ? (FORMAT CSV,HEADER)",[str(out/f'quality_comparecimento_{year}.csv')])
         con.execute("COPY check_votes TO ? (FORMAT CSV,HEADER)",[str(out/f'quality_{year}.csv')])
         con.execute("""COPY (SELECT ano,uf,COUNT(*) chaves_total,COUNT(*) FILTER(WHERE observado IS NOT NULL AND referencia IS NOT NULL AND diferenca=0) chaves_conciliadas,COUNT(*) FILTER(WHERE observado IS NULL OR referencia IS NULL OR diferenca<>0) chaves_pendentes,COUNT(*) FILTER(WHERE observado IS NULL) sem_votacao_nominal,COALESCE(SUM(referencia) FILTER(WHERE observado IS NULL),0) votos_referencia_sem_distribuicao,ROUND(100.0*COUNT(*) FILTER(WHERE observado IS NOT NULL AND referencia IS NOT NULL AND diferenca=0)/COUNT(*),4) percentual_conciliado,CASE WHEN COUNT(*) FILTER(WHERE observado IS NULL OR referencia IS NULL OR diferenca<>0)=0 THEN 'OK' ELSE 'PENDENTE' END status FROM check_votes GROUP BY ano,uf ORDER BY uf) TO ? (FORMAT CSV,HEADER)""",[str(out/f'quality_uf_{year}.csv')])
         total=con.execute('SELECT COUNT(*) FROM check_votes').fetchone()[0]
-        manifest={'ano':year,'linhas_votos':a,'linhas_apuracao':b,'chaves_total':total,'chaves_conciliadas':total-bad,'divergencias_nominais':bad,'divergencias_comparecimento':turnout_bad,'fontes':{k:{'url':v[1],'sha256':v[2]} for k,v in inputs.items()}}
+        manifest={'ano':year,'linhas_votos':a,'linhas_apuracao':b,'chaves_total':total,'chaves_conciliadas':total-bad,'divergencias_nominais':bad,'divergencias_comparecimento':turnout_bad,'sentinelas':audit,'fontes':{k:{'url':v[1],'sha256':v[2]} for k,v in inputs.items()}}
         # Require national coverage of every domestic UF in scope.
         ufs={r[0] for r in con.execute('SELECT DISTINCT uf FROM d_gold').fetchall()}
         expected=p.UF-{'ZZ'}-({'DF'} if year%4==0 else set())
@@ -100,7 +142,7 @@ def run(year,out):
         cargos={str(r[0]) for r in con.execute('SELECT DISTINCT cargo_id FROM d_gold').fetchall()}
         expected_cargos={'11','13'} if year%4==0 else {'1','3','5','6','7'}
         manifest['cargos_ausentes']=sorted(expected_cargos-cargos)
-        manifest['status']='OK' if not bad and not turnout_bad and not manifest['ufs_ausentes'] and not manifest['cargos_ausentes'] else 'DIVERGENTE'
+        manifest['status']='OK' if not bad and not turnout_bad and not manifest['ufs_ausentes'] and not manifest['cargos_ausentes'] and not audit else 'DIVERGENTE'
         (out/f'manifest_{year}.json').write_text(json.dumps(manifest,ensure_ascii=False,indent=2))
         print(manifest,flush=True)
         if manifest['status']!='OK': return
