@@ -15,13 +15,14 @@ class DashboardTest(unittest.TestCase):
             a.sidebar.radio[0].set_value(page).run()
             self.assertFalse(a.exception, page)
         a.sidebar.radio[0].set_value('Censo e territórios').run()
-        if a.selectbox:
-            a.selectbox[0].select('Sudeste').run()
-            self.assertFalse(a.exception)
-            a.selectbox[1].select('Rio de Janeiro').run()
-            self.assertFalse(a.exception)
-            a.text_input[0].set_value('3304557').run()
-            self.assertFalse(a.exception)
+        a.selectbox(key='ix_region').select('Sudeste').run()
+        a.selectbox(key='ix_uf').select('RJ').run()
+        a.text_input(key='ix_mun_search').set_value('3304557').run()
+        a.selectbox(key='ix_mun').select('I:3304557').run()
+        self.assertFalse(a.exception)
+        a.sidebar.radio[0].set_value('Perfil eleitoral').run()
+        self.assertEqual(a.selectbox(key='ix_mun').value,'I:3304557')
+        self.assertFalse(a.exception)
 
     def test_historical_catalog(self):
         root=Path(__file__).resolve().parents[1]
@@ -78,3 +79,21 @@ class DashboardTest(unittest.TestCase):
         a.selectbox(key='ix_candidate').select(candidate).run()
         self.assertFalse(a.exception)
         self.assertTrue(any(m.label=='Votos selecionados' for m in a.metric))
+
+    def test_zone_and_rio(self):
+        root=Path(__file__).resolve().parents[1]
+        if not (root/'public_data/zones/eleitorado_2024.csv').exists(): self.skipTest('Sem zonas publicadas')
+        a=AppTest.from_file(str(root/'public_app.py'),default_timeout=60).run()
+        a.sidebar.radio[0].set_value('Exploração integrada').run()
+        a.selectbox(key='ix_year').select(2024).run()
+        a.selectbox(key='ix_region').select('Sudeste').run()
+        a.selectbox(key='ix_uf').select('RJ').run()
+        a.selectbox(key='ix_mun').select('I:3304557').run()
+        self.assertFalse(a.exception)
+        self.assertTrue(len(a.selectbox(key='ix_zone').options)>1)
+        a.selectbox(key='ix_zone').select_index(1).run()
+        self.assertFalse(a.exception)
+        self.assertTrue(any(m.label=='População residente (2022)' and m.value=='—' for m in a.metric))
+        a.sidebar.radio[0].set_value('Resultados eleitorais').run()
+        self.assertFalse(a.exception)
+        self.assertNotEqual(a.selectbox(key='ix_zone').value,'Todos')
