@@ -1,0 +1,22 @@
+{
+  "ano": 2000,
+  "linhas_votos": 633801,
+  "linhas_apuracao": 12570,
+  "chaves_total": 11143,
+  "chaves_conciliadas": 10377,
+  "divergencias_nominais": 766,
+  "divergencias_comparecimento": 5,
+  "fontes": {
+    "votacao_candidato_munzona": {
+      "url": "https://cdn.tse.jus.br/estatistica/sead/odsele/votacao_candidato_munzona/votacao_candidato_munzona_2000.zip",
+      "sha256": "83b641495391734dc16640f89cfe545197dc9421a59d914f17ffb1ba0d98427c"
+    },
+    "detalhe_votacao_munzona": {
+      "url": "https://cdn.tse.jus.br/estatistica/sead/odsele/detalhe_votacao_munzona/detalhe_votacao_munzona_2000.zip",
+      "sha256": "6ddf1e3289dfafb184978dcc0195a7492b7685e3ca4a32cf670e35cd2e6e1e90"
+    }
+  },
+  "ufs_ausentes": [],
+  "cargos_ausentes": [],
+  "status": "DIVERGENTE"
+}

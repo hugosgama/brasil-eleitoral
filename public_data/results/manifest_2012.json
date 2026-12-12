@@ -1,0 +1,5 @@
+{
+  "ano": 2012,
+  "status": "ERRO_TECNICO",
+  "motivo": "Consultar logs do job; nenhuma partição aprovada"
+}

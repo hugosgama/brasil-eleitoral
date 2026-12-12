@@ -1,11 +1,11 @@
 {
   "ano": 2022,
-  "linhas_votos": 9296166,
-  "linhas_apuracao": 27416,
-  "chaves_total": 25005,
-  "chaves_conciliadas": 25005,
+  "linhas_votos": 9377845,
+  "linhas_apuracao": 39982,
+  "chaves_total": 36507,
+  "chaves_conciliadas": 36507,
   "divergencias_nominais": 0,
-  "divergencias_comparecimento": 5,
+  "divergencias_comparecimento": 89,
   "fontes": {
     "votacao_candidato_munzona": {
       "url": "https://cdn.tse.jus.br/estatistica/sead/odsele/votacao_candidato_munzona/votacao_candidato_munzona_2022.zip",
@@ -17,5 +17,6 @@
     }
   },
   "ufs_ausentes": [],
+  "cargos_ausentes": [],
   "status": "DIVERGENTE"
 }

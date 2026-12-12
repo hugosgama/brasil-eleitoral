@@ -1,0 +1,22 @@
+{
+  "ano": 2016,
+  "linhas_votos": 943082,
+  "linhas_apuracao": 13137,
+  "chaves_total": 11362,
+  "chaves_conciliadas": 11350,
+  "divergencias_nominais": 12,
+  "divergencias_comparecimento": 10,
+  "fontes": {
+    "votacao_candidato_munzona": {
+      "url": "https://cdn.tse.jus.br/estatistica/sead/odsele/votacao_candidato_munzona/votacao_candidato_munzona_2016.zip",
+      "sha256": "1be9bad725bf2869470cc8553727c19fc09a305c40cb1c0240056f24fbf1cdd1"
+    },
+    "detalhe_votacao_munzona": {
+      "url": "https://cdn.tse.jus.br/estatistica/sead/odsele/detalhe_votacao_munzona/detalhe_votacao_munzona_2016.zip",
+      "sha256": "2b6fa4b50d2cde9bb5f8668c4affe428bb3eaff721e5fd5c614586649e63d854"
+    }
+  },
+  "ufs_ausentes": [],
+  "cargos_ausentes": [],
+  "status": "DIVERGENTE"
+}
