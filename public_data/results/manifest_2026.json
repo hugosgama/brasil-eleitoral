@@ -6,10 +6,11 @@
   "chaves_conciliadas": 34235,
   "divergencias_nominais": 32,
   "divergencias_comparecimento": 80,
+  "sentinelas": {},
   "fontes": {
     "votacao_candidato_munzona": {
       "url": "https://cdn.tse.jus.br/estatistica/sead/odsele/votacao_candidato_munzona/votacao_candidato_munzona_2026.zip",
-      "sha256": "2fb59c80196d5d3a1e2195856ffc4893d1cb18fa4e8cbc4a32556cd277a3587b"
+      "sha256": "5ad47b963f429f1b83d94c1defb288b0809835d73fa6b9b4e4577cd91678fed0"
     },
     "detalhe_votacao_munzona": {
       "url": "https://cdn.tse.jus.br/estatistica/sead/odsele/detalhe_votacao_munzona/detalhe_votacao_munzona_2026.zip",

@@ -6,6 +6,7 @@
   "chaves_conciliadas": 10377,
   "divergencias_nominais": 766,
   "divergencias_comparecimento": 5,
+  "sentinelas": {},
   "fontes": {
     "votacao_candidato_munzona": {
       "url": "https://cdn.tse.jus.br/estatistica/sead/odsele/votacao_candidato_munzona/votacao_candidato_munzona_2000.zip",

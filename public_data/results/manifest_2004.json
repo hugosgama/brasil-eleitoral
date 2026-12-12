@@ -1,5 +1,24 @@
 {
   "ano": 2004,
-  "status": "ERRO_TECNICO",
-  "motivo": "Consultar logs do job; nenhuma partição aprovada"
+  "status": "MEDIDA_NAO_COMPARAVEL",
+  "medida_candidato": "nominais_brutos",
+  "linhas_votos": 641652,
+  "linhas_apuracao": 12689,
+  "chaves_brutas_total": 11226,
+  "chaves_brutas_iguais": 11141,
+  "chaves_brutas_sem_referencia": 1,
+  "sentinelas": {
+    "d.nulos.-1": 1
+  },
+  "motivo": "Fonte não oferece votos nominais válidos por candidato. Comparação bruta exploratória; sem publicação de votos válidos.",
+  "fontes": {
+    "votacao_candidato_munzona": {
+      "url": "https://cdn.tse.jus.br/estatistica/sead/odsele/votacao_candidato_munzona/votacao_candidato_munzona_2004.zip",
+      "sha256": "902483586e4541a3415c5f2f50d865271493a9a1d4968b06d4f0138aef55d631"
+    },
+    "detalhe_votacao_munzona": {
+      "url": "https://cdn.tse.jus.br/estatistica/sead/odsele/detalhe_votacao_munzona/detalhe_votacao_munzona_2004.zip",
+      "sha256": "eff233ffcd56fa9f2ebe94fa7c0e40e88aa201a510bfe8b6abab252075c8deb2"
+    }
+  }
 }

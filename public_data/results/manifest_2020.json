@@ -6,6 +6,7 @@
   "chaves_conciliadas": 11310,
   "divergencias_nominais": 1,
   "divergencias_comparecimento": 0,
+  "sentinelas": {},
   "fontes": {
     "votacao_candidato_munzona": {
       "url": "https://cdn.tse.jus.br/estatistica/sead/odsele/votacao_candidato_munzona/votacao_candidato_munzona_2020.zip",

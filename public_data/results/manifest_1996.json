@@ -1,5 +1,25 @@
 {
   "ano": 1996,
-  "status": "ERRO_TECNICO",
-  "motivo": "Consultar logs do job; nenhuma partição aprovada"
+  "linhas_votos": 321137,
+  "linhas_apuracao": 11045,
+  "chaves_total": 11045,
+  "chaves_conciliadas": 11038,
+  "divergencias_nominais": 7,
+  "divergencias_comparecimento": 2,
+  "sentinelas": {
+    "d.abstencoes.-221": 2
+  },
+  "fontes": {
+    "votacao_candidato_munzona": {
+      "url": "https://cdn.tse.jus.br/estatistica/sead/odsele/votacao_candidato_munzona/votacao_candidato_munzona_1996.zip",
+      "sha256": "4b6bb5a422a83f63a81c0cf6dde20d05c5461a1f46aaa9a48fa14dece5679b4c"
+    },
+    "detalhe_votacao_munzona": {
+      "url": "https://cdn.tse.jus.br/estatistica/sead/odsele/detalhe_votacao_munzona/detalhe_votacao_munzona_1996.zip",
+      "sha256": "8a3f56a5c0b975619ced2be11f4d70911eeb028009a7a6d85a053cdb12fc8452"
+    }
+  },
+  "ufs_ausentes": [],
+  "cargos_ausentes": [],
+  "status": "DIVERGENTE"
 }
