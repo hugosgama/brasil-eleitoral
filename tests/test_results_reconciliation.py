@@ -13,3 +13,25 @@ class ResultsReconciliationTest(unittest.TestCase):
             with duckdb.connect() as con:
                 aggregate(con,f,'v',COMMON|VOTES,['votos'],2024)
                 self.assertEqual(con.execute('SELECT eleicao,turno,cargo_id,codigo_tse,votos FROM v_gold').fetchone(),('619','1','11','120',17))
+
+    def test_national_mirror_preserves_presidential(self):
+        from build_results import files
+        from pipeline import UF
+        with tempfile.TemporaryDirectory() as tmp:
+            f=Path(tmp)/'v.zip'
+            with zipfile.ZipFile(f,'w') as z:
+                for uf in sorted(UF-{'ZZ'}): z.writestr(f'v_{uf}.csv','test')
+                z.writestr('v_BR.csv','presidential')
+                z.writestr('v_BRASIL.csv','consolidated')
+            with zipfile.ZipFile(f) as z: self.assertEqual(files(z,2018),['v_BRASIL.csv'])
+    def test_presidential_without_consolidated(self):
+        from build_results import files
+        from pipeline import UF
+        with tempfile.TemporaryDirectory() as tmp:
+            f=Path(tmp)/'v.zip'
+            with zipfile.ZipFile(f,'w') as z:
+                for uf in sorted(UF-{'ZZ'}): z.writestr(f'v_{uf}.csv','test')
+                z.writestr('v_BR.csv','presidential')
+            with zipfile.ZipFile(f) as z:
+                self.assertEqual(len(files(z,2018)),28)
+                self.assertIn('v_BR.csv',files(z,2018))
