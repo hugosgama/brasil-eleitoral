@@ -13,14 +13,16 @@ DETAIL=dict(zip(['QT_APTOS','QT_COMPARECIMENTO','QT_ABSTENCOES','QT_VOTOS_BRANCO
 def files(z,year=None):
     names=[n for n in z.namelist() if n.lower().endswith('.csv') and not Path(n).name.lower().startswith('leiame')]
     suf=lambda n: Path(n).stem.split('_')[-1].upper()
-    national=[n for n in names if suf(n)=='BRASIL'] or [n for n in names if suf(n)=='BR']
+    national=[n for n in names if suf(n)=='BRASIL']
+    presidential=[n for n in names if suf(n)=='BR']
     regional=[n for n in names if suf(n) in p.UF]
-    # National and regional mirrors must not be concatenated. Prefer complete state coverage.
     expected=p.UF-{'ZZ'}-({'DF'} if year in (2020,2024) else set())
-    if len({suf(n) for n in regional})==len(regional) and expected.issubset({suf(n) for n in regional}):
-        return regional
+    # BRASIL is the consolidated mirror; BR can be the presidential election.
     if len(national)==1: return national
-    if regional and len({suf(n) for n in regional})==len(regional): return regional
+    if len(national)>1: raise ValueError('Múltiplos arquivos nacionais')
+    if len({suf(n) for n in regional})==len(regional) and expected.issubset({suf(n) for n in regional}):
+        if len(presidential)>1: raise ValueError('Múltiplos arquivos presidenciais')
+        return regional+presidential
     if len(names)==1: return names
     raise ValueError(f'ZIP ambíguo: {names}')
 def aggregate(con,raw,table,mapping,measures,year):
@@ -94,7 +96,10 @@ def run(year,out):
         ufs={r[0] for r in con.execute('SELECT DISTINCT uf FROM d_gold').fetchall()}
         expected=p.UF-{'ZZ'}-({'DF'} if year in (2020,2024) else set())
         manifest['ufs_ausentes']=sorted(expected-ufs)
-        manifest['status']='OK' if not bad and not turnout_bad and not manifest['ufs_ausentes'] else 'DIVERGENTE'
+        cargos={str(r[0]) for r in con.execute('SELECT DISTINCT cargo_id FROM d_gold').fetchall()}
+        expected_cargos={'11','13'} if year in (2020,2024) else {'1','3','5','6','7'}
+        manifest['cargos_ausentes']=sorted(expected_cargos-cargos)
+        manifest['status']='OK' if not bad and not turnout_bad and not manifest['ufs_ausentes'] and not manifest['cargos_ausentes'] else 'DIVERGENTE'
         (out/f'manifest_{year}.json').write_text(json.dumps(manifest,ensure_ascii=False,indent=2))
         print(manifest,flush=True)
         if manifest['status']!='OK': return
