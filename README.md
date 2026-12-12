@@ -55,6 +55,7 @@ Os downloads podem ser grandes. A aplicação detalhada legada `app.py` usa o sn
 
 - [Arquitetura e fluxos](docs/arquitetura.md)
 - [Dicionário de dados](docs/dicionario.md)
+- [Exploração multidimensional, zonas e contexto territorial](docs/granularidade.md)
 - [Reconciliação e limites](docs/reconciliacao.md)
 - [Acervo histórico e operação](docs/historico.md)
 - [Deploy](docs/deploy.md)
