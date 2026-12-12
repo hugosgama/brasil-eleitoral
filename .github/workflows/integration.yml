@@ -1,0 +1,48 @@
+name: Integração real e publicação de agregados
+on:
+  schedule:
+    - cron: '30 8 1 * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/integration.yml']
+permissions:
+  contents: write
+concurrency:
+  group: public-snapshot
+  cancel-in-progress: false
+jobs:
+  validate-real:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python pipeline.py seed
+      - name: Censo 2022 real
+        run: python pipeline.py censo
+      - name: Perfil TSE 2024 real
+        run: python pipeline.py download --anos 2024 --datasets perfil
+      - name: Gerar agregados e verificar cobertura
+        run: python public_snapshot.py
+      - name: Validar saída pública
+        run: |
+          python - <<'PY'
+          import csv
+          from pathlib import Path
+          for name in ('nacional','perfil','populacao','cobertura'):
+              path=Path('public_data')/(name+'.csv')
+              assert path.stat().st_size>0
+              with path.open() as f: assert next(csv.DictReader(f),None)
+          PY
+      - name: Persistir somente agregados
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public_data/*.csv
+          if ! git diff --cached --quiet; then
+            git commit -m "data: atualizar agregados validados"
+            git push origin HEAD:main
+          fi
