@@ -1,0 +1,10 @@
+DROP TABLE IF EXISTS gold_nacional;
+CREATE TABLE gold_nacional AS SELECT a.ano,a.tipo,a.eleitores,a.fonte_url,ROUND(100.0*(a.eleitores-b.eleitores)/NULLIF(b.eleitores,0),2) variacao_4_anos_pct FROM silver_nacional a LEFT JOIN silver_nacional b ON b.ano=a.ano-4 AND b.tipo=a.tipo;
+DROP TABLE IF EXISTS gold_perfil;
+CREATE TABLE gold_perfil AS SELECT ano,uf,municipio_id,municipio,genero,idade,escolaridade,raca,SUM(eleitores) eleitores FROM silver_perfil GROUP BY ano,uf,municipio_id,municipio,genero,idade,escolaridade,raca;
+DROP TABLE IF EXISTS gold_votos;
+CREATE TABLE gold_votos AS SELECT ano,eleicao,turno,uf,municipio_id,municipio,cargo,candidato_id,candidato,partido,SUM(votos) votos FROM silver_votos GROUP BY ano,eleicao,turno,uf,municipio_id,municipio,cargo,candidato_id,candidato,partido;
+DROP TABLE IF EXISTS gold_referencia;
+CREATE TABLE gold_referencia AS SELECT fonte,ano,territorio,indicador,valor,referencia FROM silver_referencia;
+DROP TABLE IF EXISTS gold_cobertura;
+CREATE TABLE gold_cobertura AS SELECT * FROM ingestao;

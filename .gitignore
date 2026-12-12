@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.venv/
+.env
+*.duckdb*
+data/*
+!data/seed/
+!data/seed/*.csv
+analytics/target/
+analytics/logs/

@@ -1,0 +1,7 @@
+.git
+.venv
+data/bronze
+data/silver
+data/gold
+data/downloads
+__pycache__

@@ -1,0 +1,7 @@
+brasil_eleitoral:
+  target: local
+  outputs:
+    local:
+      type: duckdb
+      path: data/gold/analytics.duckdb
+      threads: 2

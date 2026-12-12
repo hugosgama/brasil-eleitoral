@@ -1,0 +1,16 @@
+version: 2
+models:
+  - name: eleitorado_uf
+    columns:
+      - name: ano
+        data_tests: [not_null]
+      - name: uf
+        data_tests: [not_null]
+      - name: eleitores
+        data_tests: [not_null]
+  - name: votos_cargo
+    columns:
+      - name: candidato_id
+        data_tests: [not_null]
+      - name: votos_nominais
+        data_tests: [not_null]

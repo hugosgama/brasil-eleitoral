@@ -1,0 +1,8 @@
+name: brasil_eleitoral
+version: '1.0.0'
+config-version: 2
+profile: brasil_eleitoral
+model-paths: ["models"]
+models:
+  brasil_eleitoral:
+    +materialized: table
