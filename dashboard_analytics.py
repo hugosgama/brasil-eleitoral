@@ -27,7 +27,7 @@ def map_chart(values,shape,name='nome',value='valor',title='Valor'):
         tooltip=[alt.Tooltip('properties.nome:N',title='Território'),alt.Tooltip('properties.valor:Q',title=title,format=',.2f')]
     ).project(type='mercator').properties(height=430)
     st.altair_chart(c,use_container_width=True)
-    st.caption('Malhas IBGE 2022 simplificadas. Cinza = sem dado no recorte.')
+    st.caption('Malhas IBGE 2022 simplificadas. Cinza = sem dado no recorte. Exterior não é representado no mapa.')
 def census_map(pop,uf):
     if pop.empty: return
     st.markdown('**Mapa coroplético — população residente**')
@@ -135,6 +135,8 @@ def results(UF,fmt,pct,bars,csv_table):
         shape=DATA/'maps'/'BR_UF_2022.geojson'
     elif 'codigo_tse' in q.columns and (DATA/'crosswalk.csv').exists():
         x=pd.read_csv(DATA/'crosswalk.csv',dtype=str)
+        d=d.copy();q=q.copy()
+        for frame in (d,q): frame['codigo_tse']=frame.codigo_tse.astype(str).str.lstrip('0').replace('','0')
         totals=d.groupby(['codigo_tse','municipio'],as_index=False).nominais_validos.sum()
         counts=q.groupby('codigo_tse',as_index=False).votos.sum()
         m=totals.merge(counts,on='codigo_tse',how='left').fillna({'votos':0}).merge(x[x.uf==uf],on='codigo_tse',how='left',validate='many_to_one')
