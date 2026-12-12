@@ -53,3 +53,10 @@ class ResultsReconciliationTest(unittest.TestCase):
             f=Path(tmp)/'v.zip'
             with zipfile.ZipFile(f,'w') as z: z.writestr('v_BRASIL.csv','QT_VOTOS_NOMINAIS\n12\n')
             self.assertEqual(candidate_mode(f,2002),'brutos')
+
+    def test_transit_is_not_a_state(self):
+        from build_results import territorial_codes
+        from pipeline import UF
+        self.assertIn('VT',territorial_codes(2010))
+        self.assertNotIn('VT',UF)
+        self.assertNotIn('VT',territorial_codes(2024))
