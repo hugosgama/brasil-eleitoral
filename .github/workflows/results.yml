@@ -1,0 +1,44 @@
+name: Resultados eleitorais reconciliados
+on:
+  workflow_dispatch:
+    inputs:
+      ano:
+        description: Ano eleitoral
+        type: choice
+        options: ['2018','2020','2022','2024','2026']
+        default: '2024'
+  push:
+    branches: [main]
+    paths: ['.github/workflows/results.yml']
+permissions:
+  contents: write
+concurrency:
+  group: public-snapshot
+  cancel-in-progress: false
+jobs:
+  results:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      ANO: ${{ inputs.ano || '2024' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install 'duckdb>=1.2,<2' 'pandas>=2.2,<3'
+      - run: python build_results.py --ano "$ANO"
+      - name: Persistir relatório e resultados aprovados
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public_data/results
+          if ! git diff --cached --quiet; then
+            git commit -m "data: resultados eleitorais e reconciliação"
+            git pull --rebase origin main
+            git push origin HEAD:main
+          fi
+      - name: Verificar aprovação
+        run: python -c "import os,json; m=json.load(open('public_data/results/manifest_'+os.environ['ANO']+'.json')); assert m['status']=='OK',m"
