@@ -51,12 +51,24 @@ def read_rows(path,dataset):
     if zipfile.is_zipfile(path):
         with zipfile.ZipFile(path) as z:
             names=[n for n in z.namelist() if n.lower().endswith('.csv') and not Path(n).name.lower().startswith('leiame')]
-            regional=[n for n in names if Path(n).stem.split('_')[-1].upper() in UF | {'BR'}]
-            chosen=regional or [n for n in names if Path(n).stem.upper().endswith('_BRASIL')] or names
-            if not chosen or (not regional and len(chosen)>1): raise ValueError('ZIP vazio ou ambíguo')
-            if regional and len({Path(n).stem.split('_')[-1].upper() for n in regional})!=len(regional): raise ValueError('Mais de um arquivo por UF')
+            suffix=lambda n: Path(n).stem.split('_')[-1].upper()
+            regional=[n for n in names if suffix(n) in UF]
+            national=[n for n in names if suffix(n) in ('BR','BRASIL')]
+            domestic=UF-{'ZZ'}
+            if len({suffix(n) for n in regional})!=len(regional): raise ValueError('Mais de um arquivo por UF')
+            # BR and BRASIL are national candidates, never add to state files.
+            if regional and (not national or domestic.issubset({suffix(n) for n in regional})):
+                chosen=regional
+            elif len(national)==1: chosen=national
+            elif not regional and not national and len(names)==1: chosen=names
+            else: raise ValueError(f'ZIP vazio ou ambíguo: {names}')
+            print(f'ZIP {path.name}: selected {chosen}; ignored {sorted(set(names)-set(chosen))}',flush=True)
             for n in sorted(chosen):
-                with z.open(n) as f: yield from parse(f,n)
+                with z.open(n) as f:
+                    for name,i,r in parse(f,n):
+                        if n in regional and r.get('SG_UF') and r['SG_UF'].strip().upper()!=suffix(n):
+                            raise ValueError(f'UF divergente no arquivo {name}:{i}')
+                        yield name,i,r
     else:
         with path.open('rb') as f: yield from parse(f,path.name)
 def req(r,k):
@@ -84,6 +96,13 @@ def ingest(c,root,path,dataset,year,origem):
         elif dataset in REFS: c.execute('DELETE FROM silver_referencia WHERE fonte=? AND ano=?',(dataset,year))
         else: c.execute(f'DELETE FROM {table} WHERE ano=?',(year,))
         batch=[]
+        def flush(rows):
+            try:
+                c.executemany(f'INSERT INTO {table} VALUES ('+','.join('?' for _ in rows[0])+')',rows)
+            except sqlite3.IntegrityError as err:
+                if dataset in ('perfil','votos'):
+                    print(f'Falha de integridade em {dataset}/{year}; lote {rows[0][-3]}:{rows[0][-2]} a {rows[-1][-3]}:{rows[-1][-2]}: {err}',flush=True)
+                raise
         for name,line,r in read_rows(raw,dataset):
             if dataset=='nacional': values=(integer(r,'ano'),req(r,'tipo'),integer(r,'eleitores'),req(r,'fonte_url'),sha)
             elif dataset in REFS:
@@ -103,8 +122,8 @@ def ingest(c,root,path,dataset,year,origem):
                 else: values=(year,req(r,'CD_ELEICAO'),integer(r,'NR_TURNO'),uf,mun,nome,zona,req(r,'DS_CARGO').upper(),req(r,'SQ_CANDIDATO'),req(r,'NM_URNA_CANDIDATO').upper(),label(r,'SG_PARTIDO'),integer(r,'QT_VOTOS_NOMINAIS'),sha,name,line,h)
             batch.append(values);count+=1
             if len(batch)>=10000:
-                c.executemany(f'INSERT INTO {table} VALUES ('+','.join('?' for _ in values)+')',batch);batch=[]
-        if batch: c.executemany(f'INSERT INTO {table} VALUES ('+','.join('?' for _ in batch[0])+')',batch)
+                flush(batch);batch=[]
+        if batch: flush(batch)
         if not count: raise ValueError('Partição vazia')
         c.execute('INSERT OR REPLACE INTO ingestao VALUES (?,?,?,?,?,?)',(dataset,year,sha,origem,count,now()))
     print(f'Silver {dataset}/{year}: {count} linhas')
