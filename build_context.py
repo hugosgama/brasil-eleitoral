@@ -15,7 +15,9 @@ def ibge():
     rows=[];sources=[]
     for label,table,var,year,unit,extra in [
         ('PIB a preços correntes',5938,37,2022,'Mil Reais',''),
-        ('Taxa de alfabetização (15+)',9543,2513,2022,'%','/c2/6794/c86/95251/c287/100362')]:
+        ('Taxa de alfabetização (15+)',9543,2513,2022,'%','/c2/6794/c86/95251/c287/100362'),
+        ('Rendimento domiciliar médio mensal per capita',10295,13431,2022,'Reais','/c2/6794/c86/95251/c58/95253'),
+        ('Rendimento domiciliar mediano mensal per capita',10295,13534,2022,'Reais','/c2/6794/c86/95251/c58/95253')]:
         for level,codes in expected.items():
             url=f'{SIDRA}/t/{table}/n{level}/all/v/{var}/p/{year}{extra}'
             raw=fetch(url);data=json.loads(raw)
@@ -49,7 +51,7 @@ def isp():
     d=pd.read_csv(io.BytesIO(raw),sep=';',encoding='latin-1',dtype=str)
     if len(d.columns)==1:d=pd.read_csv(io.BytesIO(raw),sep=',',encoding='latin-1',dtype=str)
     d.columns=d.columns.str.strip().str.lower()
-    col=next((c for c in ('cod_munic','cod_municipio','codigo_ibge','codmun') if c in d),None)
+    col=next((c for c in ('fmun_cod','cod_munic','cod_municipio','codigo_ibge','codmun') if c in d),None)
     if col is None:raise ValueError(f'Código municipal ausente: {list(d.columns)}')
     indicators={'hom_doloso':'Homicídio doloso','latrocinio':'Latrocínio','estupro':'Estupro','lesao_corp_dolosa':'Lesão corporal dolosa','roubo_veiculo':'Roubo de veículo','letalidade_violenta':'Letalidade violenta'}
     missing=set(indicators)-set(d)
