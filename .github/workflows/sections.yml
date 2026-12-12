@@ -41,4 +41,4 @@ jobs:
             git pull --rebase origin main
             git push origin HEAD:main
           fi
-      - run: python -c "import json,pathlib; m=[json.loads(p.read_text()) for p in pathlib.Path('public_data/sections').glob('manifest_*.json')]; assert m and all(x['status']=='OK' for x in m)"
+      - run: python -c "import json,pathlib; m=[json.loads(p.read_text()) for p in pathlib.Path('public_data/sections').glob('manifest_*.json')]; assert m and all(x['status'] in ('OK','OK_MUNICIPAL') for x in m)"
