@@ -21,9 +21,17 @@ UF_NAME={v[0]:v[1] for v in UF.values()}|{'ZZ':'Exterior'}
 DIM={'Gênero':'genero','Faixa etária':'idade','Escolaridade':'escolaridade','Raça/cor':'raca'}
 COLORS=['#087F8C','#C68B32','#65758B','#3F8060','#806AA3']
 st.markdown("""<style>
-.block-container {max-width: 1250px; padding-top: 2.2rem; padding-bottom: 3rem}
-[data-testid="stMetric"] {border:1px solid rgba(120,130,145,.25); border-radius:12px; padding:1rem}
-[data-testid="stMetricValue"] {font-size:clamp(1.35rem, 2.7vw, 2rem)}
+.block-container {max-width: 1440px; padding-top: 2.1rem; padding-bottom: 3rem}
+[data-testid="stSidebar"] {border-right:1px solid rgba(120,130,145,.22)}
+[data-testid="stSidebar"] [role="radiogroup"] {gap:.35rem}
+[data-testid="stMetric"] {border:1px solid rgba(120,130,145,.26); border-top:3px solid #087F8C; border-radius:10px; padding:1rem 1.1rem; height:100%}
+[data-testid="stMetricLabel"] {white-space:normal; overflow:visible}
+[data-testid="stMetricValue"] {font-size:clamp(1.15rem, 2.1vw, 1.9rem); font-variant-numeric:tabular-nums}
+[data-testid="stTabs"] [role="tablist"] {gap:.55rem; overflow-x:auto}
+[data-testid="stTabs"] [role="tab"] {padding:.55rem .6rem; white-space:nowrap}
+[data-testid="stDataFrame"] {border-radius:8px; overflow:hidden}
+[data-testid="stExpander"] {margin-top:.3rem}
+@media(max-width:600px){.block-container{padding-top:1.3rem;padding-left:1rem;padding-right:1rem}[data-testid="stMetric"]{padding:.7rem}}
 </style>""",unsafe_allow_html=True)
 @st.cache_data(show_spinner=False)
 def read_csv(path,mtime):
@@ -40,12 +48,14 @@ def csv_table(d,key):
         st.download_button('Baixar CSV do recorte',d.to_csv(index=False).encode('utf-8-sig'),key+'.csv',key=key)
 def bars(d,label,value,axis_title,limit=None,color=COLORS[0]):
     if d.empty: return
+    total=len(d)
     if limit: d=d.head(limit)
+    if limit and total>limit: st.caption(f'Exibindo {len(d)} de {total} categorias; a tabela inclui o recorte completo.')
     c=alt.Chart(d).mark_bar(color=color,cornerRadiusEnd=4).encode(
         y=alt.Y(label+':N',sort='-x',title=None,axis=alt.Axis(labelLimit=200)),
-        x=alt.X(value+':Q',title=axis_title,axis=alt.Axis(format='~s')),
-        tooltip=[alt.Tooltip(label+':N',title='Categoria'),alt.Tooltip(value+':Q',title=axis_title,format=',.0f')]
-    ).properties(height=max(160,min(720,28*len(d)+30)))
+        x=alt.X(value+':Q',title=axis_title,axis=alt.Axis(format='~s',grid=True)),
+        tooltip=[alt.Tooltip(label+':N',title='Categoria'),alt.Tooltip(value+':Q',title=axis_title,format=',.2f' if 'percent' in value or 'pct' in value else ',.0f')]
+    ).properties(height=max(160,min(640,28*len(d)+30)))
     st.altair_chart(c,use_container_width=True)
 def state_population(pop):
     if pop.empty: return pop
@@ -62,7 +72,8 @@ def state_population(pop):
         d['municipio']=d.territorio.map({'3304557':'Rio de Janeiro'}).fillna(d.territorio)
     d['local']=d.municipio+' · '+d.territorio
     return d
-series=load('nacional').sort_values('ano')
+series=load('nacional')
+if not series.empty: series=series.sort_values('ano')
 profile=load('perfil')
 municipal=load('eleitorado_municipal')
 population=state_population(load('populacao'))
@@ -96,9 +107,9 @@ st.title('Brasil Eleitoral')
 st.write('Explore a história eleitoral brasileira, resultados validados e contexto demográfico com dados oficiais, mapas e metodologia transparente.')
 st.sidebar.header('Explorar')
 # Reattach filter values so visiting a non-analytic page does not discard the shared context.
-for key in ('ix_year','ix_region','ix_state_search','ix_uf','ix_mun_search','ix_mun','ix_zone_search','ix_zone','ix_geo_measure','ix_geo_level','ix_drill','ix_election','ix_turn','ix_cargo','ix_party_search','ix_party','ix_candidate_search','ix_candidate','ix_vote_map','ix_demographic','ix_rio_ap','ix_rio_ra','ix_rio_bairro','ix_violence_indicator','ix_violence_year'):
+for key in ('ix_year','ix_region','ix_state_search','ix_uf','ix_mun_search','ix_mun','ix_zone_search','ix_zone','ix_geo_measure','ix_geo_level','ix_drill','ix_election','ix_turn','ix_cargo','ix_party_search','ix_party','ix_candidate_search','ix_candidate','ix_vote_map','ix_demographic','ix_rio_ap','ix_rio_ra','ix_rio_bairro','ix_violence_indicator','ix_violence_year','ix_context_map','ix_demographic_metric'):
     if key in st.session_state: st.session_state[key]=st.session_state[key]
-page=st.sidebar.radio('Seção',['Visão geral','Exploração integrada','Resultados eleitorais','Acervo histórico','Perfil eleitoral','Censo e territórios','Rio de Janeiro','Fontes e qualidade'],label_visibility='collapsed',key='nav_page')
+page=st.sidebar.radio('Seção',['Visão geral','Exploração integrada','Resultados eleitorais','Acervo histórico','Perfil eleitoral','Censo e territórios','Rio de Janeiro','Socioeconomia e violência','Fontes e qualidade'],label_visibility='collapsed',key='nav_page')
 st.sidebar.markdown('---')
 st.sidebar.caption('Dados históricos, não apuração em tempo real. Os recortes eleitorais e censitários têm universos distintos.')
 st.sidebar.markdown('[Código e documentação](https://github.com/hugosgama/brasil-eleitoral) · [Qualidade e metodologia](https://github.com/hugosgama/brasil-eleitoral/blob/main/docs/reconciliacao.md)')
@@ -108,7 +119,7 @@ if not coverage.empty:
 
 if page=='Visão geral':
     def open_explorer(): st.session_state.nav_page='Exploração integrada'
-    st.button('Abrir exploração integrada',on_click=open_explorer,key='open_explorer')
+    st.button('Explorar dados por território',on_click=open_explorer,key='open_explorer',type='primary',use_container_width=True)
     st.caption('A visão geral é nacional. Para KPIs filtrados por município ou zona, use a exploração integrada; o recorte é preservado ao retornar.')
     st.subheader('01  |  Evolução do eleitorado')
     if series.empty: st.warning('Série nacional indisponível.')
@@ -132,7 +143,7 @@ if page=='Visão geral':
             tooltip=[alt.Tooltip('ano:O',title='Ano'),alt.Tooltip('tipo:N',title='Eleição'),alt.Tooltip('eleitores:Q',title='Aptos',format=',.0f')]
         ).properties(height=320)
         st.altair_chart(c,use_container_width=True)
-        st.caption('Fonte: TSE. Eleições gerais e municipais não abrangem exatamente o mesmo universo.')
+        st.caption('Série nacional de referência do TSE; não representa aprovação dos microdados de votação. Eleições gerais e municipais têm universos distintos.')
         st.markdown(f'[Publicação de referência de {ano}]({row.fonte_url})')
         csv_table(filtered,'eleitorado_nacional')
     st.divider()
@@ -151,6 +162,12 @@ if page=='Visão geral':
         c.metric('ZIPs históricos íntegros',fmt(archive.status.eq('BRONZE_VALIDADA').sum()) if not archive.empty else '—')
         d.metric('Anos com resultados publicados',fmt(history.resultados_publicados.sum()))
         st.caption('Catálogo, integridade Bronze e conciliação Gold são etapas distintas. Os totais abaixo se referem somente a relatórios existentes no repositório.')
+        if not result_quality.empty:
+            count=result_quality.groupby('status',as_index=False).size().rename(columns={'size':'anos'})
+            names={'OK':'Aprovado','DIVERGENTE':'Divergências','ERRO_TECNICO':'Erro técnico','MEDIDA_NAO_COMPARAVEL':'Medida não comparável','SEM_RELATORIO':'Sem relatório'}
+            count['situação']=count.status.map(names).fillna(count.status)
+            st.markdown('**Situação dos anos na matriz de votação**')
+            st.altair_chart(alt.Chart(count).mark_bar(cornerRadiusEnd=4).encode(y=alt.Y('situação:N',sort='-x',title=None),x=alt.X('anos:Q',title='Anos',axis=alt.Axis(tickMinStep=1)),color=alt.Color('status:N',legend=None,scale=alt.Scale(domain=['OK','DIVERGENTE','ERRO_TECNICO','MEDIDA_NAO_COMPARAVEL','SEM_RELATORIO'],range=['#087F8C','#D19A3F','#B85C55','#8796AE','#CBD5E1'])),tooltip=['situação:N','anos:Q']).properties(height=175),use_container_width=True)
         q=history[history.ano>=1994]
         if 'percentual_conciliado' in q:
             plot=q.dropna(subset=['percentual_conciliado'])
@@ -163,7 +180,7 @@ if page=='Visão geral':
         csv_table(history,'cobertura_historica_completa')
 
 
-elif page in ('Exploração integrada','Resultados eleitorais','Perfil eleitoral','Censo e territórios','Rio de Janeiro'):
+elif page in ('Exploração integrada','Resultados eleitorais','Perfil eleitoral','Censo e territórios','Rio de Janeiro','Socioeconomia e violência'):
     integrated(UF,population,profile,municipal,history,fmt,pct,bars,csv_table,focus=page)
 
 elif page=='Acervo histórico':
