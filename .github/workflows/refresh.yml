@@ -1,0 +1,45 @@
+name: Atualização de fontes oficiais
+on:
+  schedule:
+    - cron: '30 8 1 * *'
+  workflow_dispatch:
+    inputs:
+      ano:
+        description: Ano eleitoral
+        required: true
+        type: choice
+        default: '2026'
+        options: ['2018','2020','2022','2024','2026']
+      dataset:
+        description: Dataset TSE
+        required: true
+        type: choice
+        default: perfil
+        options: [perfil, votos]
+permissions:
+  contents: read
+concurrency:
+  group: eleitoral-refresh
+  cancel-in-progress: false
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      ANO: ${{ inputs.ano || '2026' }}
+      DATASET: ${{ inputs.dataset || 'perfil' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements.txt
+      - run: python pipeline.py seed
+      - run: python pipeline.py download --anos "$ANO" --datasets "$DATASET"
+      - run: python pipeline.py censo
+      - run: python pipeline.py parquet
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gold-${{ env.ANO }}-${{ env.DATASET }}
+          path: data/gold/
+          retention-days: 7
