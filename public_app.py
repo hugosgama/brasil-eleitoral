@@ -236,7 +236,7 @@ else:
         ['IBGE · Malhas 2022','Disponível' if (ROOT/'public_data'/'maps'/'manifest.json').exists() else 'Pendente','Polígonos simplificados'],
         ['IBGE · Censo 2022','Disponível' if not population.empty else 'Pendente','População residente'],
         ['FGV CPDOC','Pendente','Importação histórica'],
-        ['Base dos Dados','Pendente','Importação e validação'],
+        ['Base dos Dados','Comparação publicada' if (ROOT/'public_data/basedosdados/summary.csv').exists() else 'Aguardando exportação BigQuery','Validação cruzada por município, eleição, turno e cargo'],
         ['IPP / Data Rio','Pendente','AP, RA, bairros e locais de votação'],
     ],columns=['Fonte','Situação','Cobertura'])
     st.dataframe(status,hide_index=True,use_container_width=True)
@@ -268,6 +268,11 @@ else:
             csv_table(detail,'reconciliacao_territorial')
         st.caption('OK = igualdade exata no teste específico. Ausência e falta de referência não equivalem a zero. Não aplicável indica que a edição não oferece duas versões do mesmo arquivo. Não somar testes: cada território pode ter várias verificações.')
 
+    st.markdown('**Validação cruzada — Base dos Dados**')
+    bd=load('basedosdados/summary')
+    if bd.empty: st.info('Contrato e comparador implementados. Consulta autenticada ao BigQuery ainda não executada; nenhum resultado substituído pela Base dos Dados.')
+    else: csv_table(bd,'bd_quality')
+    st.markdown('[Metodologia e consulta SQL](https://github.com/hugosgama/brasil-eleitoral/blob/main/docs/basedosdados.md)')
     st.markdown('**Metodologia e fontes**')
     st.markdown('[TSE – Dados Abertos](https://dadosabertos.tse.jus.br/) · [FGV CPDOC](https://cpdoc.fgv.br/banco-de-dados-eleitorais) · [Base dos Dados](https://basedosdados.org/dataset/eef764df-bde8-4905-b115-6fc23b6ba9d6) · [SIDRA/IBGE](https://sidra.ibge.gov.br/tabela/4714)')
     st.markdown('[Dicionário de dados](https://github.com/hugosgama/brasil-eleitoral/blob/main/docs/dicionario.md) · [Pipelines e logs](https://github.com/hugosgama/brasil-eleitoral/actions)')
