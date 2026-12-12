@@ -11,7 +11,7 @@
   "fontes": {
     "votacao_candidato_munzona": {
       "url": "https://cdn.tse.jus.br/estatistica/sead/odsele/votacao_candidato_munzona/votacao_candidato_munzona_2026.zip",
-      "sha256": "45e8ecf4f91856ecd08ad40432499e44bc366b2a73d5b078fe47b95f3b2a61ac"
+      "sha256": "277f425c8cb3fbf550fbd9c0fafb024676f16bf20ce4ad733d9e7cf354e61945"
     },
     "detalhe_votacao_munzona": {
       "url": "https://cdn.tse.jus.br/estatistica/sead/odsele/detalhe_votacao_munzona/detalhe_votacao_munzona_2026.zip",
@@ -19,6 +19,36 @@
     }
   },
   "ufs_ausentes": [],
+  "ufs_publicadas": [
+    "AC",
+    "AL",
+    "AM",
+    "AP",
+    "BA",
+    "CE",
+    "DF",
+    "ES",
+    "GO",
+    "MA",
+    "MG",
+    "MS",
+    "MT",
+    "PA",
+    "PB",
+    "PE",
+    "PI",
+    "PR",
+    "RJ",
+    "RN",
+    "RO",
+    "RR",
+    "RS",
+    "SC",
+    "SE",
+    "SP",
+    "TO",
+    "ZZ"
+  ],
   "cargos_ausentes": [],
   "medidas_obrigatorias_ausentes": 0,
   "candidaturas_medida_ausente": 0,

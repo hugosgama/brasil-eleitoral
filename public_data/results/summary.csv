@@ -7,7 +7,7 @@ ano,status,chaves_total,chaves_conciliadas,divergencias_nominais,divergencias_co
 2004,MEDIDA_NAO_COMPARAVEL,,,,,,11226,11141,1,nominais_brutos,Fonte não oferece votos nominais válidos por candidato. Comparação bruta exploratória; sem publicação de votos válidos.
 2006,MEDIDA_NAO_COMPARAVEL,,,,,,36005,35933,0,nominais_brutos,Fonte não oferece votos nominais válidos por candidato. Comparação bruta exploratória; sem publicação de votos válidos.
 2008,MEDIDA_NAO_COMPARAVEL,,,,,,11306,11305,1,nominais_brutos,Fonte não oferece votos nominais válidos por candidato. Comparação bruta exploratória; sem publicação de votos válidos.
-2010,ERRO_TECNICO,,,,,,,,,,Consultar logs do job; nenhuma partição aprovada
+2010,MEDIDA_NAO_COMPARAVEL,,,,,,34787,34731,56,nominais_brutos,Fonte não oferece votos nominais válidos por candidato. Comparação bruta exploratória; sem publicação de votos válidos.
 2012,MEDIDA_NAO_COMPARAVEL,,,,,,11299,11298,1,nominais_brutos,Fonte não oferece votos nominais válidos por candidato. Comparação bruta exploratória; sem publicação de votos válidos.
 2014,MEDIDA_NAO_COMPARAVEL,,,,,,35958,35884,74,nominais_brutos,Fonte não oferece votos nominais válidos por candidato. Comparação bruta exploratória; sem publicação de votos válidos.
 2016,DIVERGENTE,11362,11350,12,0,99.8944,,,,nominais_validos,
