@@ -1,9 +1,10 @@
 import unittest
+from pathlib import Path
 from streamlit.testing.v1 import AppTest
 
 class DashboardTest(unittest.TestCase):
     def test_navigation(self):
-        a=AppTest.from_file('public_app.py',default_timeout=45).run()
+        a=AppTest.from_file(str(Path(__file__).resolve().parents[1]/'public_app.py'),default_timeout=45).run()
         self.assertFalse(a.exception)
         self.assertEqual(a.title[0].value,'Brasil Eleitoral')
         self.assertTrue(any(m.label=='Eleitores aptos' for m in a.metric))
