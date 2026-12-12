@@ -1,0 +1,33 @@
+name: Restaurar partições municipais
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/restore_municipal.yml']
+permissions:
+  contents: write
+concurrency:
+  group: municipal-restore
+  cancel-in-progress: false
+jobs:
+  restore:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install 'duckdb>=1.2,<2' 'pandas>=2.2,<3'
+      - run: python restore_municipal.py
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public_data/results
+          if ! git diff --cached --quiet; then
+            git commit -m "data: restaurar partições municipais de anos aprovados"
+            git pull --rebase origin main
+            git push origin HEAD:main
+          fi
