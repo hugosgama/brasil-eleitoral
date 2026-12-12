@@ -12,7 +12,9 @@ for f in SRC.glob('manifest_*.json'):
         if f'_{y}_' in p.name or p.name.endswith(f'_{y}.parquet'): p.unlink()
     if m['status']=='OK':
         paths=[p for p in SRC.glob('*.parquet') if f'_{y}_' in p.name or p.name.endswith(f'_{y}.parquet')]
-        if not paths or not all((SRC/f'{prefix}_uf_{y}.parquet').exists() for prefix in ('votos','apuracao')):
+        expected_ufs=m.get('ufs_publicadas',[])
+        required=[SRC/f'{prefix}_{y}_{uf}.parquet' for prefix in ('votos','apuracao') for uf in expected_ufs]
+        if not paths or not all((SRC/f'{prefix}_uf_{y}.parquet').exists() for prefix in ('votos','apuracao')) or not expected_ufs or not all(p.exists() for p in required):
             m['status']='ERRO_TECNICO';m['motivo']='Agregados aprovados ausentes'
         elif any(p.stat().st_size>95*1024**2 for p in paths):
             m['status']='ERRO_TECNICO';m['motivo']='Partição excede limite de tamanho do repositório'
