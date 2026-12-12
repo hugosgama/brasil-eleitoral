@@ -142,6 +142,7 @@ def run(year,out):
         ufs={r[0] for r in con.execute('SELECT DISTINCT uf FROM d_gold').fetchall()}
         expected=p.UF-{'ZZ'}-({'DF'} if year%4==0 else set())
         manifest['ufs_ausentes']=sorted(expected-ufs)
+        manifest['ufs_publicadas']=sorted(ufs)
         cargos={str(r[0]) for r in con.execute('SELECT DISTINCT cargo_id FROM d_gold').fetchall()}
         expected_cargos={'11','13'} if year%4==0 else {'1','3','5','6','7'}
         manifest['cargos_ausentes']=sorted(expected_cargos-cargos)
