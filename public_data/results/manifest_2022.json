@@ -5,7 +5,8 @@
   "chaves_total": 36507,
   "chaves_conciliadas": 36507,
   "divergencias_nominais": 0,
-  "divergencias_comparecimento": 89,
+  "divergencias_comparecimento": 0,
+  "chaves_explicadas_secoes_nao_instaladas": 89,
   "sentinelas": {},
   "fontes": {
     "votacao_candidato_munzona": {
@@ -19,5 +20,7 @@
   },
   "ufs_ausentes": [],
   "cargos_ausentes": [],
-  "status": "DIVERGENTE"
+  "medidas_obrigatorias_ausentes": 0,
+  "candidaturas_medida_ausente": 0,
+  "status": "OK"
 }

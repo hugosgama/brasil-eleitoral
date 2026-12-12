@@ -6,6 +6,7 @@
   "chaves_conciliadas": 11038,
   "divergencias_nominais": 7,
   "divergencias_comparecimento": 2,
+  "chaves_explicadas_secoes_nao_instaladas": 0,
   "sentinelas": {
     "d.abstencoes.-221": 2
   },
@@ -21,5 +22,7 @@
   },
   "ufs_ausentes": [],
   "cargos_ausentes": [],
+  "medidas_obrigatorias_ausentes": 2,
+  "candidaturas_medida_ausente": 0,
   "status": "DIVERGENTE"
 }

@@ -1,18 +1,18 @@
-ano,status,chaves_total,chaves_conciliadas,divergencias_nominais,divergencias_comparecimento,percentual_conciliado
-1994,OK,28745,28745,0,0,100.0
-1996,DIVERGENTE,11045,11038,7,2,99.9366
-1998,DIVERGENTE,30537,26889,3648,0,88.0538
-2000,DIVERGENTE,11143,10377,766,5,93.1257
-2002,MEDIDA_NAO_COMPARAVEL,,,,,
-2004,MEDIDA_NAO_COMPARAVEL,,,,,
-2006,MEDIDA_NAO_COMPARAVEL,,,,,
-2008,MEDIDA_NAO_COMPARAVEL,,,,,
-2010,ERRO_TECNICO,,,,,
-2012,MEDIDA_NAO_COMPARAVEL,,,,,
-2014,MEDIDA_NAO_COMPARAVEL,,,,,
-2016,DIVERGENTE,11362,11350,12,10,99.8944
-2018,DIVERGENTE,36897,36896,1,66,99.9973
-2020,DIVERGENTE,11311,11310,1,0,99.9912
-2022,DIVERGENTE,36507,36507,0,89,100.0
-2024,DIVERGENTE,11239,11209,30,0,99.7331
-2026,DIVERGENTE,34267,34235,32,80,99.9066
+ano,status,chaves_total,chaves_conciliadas,divergencias_nominais,divergencias_comparecimento,percentual_conciliado,chaves_brutas_total,chaves_brutas_iguais,chaves_brutas_sem_referencia,medida_candidato,motivo
+1994,OK,28745,28745,0,0,100.0,,,,nominais_validos,
+1996,DIVERGENTE,11045,11038,7,2,99.9366,,,,nominais_validos,
+1998,DIVERGENTE,30537,26889,3648,0,88.0538,,,,nominais_validos,
+2000,DIVERGENTE,11143,10377,766,5,93.1257,,,,nominais_validos,
+2002,MEDIDA_NAO_COMPARAVEL,,,,,,36329,36240,0,nominais_brutos,Fonte não oferece votos nominais válidos por candidato. Comparação bruta exploratória; sem publicação de votos válidos.
+2004,MEDIDA_NAO_COMPARAVEL,,,,,,11226,11141,1,nominais_brutos,Fonte não oferece votos nominais válidos por candidato. Comparação bruta exploratória; sem publicação de votos válidos.
+2006,MEDIDA_NAO_COMPARAVEL,,,,,,36005,35933,0,nominais_brutos,Fonte não oferece votos nominais válidos por candidato. Comparação bruta exploratória; sem publicação de votos válidos.
+2008,MEDIDA_NAO_COMPARAVEL,,,,,,11306,11305,1,nominais_brutos,Fonte não oferece votos nominais válidos por candidato. Comparação bruta exploratória; sem publicação de votos válidos.
+2010,ERRO_TECNICO,,,,,,,,,,Consultar logs do job; nenhuma partição aprovada
+2012,MEDIDA_NAO_COMPARAVEL,,,,,,11299,11298,1,nominais_brutos,Fonte não oferece votos nominais válidos por candidato. Comparação bruta exploratória; sem publicação de votos válidos.
+2014,MEDIDA_NAO_COMPARAVEL,,,,,,35958,35884,74,nominais_brutos,Fonte não oferece votos nominais válidos por candidato. Comparação bruta exploratória; sem publicação de votos válidos.
+2016,DIVERGENTE,11362,11350,12,0,99.8944,,,,nominais_validos,
+2018,DIVERGENTE,36897,36896,1,0,99.9973,,,,nominais_validos,
+2020,DIVERGENTE,11311,11310,1,0,99.9912,,,,nominais_validos,
+2022,OK,36507,36507,0,0,100.0,,,,nominais_validos,
+2024,DIVERGENTE,11239,11209,30,0,99.7331,,,,nominais_validos,
+2026,DIVERGENTE,34267,34235,32,0,99.9066,,,,nominais_validos,
