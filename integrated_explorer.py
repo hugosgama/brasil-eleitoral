@@ -126,9 +126,10 @@ def context_panel(region,uf,mun,zone,uf_codes,fmt,bars,csv_table):
         d=df[(df.nivel==level)&(df.codigo==k)]
         if d.empty:st.info('Indicador não disponível neste recorte.')
         else:
-            for r in d.itertuples():
+            cols=st.columns(2)
+            for i,r in enumerate(d.itertuples()):
                 val='R$ '+fmt(r.valor*1000) if r.unidade=='Mil Reais' else ('R$ '+fmt(r.valor) if r.unidade=='Reais' else f'{r.valor:.2f}%')
-                st.metric(r.indicador+' ('+str(r.ano)+')',val)
+                cols[i%2].metric(r.indicador+' ('+str(r.ano)+')',val)
             csv_table(d,'ix_socio')
         st.caption('Ano de referência próprio. PIB não é renda domiciliar. Rendimento refere-se aos moradores de domicílios particulares permanentes ocupados, com exclusões definidas pelo IBGE. Taxas e médias oficiais por nível; nunca médias simples de municípios.')
         measure=choose('Indicador socioeconômico no mapa',sorted(df.indicador.unique()),'ix_context_map')
@@ -174,7 +175,8 @@ def integrated(UF,pop,profile,municipal,history,fmt,pct,bars,csv_table,focus='Ex
     if not years: years=[2022]
     # Prefer newest approved territorial profile initially; selecting a year never silently substitutes it.
     if 'ix_year' not in st.session_state: st.session_state.ix_year=max(py or set(good) or set(years))
-    st.subheader('Exploração integrada')
+    st.subheader(focus)
+    st.markdown('**Filtros do recorte**')
     st.caption('Um recorte compartilhado por todos os painéis abaixo. Digite nos seletores ou use a busca por texto, sem acentos.')
     a,b,c=st.columns(3)
     with a: year=choose('Ano eleitoral',years,'ix_year')
@@ -255,8 +257,9 @@ def integrated(UF,pop,profile,municipal,history,fmt,pct,bars,csv_table,focus='Ex
     b.metric('Eleitorado apto (perfil)',fmtv(sum_or_none(e,'eleitores')))
     c.metric('Nível territorial',level)
     st.caption('— = sem dado publicado para o recorte, não zero. População e eleitorado não são o mesmo universo.')
+    st.divider()
     labels=['Território e mapas','Votação e candidaturas','Perfil demográfico','AP, RA e bairros','Socioeconomia e violência','Cobertura e qualidade']
-    first={'Resultados eleitorais':'Votação e candidaturas','Perfil eleitoral':'Perfil demográfico','Rio de Janeiro':'AP, RA e bairros'}.get(focus,labels[0])
+    first={'Resultados eleitorais':'Votação e candidaturas','Perfil eleitoral':'Perfil demográfico','Rio de Janeiro':'AP, RA e bairros','Socioeconomia e violência':'Socioeconomia e violência'}.get(focus,labels[0])
     labels=[first]+[x for x in labels if x!=first]
     tabs=dict(zip(labels,st.tabs(labels)))
     tab_geo,tab_vote,tab_demo,tab_rio,tab_context,tab_quality=[tabs[x] for x in ['Território e mapas','Votação e candidaturas','Perfil demográfico','AP, RA e bairros','Socioeconomia e violência','Cobertura e qualidade']]
@@ -266,7 +269,8 @@ def integrated(UF,pop,profile,municipal,history,fmt,pct,bars,csv_table,focus='Ex
             zz=zone_scope(z,zone).groupby('zona',as_index=False).eleitores.sum().sort_values('eleitores',ascending=False)
             zz['percentual']=100*zz.eleitores/zz.eleitores.sum() if zz.eleitores.sum() else None
             st.markdown('**Eleitorado por zona eleitoral**')
-            bars(zz,'zona','eleitores','Eleitores',limit=20);csv_table(zz,'ix_zonas')
+            with st.expander('Ranking de zonas e participação percentual',expanded=zone!=ALL):
+                bars(zz,'zona','eleitores','Eleitores',limit=20);csv_table(zz,'ix_zonas')
             st.caption('Zona identificada por UF + número; pode abranger mais de um município.')
         source=choose('Medida territorial',['Eleitorado apto'] if zone!=ALL else ['População 2022','Eleitorado apto'],'ix_geo_measure')
         f,metric=(p,'valor') if source=='População 2022' else (e,'eleitores')
@@ -275,7 +279,11 @@ def integrated(UF,pop,profile,municipal,history,fmt,pct,bars,csv_table,focus='Ex
             levels=['regiao','uf'] if uf==ALL else ['municipio']
             nextlevel=choose('Agrupar por',levels,'ix_geo_level',{'regiao':'Região','uf':'Estado','municipio':'Município'})
             q=breakdown(f,nextlevel,metric,region_map,names)
-            bars(q,'nome','valor',source,limit=20);csv_table(q,'ix_geografia')
+            chart_col,map_col=st.columns([1,1.25])
+            with chart_col:
+                st.markdown('**Distribuição por território**')
+                bars(q,'nome','valor',source,limit=15)
+                csv_table(q,'ix_geografia')
             if mun==ALL and zone==ALL and not q.empty:
                 choices={r.chave:r.nome for r in q.itertuples()}
                 selected=choose('Aprofundar território',[ALL]+list(choices),'ix_drill',choices|{ALL:'Selecione um território'})
@@ -306,7 +314,9 @@ def integrated(UF,pop,profile,municipal,history,fmt,pct,bars,csv_table,focus='Ex
             m=m.dropna(subset=['codigo'])
             if not m.empty:
                 st.caption(f'{len(m)} territórios com código cartográfico no recorte. '+('Mapa mostra os municípios associados à zona, não seu polígono.' if zone!=ALL else ''))
-                map_chart(m,shape,title=source)
+                with map_col:
+                    st.markdown('**Mapa do recorte**')
+                    map_chart(m,shape,title=source)
     with tab_vote:
         if year not in good:
             st.info('Votação por candidato e partido indisponível para este ano: a publicação depende de conciliação integral.')
@@ -353,9 +363,14 @@ def integrated(UF,pop,profile,municipal,history,fmt,pct,bars,csv_table,focus='Ex
                 candidates=q.groupby(['candidato_id','candidato','partido'],as_index=False).votos.sum().sort_values('votos',ascending=False)
                 candidates['rotulo']=candidates.candidato+' · '+candidates.partido+' · '+candidates.candidato_id.astype(str)
                 for frame in (parties,candidates): frame['pct_nominais']=100*frame.votos/nominal if nominal else None
-                bars(parties,'partido','votos','Votos nominais válidos',limit=20)
-                bars(candidates,'rotulo','votos','Votos nominais válidos',limit=20)
-                csv_table(candidates,'ix_candidatos');graph(q)
+                left,right=st.columns(2)
+                with left:
+                    st.markdown('**Ranking por partido**');bars(parties,'partido','votos','Votos nominais válidos',limit=15)
+                    csv_table(parties,'ix_partidos')
+                with right:
+                    st.markdown('**Ranking por candidatura**');bars(candidates,'rotulo','votos','Votos nominais válidos',limit=15)
+                    csv_table(candidates,'ix_candidatos')
+                with st.expander('Grafo de vínculos partidários'): graph(q)
                 if 'zona' in q.columns:
                     zt=q.groupby('zona',as_index=False).votos.sum().sort_values('votos',ascending=False)
                     st.markdown('**Votação por zona eleitoral**');bars(zt,'zona','votos','Votos nominais válidos',limit=20);csv_table(zt,'ix_votos_zona')
@@ -387,7 +402,10 @@ def integrated(UF,pop,profile,municipal,history,fmt,pct,bars,csv_table,focus='Ex
                 dim=choose('Dimensão demográfica',sorted(h.dimensao.unique()),'ix_demographic',dims)
                 q=h[h.dimensao==dim].groupby('categoria',as_index=False).eleitores.sum().sort_values('eleitores',ascending=False)
                 q['percentual']=100*q.eleitores/q.eleitores.sum() if q.eleitores.sum() else None
-                bars(q,'categoria','eleitores','Eleitores');csv_table(q,'ix_demografia')
+                mode=choose('Medida demográfica',['Eleitores','Participação (%)'],'ix_demographic_metric')
+                a,b=st.columns(2);a.metric('Eleitores nesta dimensão',fmt(q.eleitores.sum()));b.metric('Categorias',str(len(q)))
+                bars(q,'categoria','eleitores' if mode=='Eleitores' else 'percentual',mode)
+                csv_table(q,'ix_demografia')
                 st.caption('Distribuição marginal do eleitorado; não identifica como grupos demográficos votaram.')
     with tab_rio:
         if uf=='RJ' and mun=='I:3304557' and zone==ALL:
@@ -414,7 +432,18 @@ def integrated(UF,pop,profile,municipal,history,fmt,pct,bars,csv_table,focus='Ex
             ['AP, RA, bairro (Rio)','Censo 2022 da capital','IPP conciliado; vínculo eleitoral pendente' if (DATA/'rio'/'manifest.json').exists() and json.loads((DATA/'rio'/'manifest.json').read_text()).get('status')=='OK' else 'Pendente'],
             ['Socioeconomia e violência','IBGE por nível; ISP por município RJ','Consulte manifestos e ano de referência']
         ],columns=['Base','Grão','Situação']),hide_index=True,use_container_width=True)
-        if not history.empty: csv_table(history[history.ano==year],'ix_qualidade')
+        if not history.empty:
+            selected=history[history.ano==year]
+            if not selected.empty:
+                item=selected.iloc[0]
+                st.markdown('**Conciliação do ano selecionado**')
+                a,b,c=st.columns(3)
+                value=item.get('percentual_conciliado')
+                a.metric('Chaves nominais conciliadas',pct(value) if pd.notna(value) else '—')
+                for col,label,k in [(b,'Divergências nominais','divergencias_nominais'),(c,'Divergências de comparecimento','divergencias_comparecimento')]:
+                    n=item.get(k);col.metric(label,fmt(n) if pd.notna(n) else '—')
+                st.caption('Status integral: '+str(item.status)+'. Percentual nominal não equivale a aprovação integral.')
+                csv_table(selected,'ix_qualidade')
         for prefix in ('manifest','results_manifest'):
             mf=zfolder/f'{prefix}_{year}.json'
             if mf.exists(): st.json(json.loads(mf.read_text()),expanded=False)
