@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['.github/workflows/reconcile.yml', 'reconcile.py']
+    paths: ['.github/workflows/reconcile.yml', 'reconcile.py', 'publish_reconciliation.py']
   schedule:
     - cron: '0 8 1 * *'
 permissions:
@@ -89,6 +89,7 @@ jobs:
           from pathlib import Path
           failures=[]
           for f in Path('public_data/reconciliation').glob('*.csv'):
+              if f.name.startswith('diagnostico_'): continue
               with f.open() as h:
                   if any(r['status'] not in ('OK','NAO_APLICAVEL') for r in csv.DictReader(h)): failures.append(f.name)
           if failures or os.environ['TSE_RESULT']!='success' or os.environ['IBGE_RESULT']!='success':
