@@ -1,3 +1,4 @@
+import json
 """Observatório público: somente snapshots Gold, sem ingestão durante a navegação."""
 from pathlib import Path
 import pandas as pd
@@ -107,7 +108,7 @@ st.title('Brasil Eleitoral')
 st.write('Explore a história eleitoral brasileira, resultados validados e contexto demográfico com dados oficiais, mapas e metodologia transparente.')
 st.sidebar.header('Explorar')
 # Reattach filter values so visiting a non-analytic page does not discard the shared context.
-for key in ('ix_year','ix_region','ix_state_search','ix_uf','ix_mun_search','ix_mun','ix_zone_search','ix_zone','ix_geo_measure','ix_geo_level','ix_drill','ix_election','ix_turn','ix_cargo','ix_party_search','ix_party','ix_candidate_search','ix_candidate','ix_vote_map','ix_demographic','ix_rio_ap','ix_rio_ra','ix_rio_bairro','ix_violence_indicator','ix_violence_year','ix_context_map','ix_demographic_metric','ix_geo_chart','ix_party_chart','ix_candidate_chart','ix_demo_chart','ix_local_chart','ix_local_search','ix_local','ix_section'):
+for key in ('ix_year','ix_round','ix_apuracao_election','ix_apuracao_cargo','ix_apuracao_chart','ix_region','ix_state_search','ix_uf','ix_mun_search','ix_mun','ix_zone_search','ix_zone','ix_geo_measure','ix_geo_level','ix_drill','ix_election','ix_turn','ix_cargo','ix_party_search','ix_party','ix_candidate_search','ix_candidate','ix_vote_map','ix_demographic','ix_rio_ap','ix_rio_ra','ix_rio_bairro','ix_violence_indicator','ix_violence_year','ix_context_map','ix_demographic_metric','ix_geo_chart','ix_party_chart','ix_candidate_chart','ix_demo_chart','ix_local_chart','ix_local_search','ix_local','ix_section'):
     if key in st.session_state: st.session_state[key]=st.session_state[key]
 page=st.sidebar.radio('Seção',['Visão geral','Exploração integrada','Resultados eleitorais','Acervo histórico','Perfil eleitoral','Censo e territórios','Rio de Janeiro','Socioeconomia e violência','Locais e seções','Fontes e qualidade'],label_visibility='collapsed',key='nav_page')
 st.sidebar.markdown('---')
@@ -185,6 +186,18 @@ elif page in ('Exploração integrada','Resultados eleitorais','Perfil eleitoral
 
 elif page=='Acervo histórico':
     st.subheader('Acervo histórico de eleições brasileiras')
+    catalogo=load('tse/catalogo_integral')
+    if not catalogo.empty:
+        with st.expander('Catálogo integral do TSE — recursos oficiais',expanded=False):
+            a,b=st.columns(2);a.metric('Recursos oficiais',fmt(len(catalogo)));b.metric('Conjuntos de dados',fmt(catalogo.dataset.nunique()))
+            tipo=st.selectbox('Tipo de recurso',['Todos']+sorted(catalogo.tipo.unique()),key='tse_tipo')
+            turn=st.selectbox('Indicação de turno no catálogo',['Todos','1','2','1 e 2','LER_ARQUIVO'],key='tse_catalog_turn')
+            q=catalogo if tipo=='Todos' else catalogo[catalogo.tipo==tipo]
+            if turn!='Todos':q=q[q.turno_catalogo.astype(str)==turn]
+            term=st.text_input('Buscar recurso TSE',key='tse_resource_search')
+            if term:q=q[q.recurso.str.contains(term,case=False,regex=False,na=False)|q.dataset.str.contains(term,case=False,regex=False,na=False)]
+            st.caption('Indicação textual do catálogo; o campo NR_TURNO no arquivo determina o turno real. Recursos catalogados não são necessariamente ingeridos.')
+            csv_table(q,'tse_integral')
     st.write('Consulte os anos e recursos identificados nas fontes públicas. Catalogado não significa conciliado ou carregado na Gold.')
     hist=ROOT/'public_data'/'historico'
     st.markdown('**Fontes históricas complementares**')
@@ -241,6 +254,13 @@ else:
     ],columns=['Fonte','Situação','Cobertura'])
     st.dataframe(status,hide_index=True,use_container_width=True)
     if not coverage.empty: csv_table(coverage,'manifesto_cargas')
+    st.markdown('**Reconciliação dos resultados por turno**')
+    rounds=load('tse/resumo_turnos')
+    if not rounds.empty:
+        typ=st.selectbox('Medida de votação',sorted(rounds.medida.unique()),key='round_measure')
+        q=rounds[rounds.medida==typ]
+        csv_table(q,'turnos_summary')
+        st.caption('Brutos e válidos não são intercambiáveis. Uma chave coincidente não implica publicação do ano nem do turno.')
     st.markdown('**Reconciliação territorial — Brasil, UF e município**')
     summary=load('reconciliation_summary')
     if summary.empty:
