@@ -10,7 +10,7 @@ def write(path,data,cols):
     with path.open('w',encoding='utf-8',newline='') as f:
         w=csv.DictWriter(f,fieldnames=cols);w.writeheader();w.writerows(data)
 for f in sorted(SRC.glob('*.csv')):
-    if f.name.startswith(('tse_','ibge_')): shutil.copy2(f,REPORT/f.name)
+    if f.name.startswith(('tse_','ibge_','diagnostico_perfil_')): shutil.copy2(f,REPORT/f.name)
 for f in SRC.glob('manifesto_*.json'): shutil.copy2(f,REPORT/f.name)
 summary=[]
 for name,years in [('TSE',[2018,2020,2022,2024,2026]),('IBGE',[2022])]:
