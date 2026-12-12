@@ -97,4 +97,3 @@ jobs:
               if not fresh.exists() or not published.exists() or json.loads(published.read_text()).get('status')!='OK': failures.append(year)
           assert not failures, failures
           PY
-          PY
