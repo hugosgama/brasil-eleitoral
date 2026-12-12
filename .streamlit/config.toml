@@ -2,3 +2,4 @@
 headless = true
 [theme]
 primaryColor = "#087F8C"
+font = "sans serif"
