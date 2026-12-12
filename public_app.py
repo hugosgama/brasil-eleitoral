@@ -269,6 +269,22 @@ else:
         st.caption('OK = igualdade exata no teste específico. Ausência e falta de referência não equivalem a zero. Não aplicável indica que a edição não oferece duas versões do mesmo arquivo. Não somar testes: cada território pode ter várias verificações.')
 
     st.markdown('**Validação cruzada — Base dos Dados**')
+    catalog=load('basedosdados/catalogo')
+    directory=load('basedosdados/diretorio_comparacao')
+    if not catalog.empty:
+        a,b=st.columns(2);a.metric('Tabelas BD catalogadas',fmt(len(catalog)));b.metric('Downloads BD validados',fmt(catalog.status.eq('DOWNLOAD_VALIDADO').sum()))
+        with st.expander('Catálogo e situação de acesso'): csv_table(catalog,'bd_catalog')
+    if not directory.empty:
+        a,b,c=st.columns(3);a.metric('Códigos coincidentes',fmt(directory.status.eq('IGUAL').sum()));b.metric('Códigos conflitantes',fmt(directory.status.eq('DIVERGENTE').sum()));c.metric('Sem par',fmt(directory.status.eq('SEM_PAR').sum()))
+        st.caption('Comparação da correspondência atual TSE–IBGE. Não reatribui municípios históricos. A ausência de par não implica código TSE incorreto.')
+        csv_table(directory[directory.status!='IGUAL'],'bd_directory_pending')
+    manifests=sorted((ROOT/'public_data/basedosdados').glob('partido_manifest_*.json'))
+    if manifests:
+        rows=[]
+        for p in manifests:
+            m=json.loads(p.read_text());rows.append({'ano':m['ano'],'status':m['status'],'pendencias_originais':m.get('pendencias_originais'),**m.get('pendencias_por_status',{})})
+        st.markdown('**Triangulação de votação partidária — arquivos originais TSE**')
+        csv_table(pd.DataFrame(rows),'bd_party_audit')
     bd=load('basedosdados/summary')
     if bd.empty: st.info('Contrato e comparador implementados. Consulta autenticada ao BigQuery ainda não executada; nenhum resultado substituído pela Base dos Dados.')
     else: csv_table(bd,'bd_quality')
