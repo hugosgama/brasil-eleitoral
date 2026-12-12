@@ -1,0 +1,19 @@
+{
+  "ano": 2024,
+  "linhas_votos": 717306,
+  "linhas_apuracao": 12500,
+  "divergencias_nominais": 2094,
+  "divergencias_comparecimento": 0,
+  "fontes": {
+    "votacao_candidato_munzona": {
+      "url": "https://cdn.tse.jus.br/estatistica/sead/odsele/votacao_candidato_munzona/votacao_candidato_munzona_2024.zip",
+      "sha256": "a9f931895fe544c718a24b12a39fb9f7d44ae8d88ae7e62cc556e9aef6c6bbad"
+    },
+    "detalhe_votacao_munzona": {
+      "url": "https://cdn.tse.jus.br/estatistica/sead/odsele/detalhe_votacao_munzona/detalhe_votacao_munzona_2024.zip",
+      "sha256": "2ec0bd13b0f0483e3c005c6d309690373ee1c56638f2b8293f2dafae59c1f498"
+    }
+  },
+  "ufs_ausentes": [],
+  "status": "DIVERGENTE"
+}
