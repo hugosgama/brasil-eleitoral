@@ -99,7 +99,7 @@ def ingest(c,root,path,dataset,year,origem):
                 if uf not in UF: raise ValueError('UF inválida')
                 mun=req(r,'CD_MUNICIPIO');nome=req(r,'NM_MUNICIPIO').upper();zona=integer(r,'NR_ZONA')
                 h=hashlib.sha256(json.dumps(r,sort_keys=True,ensure_ascii=False).encode()).hexdigest()
-                if dataset=='perfil': values=(year,uf,mun,nome,zona,label(r,'DS_GENERO'),label(r,'DS_FAIXA_ETARIA'),label(r,'DS_GRAU_ESCOLARIDADE'),(label(r,'DS_COR_RACA') if 'DS_COR_RACA' in r else label(r,'DS_RACA_COR')),integer(r,'QT_ELEITORES_PERFIL'),sha,name,line,h)
+                if dataset=='perfil': values=(year,uf,mun,nome,zona,label(r,'DS_GENERO'),label(r,'DS_FAIXA_ETARIA'),label(r,'DS_GRAU_ESCOLARIDADE'),(label(r,'DS_COR_RACA') if 'DS_COR_RACA' in r else label(r,'DS_RACA_COR')),integer(r,'QT_ELEITORES' if 'QT_ELEITORES' in r else 'QT_ELEITORES_PERFIL'),sha,name,line,h)
                 else: values=(year,req(r,'CD_ELEICAO'),integer(r,'NR_TURNO'),uf,mun,nome,zona,req(r,'DS_CARGO').upper(),req(r,'SQ_CANDIDATO'),req(r,'NM_URNA_CANDIDATO').upper(),label(r,'SG_PARTIDO'),integer(r,'QT_VOTOS_NOMINAIS'),sha,name,line,h)
             batch.append(values);count+=1
             if len(batch)>=10000:
