@@ -56,6 +56,7 @@ def aggregate(con,raw,table,mapping,measures,year,audit=None,optional=()):
                     for k in ('ano','eleicao','turno','cargo_id','codigo_tse'):
                         if not d[k].str.fullmatch(r'-?\d+').all(): raise ValueError(f'Código inválido: {k}')
                         d[k]=d[k].map(lambda x:str(int(x)))
+                    if not d.turno.isin(['1','2']).all(): raise ValueError(f'Turno não reconhecido: {d.turno.unique().tolist()}')
                     for m in measures:
                         vals=pd.to_numeric(d[m],errors='raise').astype('Int64')
                         neg=vals.lt(0).fillna(False)
@@ -139,6 +140,12 @@ def run(year,out):
         con.execute("COPY (SELECT ano,eleicao,turno,cargo_id,uf,codigo_tse,aptos,comparecimento,abstencoes,eleitores_secoes_nao_instaladas FROM d_gold WHERE eleitores_secoes_nao_instaladas>0 AND aptos-comparecimento-abstencoes=eleitores_secoes_nao_instaladas) TO ? (FORMAT CSV,HEADER)",[str(out/f'quality_secoes_nao_instaladas_{year}.csv')])
         con.execute("COPY check_votes TO ? (FORMAT CSV,HEADER)",[str(out/f'quality_{year}.csv')])
         con.execute("""COPY (SELECT ano,uf,COUNT(*) chaves_total,COUNT(*) FILTER(WHERE observado IS NOT NULL AND referencia IS NOT NULL AND diferenca=0) chaves_conciliadas,COUNT(*) FILTER(WHERE observado IS NULL OR referencia IS NULL OR diferenca<>0) chaves_pendentes,COUNT(*) FILTER(WHERE observado IS NULL) sem_votacao_nominal,COALESCE(SUM(referencia) FILTER(WHERE observado IS NULL),0) votos_referencia_sem_distribuicao,ROUND(100.0*COUNT(*) FILTER(WHERE observado IS NOT NULL AND referencia IS NOT NULL AND diferenca=0)/COUNT(*),4) percentual_conciliado,CASE WHEN COUNT(*) FILTER(WHERE observado IS NULL OR referencia IS NULL OR diferenca<>0)=0 THEN 'OK' ELSE 'PENDENTE' END status FROM check_votes GROUP BY ano,uf ORDER BY uf) TO ? (FORMAT CSV,HEADER)""",[str(out/f'quality_uf_{year}.csv')])
+        con.execute("""COPY (SELECT ano,eleicao,turno,uf,cargo_id,COUNT(*) chaves_total,
+          COUNT(*) FILTER(WHERE observado IS NOT NULL AND referencia IS NOT NULL AND diferenca=0) chaves_conciliadas,
+          COUNT(*) FILTER(WHERE observado IS NULL OR referencia IS NULL OR diferenca<>0) divergencias_nominais,
+          SUM(observado) FILTER(WHERE observado IS NOT NULL) votos_candidato_observados,
+          SUM(referencia) FILTER(WHERE referencia IS NOT NULL) votos_referencia_observados
+          FROM check_votes GROUP BY ALL ORDER BY ano,eleicao,turno,uf,cargo_id) TO ? (FORMAT CSV,HEADER)""",[str(out/f'quality_turno_{year}.csv')])
         total=con.execute('SELECT COUNT(*) FROM check_votes').fetchone()[0]
         manifest={'ano':year,'linhas_votos':a,'linhas_apuracao':b,'chaves_total':total,'chaves_conciliadas':total-bad,'divergencias_nominais':bad,'divergencias_comparecimento':turnout_bad,'chaves_explicadas_secoes_nao_instaladas':explained,'sentinelas':audit,'fontes':{k:{'url':v[1],'sha256':v[2]} for k,v in inputs.items()}}
         # Require national coverage of every domestic UF in scope.
