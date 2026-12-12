@@ -1,35 +1,63 @@
 # Brasil Eleitoral
 
-Observatório público de dados eleitorais, com foco nacional e aprofundamento no Rio de Janeiro. Repositório privado durante desenvolvimento.
+Observatório público de dados eleitorais e demográficos brasileiros, com aprofundamento no Rio de Janeiro. Código aberto; fontes públicas e rastreabilidade. Sem apuração em tempo real.
 
-## Execução
-Python 3.11 ou 3.12. No VS Code:
+**[Acessar dashboard](https://brasil-eleitoral.streamlit.app/)** · [Pipelines](../../actions) · [Issues](../../issues) · [Documentação](docs/)
+
+## Cobertura e estado dos dados
+
+O horizonte de pesquisa é 1889–2026; isso não significa uma série contínua conciliada. A consulta oficial ao TSE catalogou 1.861 recursos e 36 anos com resultados (1933–2026). A aquisição histórica verificou a integridade de 56 ZIPs em 19 anos (1933–1990). O pipeline de votação detalhada contempla 17 eleições regulares, de 1994 a 2026. A conciliação do perfil do eleitorado ainda está limitada aos cinco anos de 2018–2026. Acervos FGV e Base dos Dados são fontes complementares, ainda não integralmente importadas. A lacuna de 1992 no catálogo principal não indica ausência de eleição.
+
+| Componente | Estado verificável |
+|---|---|
+| Censo 2022 | 5.570 municípios, 27 UFs e Brasil; 5.598 verificações aprovadas |
+| Mapas IBGE 2022 | 27 UFs e 5.570 municípios; 28 GeoJSONs |
+| Correspondência TSE–IBGE | 5.571 registros; não implica cobertura histórica perfeita |
+| Catálogo e aquisição histórica | Publicados; arquivos originais disponíveis na fonte e em artefatos temporários |
+| Resultados nominais e apuração | Publicação por ano condicionada a testes de integridade e conciliação |
+| Perfil demográfico eleitoral | Publicação condicionada a conciliação territorial |
+| FGV, Base dos Dados, IPP, ISP | Integração pendente |
+
+Os relatórios dinâmicos estão em [public_data](public_data/): [catálogo](public_data/historico/cobertura_tse.csv), [aquisição histórica](public_data/historico/aquisicao_1933_1990.csv), [qualidade dos resultados](public_data/results/summary.csv), [reconciliação territorial](public_data/reconciliation_summary.csv). Consulte o manifesto do ano e a existência dos agregados: êxito de um job não garante aprovação integral do dado.
+
+## Interface
+
+A aplicação pública usa `public_app.py`: visão geral, resultados eleitorais, acervo histórico, perfil eleitoral, Censo e territórios, Rio de Janeiro e fontes/qualidade. KPIs, percentuais, mapas, filtros por região/UF/município/cargo/turno/partido/candidato e grafo de vínculos partidários são habilitados conforme os dados publicados. O painel não baixa microdados durante a navegação.
+
+## Execução local
+
+Python 3.12 recomendado.
 ```sh
 python -m venv .venv
 # Windows: .venv\Scripts\activate
 # Linux/macOS: source .venv/bin/activate
 pip install -r requirements.txt
-python pipeline.py seed
 python -m unittest discover -s tests -v
-streamlit run app.py
+streamlit run public_app.py
 ```
 
-Para baixar dados oficiais (comece por 2024):
+Para engenharia de dados local:
 ```sh
-python pipeline.py download --anos 2024 --datasets perfil votos
-python pipeline.py download --anos 2018 2020 2022 2024 2026 --datasets perfil votos
+python pipeline.py seed
 python pipeline.py censo
-python pipeline.py gold
 python pipeline.py parquet
 dbt build --project-dir analytics --profiles-dir analytics
+python historical_catalog.py
+python historical_archive.py
+python reconcile.py --ibge
+python reconcile.py --ano 2024
+python build_results.py --ano 2024 --out reconciliation_results
+python publish_results.py
 ```
-Para executar com Docker: docker compose up --build. A base local persiste em data/.
+Os downloads podem ser grandes. A aplicação detalhada legada `app.py` usa o snapshot SQLite local; não é a interface pública. Para o ambiente Docker, consulte a configuração antes de montar os dados.
 
-## Medalhão
-Bronze: arquivo original imutável, SHA-256, URL e data UTC. Silver: SQLite transacional, tipos e chaves, partição por fonte/ano, rejeição de duplicatas e valores inválidos. Gold: snapshot independente com agregações SQL, reconciliação e cobertura; exportação DuckDB/Parquet e modelos dbt opcionais. O painel lê apenas Gold. Cada atualização de uma partição deve conter toda a cobertura pretendida; uma carga parcial substitui aquela partição. Não somar fontes sobrepostas.
+## Arquitetura e documentação
 
-## Status
-O seed contém cinco totais nacionais do TSE (2018–2026). O download dos microdados, Censo, exportação e mapas requerem execução e validação externa. FGV e Base dos Dados: adaptador CSV de referência e consulta BigQuery documentados; não há registros reais dessas fontes no seed. Não há deploy público, credenciais de nuvem nem mapa de facções carregado. Ver docs/roadmap.md e docs/fontes.md.
+- [Arquitetura e fluxos](docs/arquitetura.md)
+- [Dicionário de dados](docs/dicionario.md)
+- [Reconciliação e limites](docs/reconciliacao.md)
+- [Acervo histórico e operação](docs/historico.md)
+- [Deploy](docs/deploy.md)
+- [Backlog](docs/roadmap.md)
 
-## Hospedagem pública e validação real
-Use `public_app.py` no Streamlit Community Cloud. Veja [deploy](docs/deploy.md), [dicionário](docs/dicionario.md) e [Actions](../../actions). A integração SIDRA 2022 foi executada e os 5.570 registros municipais publicados em `public_data/populacao.csv`. O workflow `integration.yml` executa o piloto TSE 2024/IBGE 2022 e versiona agregados após validação; `refresh.yml` é manual. O app detalhado permanece em `app.py`. O deploy externo exige autorização do titular no Streamlit e confirmação da URL pública. A carga integral de todos os anos, FGV, BD, apuração e mapas ainda está em andamento no backlog.
+Bronze preserva arquivos e hashes; Silver normaliza chaves e medidas sem imputar votos; Gold publica agregados aprovados e relatórios de qualidade. O GitHub armazena código e snapshots leves, não um data lake durável de microdados. Não somar fontes sobrepostas, anos, cargos ou turnos indiscriminadamente. Não inferir preferências individuais a partir de distribuições demográficas.
