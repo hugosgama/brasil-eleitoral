@@ -1,0 +1,12 @@
+{
+  "ano": 2020,
+  "status": "DIVERGENTE",
+  "fonte": "https://cdn.tse.jus.br/estatistica/sead/odsele/eleitorado_locais_votacao/eleitorado_local_votacao_2020.zip",
+  "sha256": "ae71d2f1fafdac239e785cabc026f0cea66a60646750d9ad0d585402f4a72b30",
+  "ufs": 26,
+  "secoes": 483665,
+  "locais_chaves": 94279,
+  "zonas_verificadas": 6083,
+  "divergencias": 597,
+  "observacao": "Chaves de local por UF, município, zona e número; uma instalação pode conter mais de uma zona. Eleitorado cadastral, não votação."
+}
