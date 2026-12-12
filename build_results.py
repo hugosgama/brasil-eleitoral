@@ -10,14 +10,14 @@ MEAS=['aptos','comparecimento','abstencoes','brancos','nulos','nominais_validos'
 COMMON={'ANO_ELEICAO':'ano','CD_ELEICAO':'eleicao','NR_TURNO':'turno','CD_CARGO':'cargo_id','SG_UF':'uf','CD_MUNICIPIO':'codigo_tse','NM_MUNICIPIO':'municipio','DS_CARGO':'cargo'}
 VOTES={'SQ_CANDIDATO':'candidato_id','NM_URNA_CANDIDATO':'candidato','SG_PARTIDO':'partido','QT_VOTOS_NOMINAIS_VALIDOS':'votos'}
 DETAIL=dict(zip(['QT_APTOS','QT_COMPARECIMENTO','QT_ABSTENCOES','QT_VOTOS_BRANCOS','QT_TOTAL_VOTOS_NULOS','QT_VOTOS_NOMINAIS_VALIDOS','QT_TOTAL_VOTOS_LEG_VALIDOS'],MEAS))
-def files(z):
+def files(z,year=None):
     names=[n for n in z.namelist() if n.lower().endswith('.csv') and not Path(n).name.lower().startswith('leiame')]
     suf=lambda n: Path(n).stem.split('_')[-1].upper()
     national=[n for n in names if suf(n)=='BRASIL'] or [n for n in names if suf(n)=='BR']
     regional=[n for n in names if suf(n) in p.UF]
     # National and regional mirrors must not be concatenated. Prefer complete state coverage.
-    expected=p.UF-{'ZZ'}
-    if len({suf(n) for n in regional})==len(regional) and (expected-{'DF'}).issubset({suf(n) for n in regional}):
+    expected=p.UF-{'ZZ'}-({'DF'} if year in (2020,2024) else set())
+    if len({suf(n) for n in regional})==len(regional) and expected.issubset({suf(n) for n in regional}):
         return regional
     if len(national)==1: return national
     if regional and len({suf(n) for n in regional})==len(regional): return regional
@@ -27,10 +27,16 @@ def aggregate(con,raw,table,mapping,measures,year):
     count=0
     keys=[v for v in mapping.values() if v not in measures]
     with zipfile.ZipFile(raw) as z:
-        for name in files(z):
+        for name in files(z,year):
             with z.open(name) as f:
                 for chunk in pd.read_csv(f,sep=';',encoding='latin-1',dtype=str,keep_default_na=False,chunksize=150000):
                     chunk.columns=chunk.columns.str.strip().str.replace('ï»¿','',regex=False)
+                    # Historical aliases only when explicitly equivalent; never substitute raw nominal votes for valid votes.
+                    aliases={'QT_TOTAL_VOTOS_LEG_VALIDOS':['QT_VOTOS_LEGENDA_VALIDOS'], 'QT_TOTAL_VOTOS_NULOS':['QT_VOTOS_NULOS']}
+                    for canonical, alternatives in aliases.items():
+                        if canonical in mapping and canonical not in chunk:
+                            found=next((k for k in alternatives if k in chunk),None)
+                            if found: chunk=chunk.rename(columns={found:canonical})
                     missing=set(mapping)-set(chunk)
                     if missing: raise ValueError(f'{name}: colunas ausentes: {sorted(missing)}; disponíveis: {list(chunk.columns)}')
                     d=chunk[list(mapping)].rename(columns=mapping)
@@ -81,7 +87,9 @@ def run(year,out):
         print('Divergências por UF/cargo:',con.execute("SELECT uf,cargo_id,COUNT(*) FROM check_votes WHERE observado IS NULL OR referencia IS NULL OR diferenca<>0 GROUP BY ALL ORDER BY 3 DESC").fetchall(),flush=True)
         turnout_bad=con.execute("SELECT COUNT(*) FROM d_gold WHERE aptos<>comparecimento+abstencoes").fetchone()[0]
         con.execute("COPY check_votes TO ? (FORMAT CSV,HEADER)",[str(out/f'quality_{year}.csv')])
-        manifest={'ano':year,'linhas_votos':a,'linhas_apuracao':b,'divergencias_nominais':bad,'divergencias_comparecimento':turnout_bad,'fontes':{k:{'url':v[1],'sha256':v[2]} for k,v in inputs.items()}}
+        con.execute("""COPY (SELECT ano,uf,COUNT(*) chaves_total,COUNT(*) FILTER(WHERE observado IS NOT NULL AND referencia IS NOT NULL AND diferenca=0) chaves_conciliadas,COUNT(*) FILTER(WHERE observado IS NULL OR referencia IS NULL OR diferenca<>0) chaves_pendentes,COUNT(*) FILTER(WHERE observado IS NULL) sem_votacao_nominal,COALESCE(SUM(referencia) FILTER(WHERE observado IS NULL),0) votos_referencia_sem_distribuicao,ROUND(100.0*COUNT(*) FILTER(WHERE observado IS NOT NULL AND referencia IS NOT NULL AND diferenca=0)/COUNT(*),4) percentual_conciliado,CASE WHEN COUNT(*) FILTER(WHERE observado IS NULL OR referencia IS NULL OR diferenca<>0)=0 THEN 'OK' ELSE 'PENDENTE' END status FROM check_votes GROUP BY ano,uf ORDER BY uf) TO ? (FORMAT CSV,HEADER)""",[str(out/f'quality_uf_{year}.csv')])
+        total=con.execute('SELECT COUNT(*) FROM check_votes').fetchone()[0]
+        manifest={'ano':year,'linhas_votos':a,'linhas_apuracao':b,'chaves_total':total,'chaves_conciliadas':total-bad,'divergencias_nominais':bad,'divergencias_comparecimento':turnout_bad,'fontes':{k:{'url':v[1],'sha256':v[2]} for k,v in inputs.items()}}
         # Require national coverage of every domestic UF in scope.
         ufs={r[0] for r in con.execute('SELECT DISTINCT uf FROM d_gold').fetchall()}
         expected=p.UF-{'ZZ'}-({'DF'} if year in (2020,2024) else set())
