@@ -1,0 +1,44 @@
+name: Eleitorado por seção e local
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/sections.yml','build_sections.py']
+permissions:
+  contents: write
+concurrency:
+  group: section-publish
+  cancel-in-progress: false
+jobs:
+  sections:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          python - <<'PY'
+          import json,subprocess,sys,pathlib
+          out=pathlib.Path('public_data/sections');out.mkdir(exist_ok=True)
+          for p in sorted(pathlib.Path('public_data/zones').glob('manifest_*.json')):
+              m=json.loads(p.read_text());y=m['ano']
+              if m['status']!='OK' or y%4:continue
+              r=subprocess.run([sys.executable,'build_sections.py','--ano',str(y)])
+              if r.returncode:
+                  (out/f'manifest_{y}.json').write_text(json.dumps({'ano':y,'status':'ERRO_TECNICO','motivo':'Consultar logs'}))
+                  for f in out.glob(f'secoes_{y}_*.csv'):f.unlink()
+          PY
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public_data/sections
+          if ! git diff --cached --quiet; then
+            git commit -m "data: eleitorado por seção e local de votação"
+            git pull --rebase origin main
+            git push origin HEAD:main
+          fi
+      - run: python -c "import json,pathlib; m=[json.loads(p.read_text()) for p in pathlib.Path('public_data/sections').glob('manifest_*.json')]; assert m and all(x['status']=='OK' for x in m)"
