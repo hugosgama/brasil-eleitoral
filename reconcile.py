@@ -107,7 +107,7 @@ def tse(year,out):
         r['status']='NAO_APLICAVEL'; rows.append(r)
     # Independent TSE dataset: registered voters by voting location, not demographics.
     local_url=p.URL+f'/eleitorado_locais_votacao/eleitorado_local_votacao_{year}.zip'
-    local=Counter(); local_names={}; sections={}; section_totals=Counter(); state_totals=Counter(); local_dates=set()
+    local=Counter(); local_names={}; sections={}; section_totals=Counter(); state_totals=Counter(); local_dates=set(); optional_sections={}; optional_errors=Counter(); local_complete=False
     try:
         path=p.fetch(root,local_url,f'eleitorado_local_votacao_{year}.zip')
         path,local_sha=p.save_bronze(root,path,'locais_reconciliacao',year,local_url)
@@ -130,29 +130,39 @@ def tse(year,out):
                     v=number(r,measure)
                     # Separate the official section total and the state-eligible count.
                     # Do not choose whichever measure happens to match the profile.
-                    sec=number(r,'QT_ELEITOR_SECAO')
-                    est=number(r,'QT_ELEITOR_ELEICAO_ESTADUAL') if ref['tipo']!='Municipal' else None
-                    measures=(v,sec,est)
+                    def optional_measure(col):
+                        try: return number(r,col)
+                        except (ValueError,TypeError):
+                            optional_errors[col]+=1
+                            return None
+                    sec=optional_measure('QT_ELEITOR_SECAO')
+                    est=optional_measure('QT_ELEITOR_ELEICAO_ESTADUAL') if ref['tipo']!='Municipal' else None
                     if section in sections:
-                        if sections[section]!=measures: raise ValueError(f'Seção com contagens conflitantes: {section}')
+                        if sections[section]!=v: raise ValueError(f'Seção com contagem obrigatória conflitante: {section}')
+                        if optional_sections[section]!=(sec,est): optional_errors['conflito_medida_opcional']+=1
                         continue
-                    sections[section]=measures
+                    sections[section]=v
+                    optional_sections[section]=(sec,est)
                     local[k]+=v
-                    section_totals[k]+=sec
+                    if sec is not None: section_totals[k]+=sec
                     if est is not None: state_totals[k]+=est
                     if r.get('DT_GERACAO'): local_dates.add(r['DT_GERACAO'])
         print(f'Locais {year}: {len(sections)} seções de primeiro turno; eleitores={sum(local.values())}',flush=True)
         rows+=compare(a,local,{**local_names,**names},year,'perfil_vs_locais_votacao',local_url)
+        local_complete=True
     except Exception as e:
         print(f'Referência locais indisponível: {type(e).__name__}: {e}',flush=True)
         rows+=compare(a,{},names,year,'perfil_vs_locais_votacao',local_url)
     out.mkdir(parents=True,exist_ok=True)
     # Alternative measures are diagnostic only; not a replacement for the required reconciliation.
-    if sections and local:
-        diagnostics=compare(a,section_totals,{**local_names,**names},year,'diagnostico_perfil_vs_total_secao',local_url)
-        if ref['tipo']!='Municipal': diagnostics+=compare(a,state_totals,{**local_names,**names},year,'diagnostico_perfil_vs_aptos_estaduais',local_url)
-        write(out/f'diagnostico_perfil_{year}.csv',diagnostics,FIELDS)
-        print(f'Medidas locais {year}: principal={sum(local.values())}, secao={sum(section_totals.values())}, estadual={sum(state_totals.values())}, geracao={sorted(local_dates)}',flush=True)
+    if local_complete:
+        diagnostics=[]
+        if not optional_errors['QT_ELEITOR_SECAO'] and not optional_errors['conflito_medida_opcional']:
+            diagnostics+=compare(a,section_totals,{**local_names,**names},year,'diagnostico_perfil_vs_total_secao',local_url)
+        if ref['tipo']!='Municipal' and not optional_errors['QT_ELEITOR_ELEICAO_ESTADUAL'] and not optional_errors['conflito_medida_opcional']:
+            diagnostics+=compare(a,state_totals,{**local_names,**names},year,'diagnostico_perfil_vs_aptos_estaduais',local_url)
+        if diagnostics: write(out/f'diagnostico_perfil_{year}.csv',diagnostics,FIELDS)
+        print(f'Medidas locais {year}: principal={sum(local.values())}, secao={sum(section_totals.values())}, estadual={sum(state_totals.values())}, geracao={sorted(local_dates)}, erros_opcionais={dict(optional_errors)}',flush=True)
     write(out/f'tse_{year}.csv',rows,FIELDS)
     summary=Counter(r['status'] for r in rows)
     print(f'{year}: nacional={na} linhas; estaduais={nb}; resultados={dict(summary)}',flush=True)
