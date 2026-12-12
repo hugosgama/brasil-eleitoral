@@ -1,0 +1,76 @@
+name: Apuração oficial TSE por turno
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/tse_apuracao.yml','build_tse_apuracao.py']
+permissions:
+  contents: read
+concurrency:
+  group: tse-apuracao
+  cancel-in-progress: false
+jobs:
+  acquire:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        ano: [1994,1996,1998,2000,2002,2004,2006,2008,2010,2012,2014,2016,2018,2020,2022,2024,2026]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install 'pandas>=2.2,<3' 'duckdb>=1.2,<2'
+      - run: python build_tse_apuracao.py --ano ${{ matrix.ano }} --out source_apuracao
+      - if: failure()
+        run: |
+          mkdir -p source_apuracao
+          test -f source_apuracao/manifest_${{ matrix.ano }}.json || echo '{"ano":${{ matrix.ano }},"status":"ERRO_TECNICO"}' > source_apuracao/manifest_${{ matrix.ano }}.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: apuracao-${{ matrix.ano }}
+          path: source_apuracao
+          retention-days: 7
+  publish:
+    if: always()
+    needs: acquire
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: apuracao-*
+          merge-multiple: true
+          path: source_apuracao
+      - run: |
+          python - <<'PY'
+          import json,shutil
+          from pathlib import Path
+          src=Path('source_apuracao');out=Path('public_data/tse/apuracao');out.mkdir(parents=True,exist_ok=True)
+          for f in src.glob('manifest_*.json'):
+              m=json.loads(f.read_text());y=m['ano']
+              targets=[f'apuracao_{y}.parquet',f'apuracao_uf_{y}.csv']
+              for n in targets:(out/n).unlink(missing_ok=True)
+              if m['status']=='VALIDACAO_INTERNA_OK':
+                  if all((src/n).exists() and (src/n).stat().st_size<95*1024**2 for n in targets):
+                      for n in targets:shutil.copy2(src/n,out/n)
+                  else:m['status']='ERRO_PUBLICACAO'
+              (out/f.name).write_text(json.dumps(m,ensure_ascii=False,indent=2))
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public_data/tse/apuracao
+          if ! git diff --cached --quiet; then
+            git commit -m "data: apuração oficial separada por turno"
+            git pull --rebase origin main
+            git push origin HEAD:main
+          fi
