@@ -66,17 +66,41 @@ series=load('nacional').sort_values('ano')
 profile=load('perfil')
 population=state_population(load('populacao'))
 coverage=load('cobertura')
+historical=load('historico/cobertura_tse')
+resources=load('historico/recursos_tse')
+archive=load('historico/aquisicao_1933_1990')
+result_quality=load('results/summary')
+def historical_status():
+    if historical.empty: return pd.DataFrame()
+    d=historical[['ano','resultados','eleitorado','candidatos']].copy()
+    d=d.rename(columns={'resultados':'recursos_resultados','eleitorado':'recursos_eleitorado','candidatos':'recursos_candidatos'})
+    if not archive.empty:
+        a=archive.assign(integro=archive.status.eq('BRONZE_VALIDADA')).groupby('ano').agg(arquivos_bronze=('status','size'),arquivos_integros=('integro','sum')).reset_index()
+        d=d.merge(a,on='ano',how='left')
+    if not result_quality.empty:
+        cols=['ano','status','chaves_total','chaves_conciliadas','divergencias_nominais','divergencias_comparecimento','percentual_conciliado']
+        d=d.merge(result_quality[[c for c in cols if c in result_quality]],on='ano',how='left')
+    if 'status' not in d: d['status']='SEM_RELATORIO'
+    d['status']=d.status.fillna('SEM_RELATORIO')
+    # A successful manifest alone is insufficient: both statewide aggregates must exist.
+    folder=ROOT/'public_data/results'
+    d['resultados_publicados']=d.apply(lambda r: r.status=='OK' and all((folder/f'{p}_uf_{int(r.ano)}.parquet').exists() for p in ('votos','apuracao')),axis=1)
+    profile_years=set(profile.ano) if not profile.empty else set()
+    d['perfil_publicado']=d.ano.isin(profile_years)
+    return d.sort_values('ano')
+history=historical_status()
+
 st.caption('OBSERVATÓRIO DE DADOS PÚBLICOS  /  BRASIL • RIO DE JANEIRO')
 st.title('Brasil Eleitoral')
-st.write('Explore a evolução do eleitorado e o contexto demográfico do Brasil com dados oficiais, filtros e metodologia transparente.')
+st.write('Explore a história eleitoral brasileira, resultados validados e contexto demográfico com dados oficiais, mapas e metodologia transparente.')
 st.sidebar.header('Explorar')
 page=st.sidebar.radio('Seção',['Visão geral','Resultados eleitorais','Acervo histórico','Perfil eleitoral','Censo e territórios','Rio de Janeiro','Fontes e qualidade'],label_visibility='collapsed')
 st.sidebar.markdown('---')
 st.sidebar.caption('Dados históricos, não apuração em tempo real. Os recortes eleitorais e censitários têm universos distintos.')
-st.sidebar.markdown('[Código e documentação](https://github.com/hugosgama/brasil-eleitoral)')
+st.sidebar.markdown('[Código e documentação](https://github.com/hugosgama/brasil-eleitoral) · [Qualidade e metodologia](https://github.com/hugosgama/brasil-eleitoral/blob/main/docs/reconciliacao.md)')
 if not coverage.empty:
     dt=pd.to_datetime(coverage.carregado_em,errors='coerce',utc=True).max()
-    if pd.notna(dt): st.sidebar.caption('Última carga registrada: '+dt.strftime('%d/%m/%Y')+' (UTC)')
+    if pd.notna(dt): st.sidebar.caption('Última carga do manifesto geral: '+dt.strftime('%d/%m/%Y')+' (UTC)')
 
 if page=='Visão geral':
     st.subheader('01  |  Evolução do eleitorado')
@@ -111,6 +135,26 @@ if page=='Visão geral':
     c2.metric('Anos de perfil eleitoral',str(profile.ano.nunique()) if not profile.empty else '0')
     c3.metric('Fontes com dados publicados',str(1+int(not population.empty)))
     if profile.empty: st.info('Perfil por UF: publicação condicionada à reconciliação com os totais oficiais. Ausência de dados não significa zero.')
+    if not history.empty:
+        st.divider()
+        st.subheader('Cobertura histórica e estágio dos dados')
+        a,b,c,d=st.columns(4)
+        a.metric('Anos catalogados',fmt((history.recursos_resultados>0).sum()))
+        b.metric('Recursos oficiais',fmt(len(resources)))
+        c.metric('ZIPs históricos íntegros',fmt(archive.status.eq('BRONZE_VALIDADA').sum()) if not archive.empty else '—')
+        d.metric('Anos com resultados publicados',fmt(history.resultados_publicados.sum()))
+        st.caption('Catálogo, integridade Bronze e conciliação Gold são etapas distintas. Os totais abaixo se referem somente a relatórios existentes no repositório.')
+        q=history[history.ano>=1994]
+        if 'percentual_conciliado' in q:
+            plot=q.dropna(subset=['percentual_conciliado'])
+            if not plot.empty:
+                st.altair_chart(alt.Chart(plot).mark_bar(cornerRadiusEnd=3).encode(
+                    x=alt.X('ano:O',title='Ano'),y=alt.Y('percentual_conciliado:Q',title='Chaves nominais conciliadas (%)',scale=alt.Scale(domain=[0,100])),
+                    color=alt.Color('status:N',title='Status integral',scale=alt.Scale(domain=['OK','DIVERGENTE','ERRO_TECNICO'],range=['#087F8C','#C68B32','#65758B'])),
+                    tooltip=['ano:O','status:N',alt.Tooltip('percentual_conciliado:Q',format='.4f'),'divergencias_nominais:Q','divergencias_comparecimento:Q']
+                ).properties(height=220),use_container_width=True)
+        csv_table(history,'cobertura_historica_completa')
+
 
 elif page=='Resultados eleitorais':
     results(UF,fmt,pct,bars,csv_table)
@@ -132,8 +176,18 @@ elif page=='Acervo histórico':
         c.metric('Recursos catalogados',fmt(len(resources)))
         st.caption('O inventário principal contém resultados, eleitorado e candidaturas. Ausência de ano não significa ausência de eleição.')
         st.altair_chart(alt.Chart(h).mark_bar(color='#087F8C').encode(x=alt.X('ano:O',title='Ano'),y=alt.Y('resultados:Q',title='Recursos de resultados'),tooltip=['ano:O','resultados:Q']),use_container_width=True)
+        if not archive.empty:
+            c,d=st.columns(2)
+            c.metric('ZIPs históricos íntegros',fmt(archive.status.eq('BRONZE_VALIDADA').sum()))
+            d.metric('Anos com aquisição histórica',fmt(archive.ano.nunique()))
+        st.markdown('**Estado de processamento por ano**')
+        csv_table(history,'historico_status')
         year=st.selectbox('Ano do acervo',sorted(h.ano.unique(),reverse=True),key='history_year')
         q=resources[resources.ano==year]
+        selected=history[history.ano==year]
+        if not selected.empty:
+            r=selected.iloc[0]
+            st.caption(f"Conciliação da votação: {r.status} | Resultado publicado: {'sim' if r.resultados_publicados else 'não'} | Perfil publicado: {'sim' if r.perfil_publicado else 'não'}")
         group=st.selectbox('Tipo de base',['Todos']+sorted(q.grupo.unique()),key='history_group')
         if group!='Todos': q=q[q.grupo==group]
         st.dataframe(q[['recurso','formato','url','pagina','atualizado']],hide_index=True,use_container_width=True,column_config={'url':st.column_config.LinkColumn('Arquivo original'),'pagina':st.column_config.LinkColumn('Página oficial')})
@@ -144,7 +198,7 @@ elif page=='Acervo histórico':
         if acq.exists():
             d=read_csv(str(acq),acq.stat().st_mtime_ns)
             st.markdown('**Integridade da aquisição histórica**')
-            csv_table(d,'bronze_historica')
+            csv_table(d[d.ano==year],'bronze_historica') if year<1994 else st.caption('Relatório de aquisição Bronze dedicado aos anos anteriores a 1994.')
     else: st.info('Inventário de recursos em processamento.')
     st.caption('1992 e demais anos ausentes do catálogo principal precisam de fontes complementares; não preencher lacunas com dados de outra eleição.')
 
