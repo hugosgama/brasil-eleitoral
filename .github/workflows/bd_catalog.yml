@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['.github/workflows/bd_catalog.yml']
+    paths: ['.github/workflows/bd_catalog.yml','catalog_basedosdados.py']
 permissions:
   contents: write
 jobs:
