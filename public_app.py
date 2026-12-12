@@ -107,9 +107,9 @@ st.title('Brasil Eleitoral')
 st.write('Explore a história eleitoral brasileira, resultados validados e contexto demográfico com dados oficiais, mapas e metodologia transparente.')
 st.sidebar.header('Explorar')
 # Reattach filter values so visiting a non-analytic page does not discard the shared context.
-for key in ('ix_year','ix_region','ix_state_search','ix_uf','ix_mun_search','ix_mun','ix_zone_search','ix_zone','ix_geo_measure','ix_geo_level','ix_drill','ix_election','ix_turn','ix_cargo','ix_party_search','ix_party','ix_candidate_search','ix_candidate','ix_vote_map','ix_demographic','ix_rio_ap','ix_rio_ra','ix_rio_bairro','ix_violence_indicator','ix_violence_year','ix_context_map','ix_demographic_metric'):
+for key in ('ix_year','ix_region','ix_state_search','ix_uf','ix_mun_search','ix_mun','ix_zone_search','ix_zone','ix_geo_measure','ix_geo_level','ix_drill','ix_election','ix_turn','ix_cargo','ix_party_search','ix_party','ix_candidate_search','ix_candidate','ix_vote_map','ix_demographic','ix_rio_ap','ix_rio_ra','ix_rio_bairro','ix_violence_indicator','ix_violence_year','ix_context_map','ix_demographic_metric','ix_geo_chart','ix_party_chart','ix_candidate_chart','ix_demo_chart','ix_local_chart','ix_local_search','ix_local','ix_section'):
     if key in st.session_state: st.session_state[key]=st.session_state[key]
-page=st.sidebar.radio('Seção',['Visão geral','Exploração integrada','Resultados eleitorais','Acervo histórico','Perfil eleitoral','Censo e territórios','Rio de Janeiro','Socioeconomia e violência','Fontes e qualidade'],label_visibility='collapsed',key='nav_page')
+page=st.sidebar.radio('Seção',['Visão geral','Exploração integrada','Resultados eleitorais','Acervo histórico','Perfil eleitoral','Censo e territórios','Rio de Janeiro','Socioeconomia e violência','Locais e seções','Fontes e qualidade'],label_visibility='collapsed',key='nav_page')
 st.sidebar.markdown('---')
 st.sidebar.caption('Dados históricos, não apuração em tempo real. Os recortes eleitorais e censitários têm universos distintos.')
 st.sidebar.markdown('[Código e documentação](https://github.com/hugosgama/brasil-eleitoral) · [Qualidade e metodologia](https://github.com/hugosgama/brasil-eleitoral/blob/main/docs/reconciliacao.md)')
@@ -180,7 +180,7 @@ if page=='Visão geral':
         csv_table(history,'cobertura_historica_completa')
 
 
-elif page in ('Exploração integrada','Resultados eleitorais','Perfil eleitoral','Censo e territórios','Rio de Janeiro','Socioeconomia e violência'):
+elif page in ('Exploração integrada','Resultados eleitorais','Perfil eleitoral','Censo e territórios','Rio de Janeiro','Socioeconomia e violência','Locais e seções'):
     integrated(UF,population,profile,municipal,history,fmt,pct,bars,csv_table,focus=page)
 
 elif page=='Acervo histórico':
