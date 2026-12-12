@@ -70,7 +70,7 @@ st.caption('OBSERVATÓRIO DE DADOS PÚBLICOS  /  BRASIL • RIO DE JANEIRO')
 st.title('Brasil Eleitoral')
 st.write('Explore a evolução do eleitorado e o contexto demográfico do Brasil com dados oficiais, filtros e metodologia transparente.')
 st.sidebar.header('Explorar')
-page=st.sidebar.radio('Seção',['Visão geral','Resultados eleitorais','Perfil eleitoral','Censo e territórios','Rio de Janeiro','Fontes e qualidade'],label_visibility='collapsed')
+page=st.sidebar.radio('Seção',['Visão geral','Resultados eleitorais','Acervo histórico','Perfil eleitoral','Censo e territórios','Rio de Janeiro','Fontes e qualidade'],label_visibility='collapsed')
 st.sidebar.markdown('---')
 st.sidebar.caption('Dados históricos, não apuração em tempo real. Os recortes eleitorais e censitários têm universos distintos.')
 st.sidebar.markdown('[Código e documentação](https://github.com/hugosgama/brasil-eleitoral)')
@@ -114,6 +114,39 @@ if page=='Visão geral':
 
 elif page=='Resultados eleitorais':
     results(UF,fmt,pct,bars,csv_table)
+
+elif page=='Acervo histórico':
+    st.subheader('Acervo histórico de eleições brasileiras')
+    st.write('Consulte os anos e recursos identificados nas fontes públicas. Catalogado não significa conciliado ou carregado na Gold.')
+    hist=ROOT/'public_data'/'historico'
+    st.markdown('**Fontes históricas complementares**')
+    st.markdown('[FGV CPDOC — acervos 1889–1930, 1945–1962 e 1982–2026](https://cpdoc.fgv.br/banco-de-dados-eleitorais) · [Base dos Dados — eleições desde 1945](https://basedosdados.org/dataset/eef764df-bde8-4905-b115-6fc23b6ba9d6) · [TSE — catálogo de resultados](https://dadosabertos.tse.jus.br/group/resultados)')
+    cov=hist/'cobertura_tse.csv'
+    res=hist/'recursos_tse.csv'
+    if cov.exists() and res.exists():
+        h=read_csv(str(cov),cov.stat().st_mtime_ns)
+        resources=read_csv(str(res),res.stat().st_mtime_ns)
+        a,b,c=st.columns(3)
+        a.metric('Anos com resultados no TSE',fmt((h.resultados>0).sum()))
+        b.metric('Primeiro ano catalogado',str(h.ano.min()))
+        c.metric('Recursos catalogados',fmt(len(resources)))
+        st.caption('O inventário principal contém resultados, eleitorado e candidaturas. Ausência de ano não significa ausência de eleição.')
+        st.altair_chart(alt.Chart(h).mark_bar(color='#087F8C').encode(x=alt.X('ano:O',title='Ano'),y=alt.Y('resultados:Q',title='Recursos de resultados'),tooltip=['ano:O','resultados:Q']),use_container_width=True)
+        year=st.selectbox('Ano do acervo',sorted(h.ano.unique(),reverse=True),key='history_year')
+        q=resources[resources.ano==year]
+        group=st.selectbox('Tipo de base',['Todos']+sorted(q.grupo.unique()),key='history_group')
+        if group!='Todos': q=q[q.grupo==group]
+        st.dataframe(q[['recurso','formato','url','pagina','atualizado']],hide_index=True,use_container_width=True,column_config={'url':st.column_config.LinkColumn('Arquivo original'),'pagina':st.column_config.LinkColumn('Página oficial')})
+        csv_table(q,'catalogo_historico')
+        if year<1994: st.caption('Arquivos históricos por UF; leiaute legado e divisões territoriais próprias da época.')
+        if year in (1994,1996,1998): st.warning('TSE informa lacunas nos resultados deste período. A fonte não deve ser tratada como integral.')
+        acq=hist/'aquisicao_1933_1990.csv'
+        if acq.exists():
+            d=read_csv(str(acq),acq.stat().st_mtime_ns)
+            st.markdown('**Integridade da aquisição histórica**')
+            csv_table(d,'bronze_historica')
+    else: st.info('Inventário de recursos em processamento.')
+    st.caption('1992 e demais anos ausentes do catálogo principal precisam de fontes complementares; não preencher lacunas com dados de outra eleição.')
 
 elif page=='Perfil eleitoral':
     st.subheader('02  |  Perfil do eleitorado')
