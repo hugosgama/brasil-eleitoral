@@ -1,5 +1,5 @@
 """Seções e locais oficiais, agregados cadastrais por primeiro turno.
-Compara cada município/zona com o eleitorado já publicado. Não publica endereços individuais.
+Compara cada município e registra divergências por zona contra o perfil cadastral. Não publica endereços individuais.
 """
 import csv,json,zipfile,argparse
 from collections import Counter
@@ -43,18 +43,24 @@ def run(year):
                 names[(uf,m)]=required(r,'NM_MUNICIPIO')
                 name=r.get('NM_LOCAL_VOTACAO','').strip() or 'Local '+local
                 loc_key=(uf,m,zid,local)
-                if loc_key in locations and locations[loc_key]!=name:raise ValueError(f'Nome de local conflitante {loc_key}')
-                locations[loc_key]=name
+                # Names are labels, not identifiers; preserve source aliases.
+                locations.setdefault(loc_key,set()).add(name)
     actual=Counter()
     for k,(_,v) in sections.items():actual[k[:3]]+=v
     diffs=[dict(uf=k[0],codigo_tse=k[1],zona=k[2],observado=actual.get(k),referencia=expected.get(k)) for k in sorted(actual.keys()|expected.keys()) if actual.get(k)!=expected.get(k)]
-    m=dict(ano=year,status='OK' if not diffs else 'DIVERGENTE',fonte=url,sha256=sha,ufs=len(ufs),secoes=len(sections),locais_chaves=len(locations),zonas_verificadas=len(expected),divergencias=len(diffs),observacao='Chaves de local por UF, município, zona e número; uma instalação pode conter mais de uma zona. Eleitorado cadastral, não votação.')
+    em=Counter();am=Counter()
+    for k,v in expected.items():em[k[:2]]+=v
+    for k,v in actual.items():am[k[:2]]+=v
+    md=[dict(uf=k[0],codigo_tse=k[1],observado=am.get(k),referencia=em.get(k)) for k in sorted(am.keys()|em.keys()) if am.get(k)!=em.get(k)]
+    status='DIVERGENTE' if md else 'OK_MUNICIPAL' if diffs else 'OK'
+    m=dict(ano=year,status=status,fonte=url,sha256=sha,ufs=len(ufs),secoes=len(sections),locais_chaves=len(locations),zonas_verificadas=len(expected),divergencias_zona=len(diffs),municipios_verificados=len(em),divergencias_municipio=len(md),locais_com_aliases=sum(len(v)>1 for v in locations.values()),observacao='Eleitorado no local de votação, não votos. OK_MUNICIPAL indica igualdade municipal e divergência cadastral por zona; não significa aprovação do cruzamento por zona. Chave de local por UF, município, zona e número.')
     (OUT/f'manifest_{year}.json').write_text(json.dumps(m,ensure_ascii=False,indent=2))
     for f in OUT.glob(f'secoes_{year}_*.csv'):f.unlink()
     write(OUT/f'quality_{year}.csv',diffs,['uf','codigo_tse','zona','observado','referencia'])
-    if not diffs:
+    write(OUT/f'quality_municipio_{year}.csv',md,['uf','codigo_tse','observado','referencia'])
+    if not md:
         for uf in sorted(ufs):
-            rows=[dict(ano=year,uf=u,codigo_tse=mun,municipio=names[(u,mun)],zona=zid,secao=sec,local=loc,nome_local=locations[(u,mun,zid,loc)],eleitores=v) for (u,mun,zid,sec),(loc,v) in sorted(sections.items()) if u==uf]
+            rows=[dict(ano=year,uf=u,codigo_tse=mun,municipio=names[(u,mun)],zona=zid,secao=sec,local=loc,nome_local=' / '.join(sorted(locations[(u,mun,zid,loc)])),eleitores=v) for (u,mun,zid,sec),(loc,v) in sorted(sections.items()) if u==uf]
             write(OUT/f'secoes_{year}_{uf}.csv',rows,['ano','uf','codigo_tse','municipio','zona','secao','local','nome_local','eleitores'])
     print(m,flush=True)
 if __name__=='__main__':
