@@ -384,8 +384,8 @@ def context_panel(region,uf,mun,zone,uf_codes,fmt,bars,csv_table):
             if mf.exists(): st.json(json.loads(mf.read_text()),expanded=False)
  if r.unidade=='Mil Reais' else f'{r.valor:.2f}%')
             csv_table(d,'ix_socio')
-        st.caption('Ano de referência próprio da fonte. PIB não é renda domiciliar. Taxas oficiais por nível, nunca médias simples de municípios.')
-    else:st.info('PIB e alfabetização: integração em validação.')
+        st.caption('Ano de referência próprio da fonte. PIB não é renda domiciliar. Rendimento refere-se aos moradores em domicílios particulares permanentes ocupados, com exclusões definidas pelo IBGE. Taxas oficiais por nível, nunca médias simples de municípios.')
+    else:st.info('PIB, rendimento e alfabetização: integração em validação.')
     st.markdown('**Segurança pública — ISP/RJ**')
     if uf!='RJ':
         st.info('A base ISP cobre somente o estado do Rio de Janeiro. Cobertura nacional de violência ainda não integrada.')
