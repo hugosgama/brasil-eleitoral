@@ -69,6 +69,20 @@ def results(UF,fmt,pct,bars,csv_table):
     for p in sorted(folder.glob('manifest_*.json')):
         m=json.loads(p.read_text())
         if m.get('status')=='OK' and (folder/f'votos_uf_{m["ano"]}.parquet').exists(): manifests.append(m)
+    with st.expander('Qualidade e conciliação por ano',expanded=not manifests):
+        report=folder/'summary.csv'
+        if report.exists():
+            quality=pd.read_csv(report)
+        else:
+            quality=pd.DataFrame([{'ano':y,'status':next((json.loads(p.read_text()).get('status','SEM_RELATORIO') for p in folder.glob(f'manifest_{y}.json')),'SEM_RELATORIO')} for y in (2018,2020,2022,2024,2026)])
+        st.dataframe(quality,hide_index=True,use_container_width=True)
+        st.caption('Percentual = chaves município/eleição/cargo/turno conciliadas, não percentual de votos. Anos sem relatório não significam ausência de votação.')
+        available=[y for y in (2018,2020,2022,2024,2026) if (folder/f'quality_uf_{y}.csv').exists()]
+        if available:
+            quality_year=st.selectbox('Ano do relatório estadual',available,index=len(available)-1,key='quality_year_results')
+            state=pd.read_csv(folder/f'quality_uf_{quality_year}.csv')
+            st.dataframe(state,hide_index=True,use_container_width=True)
+            st.download_button('Baixar conciliação estadual',state.to_csv(index=False).encode('utf-8-sig'),f'conciliacao_uf_{quality_year}.csv',key='quality_results_download')
     if not manifests:
         st.info('Resultados por candidato e partido aguardam reconciliação da votação com o detalhe da apuração. Nenhum resultado simulado é exibido.')
         st.markdown('[Acompanhar carga e validação no GitHub](https://github.com/hugosgama/brasil-eleitoral/actions)')
