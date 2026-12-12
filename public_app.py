@@ -218,10 +218,10 @@ else:
             if uf!='Todas': detail=detail[detail.uf.astype(str)==uf]
             test=st.selectbox('Teste',['Todos']+sorted(detail.teste.unique()),key='rec_test')
             if test!='Todos': detail=detail[detail.teste==test]
-            status=st.selectbox('Resultado',['Todos','OK','DIVERGENTE','AUSENTE','SEM_REFERENCIA'],key='rec_status')
+            status=st.selectbox('Resultado',['Todos','OK','DIVERGENTE','AUSENTE','SEM_REFERENCIA','NAO_APLICAVEL'],key='rec_status')
             if status!='Todos': detail=detail[detail.status==status]
             csv_table(detail,'reconciliacao_territorial')
-        st.caption('OK = igualdade exata no teste específico. Ausência e falta de referência não equivalem a zero. Não somar testes: cada território pode ter várias verificações.')
+        st.caption('OK = igualdade exata no teste específico. Ausência e falta de referência não equivalem a zero. Não aplicável indica que a edição não oferece duas versões do mesmo arquivo. Não somar testes: cada território pode ter várias verificações.')
 
     st.markdown('**Metodologia e fontes**')
     st.markdown('[TSE – Dados Abertos](https://dadosabertos.tse.jus.br/) · [FGV CPDOC](https://cpdoc.fgv.br/banco-de-dados-eleitorais) · [Base dos Dados](https://basedosdados.org/dataset/eef764df-bde8-4905-b115-6fc23b6ba9d6) · [SIDRA/IBGE](https://sidra.ibge.gov.br/tabela/4714)')
