@@ -5,6 +5,7 @@ import pandas as pd
 import duckdb
 import pipeline as p
 ROOT=Path(__file__).resolve().parent
+HISTORICAL_YEARS=tuple(range(1994,2027,2))
 KEY=['ano','eleicao','turno','cargo_id','uf','codigo_tse']
 MEAS=['aptos','comparecimento','abstencoes','brancos','nulos','nominais_validos','legenda_validos']
 COMMON={'ANO_ELEICAO':'ano','CD_ELEICAO':'eleicao','NR_TURNO':'turno','CD_CARGO':'cargo_id','SG_UF':'uf','CD_MUNICIPIO':'codigo_tse','NM_MUNICIPIO':'municipio','DS_CARGO':'cargo'}
@@ -16,7 +17,7 @@ def files(z,year=None):
     national=[n for n in names if suf(n)=='BRASIL']
     presidential=[n for n in names if suf(n)=='BR']
     regional=[n for n in names if suf(n) in p.UF]
-    expected=p.UF-{'ZZ'}-({'DF'} if year in (2020,2024) else set())
+    expected=p.UF-{'ZZ'}-({'DF'} if year%4==0 else set())
     # BRASIL is the consolidated mirror; BR can be the presidential election.
     if len(national)==1: return national
     if len(national)>1: raise ValueError('Múltiplos arquivos nacionais')
@@ -94,10 +95,10 @@ def run(year,out):
         manifest={'ano':year,'linhas_votos':a,'linhas_apuracao':b,'chaves_total':total,'chaves_conciliadas':total-bad,'divergencias_nominais':bad,'divergencias_comparecimento':turnout_bad,'fontes':{k:{'url':v[1],'sha256':v[2]} for k,v in inputs.items()}}
         # Require national coverage of every domestic UF in scope.
         ufs={r[0] for r in con.execute('SELECT DISTINCT uf FROM d_gold').fetchall()}
-        expected=p.UF-{'ZZ'}-({'DF'} if year in (2020,2024) else set())
+        expected=p.UF-{'ZZ'}-({'DF'} if year%4==0 else set())
         manifest['ufs_ausentes']=sorted(expected-ufs)
         cargos={str(r[0]) for r in con.execute('SELECT DISTINCT cargo_id FROM d_gold').fetchall()}
-        expected_cargos={'11','13'} if year in (2020,2024) else {'1','3','5','6','7'}
+        expected_cargos={'11','13'} if year%4==0 else {'1','3','5','6','7'}
         manifest['cargos_ausentes']=sorted(expected_cargos-cargos)
         manifest['status']='OK' if not bad and not turnout_bad and not manifest['ufs_ausentes'] and not manifest['cargos_ausentes'] else 'DIVERGENTE'
         (out/f'manifest_{year}.json').write_text(json.dumps(manifest,ensure_ascii=False,indent=2))
@@ -109,4 +110,4 @@ def run(year,out):
         con.execute("COPY (SELECT ano,eleicao,turno,cargo_id,cargo,uf,partido,candidato_id,candidato,SUM(votos)::BIGINT votos FROM v_gold GROUP BY ALL) TO ? (FORMAT PARQUET,COMPRESSION ZSTD)",[str(out/f'votos_uf_{year}.parquet')])
         con.execute("COPY (SELECT ano,eleicao,turno,cargo_id,cargo,uf,"+','.join(f'SUM({m})::BIGINT AS {m}' for m in MEAS)+" FROM d_gold GROUP BY ALL) TO ? (FORMAT PARQUET,COMPRESSION ZSTD)",[str(out/f'apuracao_uf_{year}.parquet')])
 if __name__=='__main__':
-    a=argparse.ArgumentParser();a.add_argument('--ano',type=int,required=True,choices=p.YEARS);a.add_argument('--out',type=Path,default=ROOT/'public_data'/'results');x=a.parse_args();run(x.ano,x.out)
+    a=argparse.ArgumentParser();a.add_argument('--ano',type=int,required=True,choices=HISTORICAL_YEARS);a.add_argument('--out',type=Path,default=ROOT/'public_data'/'results');x=a.parse_args();run(x.ano,x.out)
