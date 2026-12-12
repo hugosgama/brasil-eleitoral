@@ -43,7 +43,7 @@ def profile(z,files,year,expected):
             if uf not in p.UF: raise ValueError('UF inválida')
             if suffix(n) in p.UF and uf!=suffix(n): raise ValueError('Arquivo estadual contém outra UF')
             if uf not in expected: continue
-            code=required(r,'CD_MUNICIPIO'); k=(uf,code)
+            code=str(int(required(r,'CD_MUNICIPIO'))); k=(uf,code)
             name=required(r,'NM_MUNICIPIO')
             if k in names and names[k]!=name: raise ValueError(f'Nome municipal conflitante: {k}')
             names[k]=name
@@ -107,7 +107,7 @@ def tse(year,out):
         r['status']='NAO_APLICAVEL'; rows.append(r)
     # Independent TSE dataset: registered voters by voting location, not demographics.
     local_url=p.URL+f'/eleitorado_locais_votacao/eleitorado_local_votacao_{year}.zip'
-    local=Counter(); local_names={}
+    local=Counter(); local_names={}; sections={}
     try:
         path=p.fetch(root,local_url,f'eleitorado_local_votacao_{year}.zip')
         path,local_sha=p.save_bronze(root,path,'locais_reconciliacao',year,local_url)
@@ -120,9 +120,20 @@ def tse(year,out):
                 for r in read(z,n):
                     uf=required(r,'SG_UF')
                     if uf not in expected: continue
-                    k=(uf,required(r,'CD_MUNICIPIO'))
+                    # First round only; section is the declared grain, not the polling-place ID.
+                    if number(r,'NR_TURNO')!=1: continue
+                    if number(r,'AA_ELEICAO','ANO_ELEICAO','ANO')!=year: raise ValueError('Ano divergente nos locais')
+                    k=(uf,str(int(required(r,'CD_MUNICIPIO'))))
                     local_names[k]=required(r,'NM_MUNICIPIO')
-                    local[k]+=number(r,'QT_ELEITORES','QT_ELEITOR','QT_ELEITORES_LOCAL')
+                    section=k+(str(int(required(r,'NR_ZONA'))),str(int(required(r,'NR_SECAO'))))
+                    measure='QT_ELEITOR_ELEICAO_MUNICIPAL' if ref['tipo']=='Municipal' else 'QT_ELEITOR_ELEICAO_FEDERAL'
+                    v=number(r,measure)
+                    if section in sections:
+                        if sections[section]!=v: raise ValueError(f'Seção com contagens conflitantes: {section}')
+                        continue
+                    sections[section]=v
+                    local[k]+=v
+        print(f'Locais {year}: {len(sections)} seções de primeiro turno; eleitores={sum(local.values())}',flush=True)
         rows+=compare(a,local,{**local_names,**names},year,'perfil_vs_locais_votacao',local_url)
     except Exception as e:
         print(f'Referência locais indisponível: {type(e).__name__}: {e}',flush=True)
