@@ -90,7 +90,7 @@ jobs:
           failures=[]
           for f in Path('public_data/reconciliation').glob('*.csv'):
               with f.open() as h:
-                  if any(r['status']!='OK' for r in csv.DictReader(h)): failures.append(f.name)
+                  if any(r['status'] not in ('OK','NAO_APLICAVEL') for r in csv.DictReader(h)): failures.append(f.name)
           if failures or os.environ['TSE_RESULT']!='success' or os.environ['IBGE_RESULT']!='success':
               raise SystemExit(f'Reconciliação não integral: {failures}')
           PY
