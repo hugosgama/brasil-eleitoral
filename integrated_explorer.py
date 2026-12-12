@@ -47,6 +47,7 @@ def muni_options(pop,elec,walk,uf):
         t=code(r.codigo_tse);i=mapping.get(t)
         key='I:'+i if i is not None else 'T:'+t
         if key not in opts: opts[key]=str(r.municipio)+' · '+('IBGE '+i if i is not None else 'TSE '+t)
+        if i is not None and ('TSE '+t) not in opts[key]: opts[key]+=' · TSE '+t
     return dict(sorted(opts.items(),key=lambda kv:norm(kv[1])))
 def municipal_scope(d,mun,walk):
     if mun==ALL or d.empty: return d
@@ -178,7 +179,12 @@ def integrated(UF,pop,profile,municipal,history,fmt,pct,bars,csv_table):
                 st.caption(f'{len(m)} territórios com código cartográfico no recorte.')
                 map_chart(m,shape,title=source)
     with tab_vote:
-        if year not in good: st.info('Votação por candidato e partido indisponível para este ano: a publicação depende de conciliação integral.')
+        if year not in good:
+            st.info('Votação por candidato e partido indisponível para este ano: a publicação depende de conciliação integral.')
+            if good:
+                st.caption('Anos com votação aprovada: '+', '.join(map(str,good)))
+                def go_approved(): st.session_state.ix_year=good[0]
+                st.button('Abrir ano mais recente com votação aprovada',key='ix_approved',on_click=go_approved)
         elif d.empty or v.empty: st.info('Sem votação/apuração publicada para este território.')
         else:
             # Apply election/round/cargo before party/candidate. Keep denominator independent.
@@ -194,14 +200,16 @@ def integrated(UF,pop,profile,municipal,history,fmt,pct,bars,csv_table):
             party_labels={k:str(k) for k in v.partido.unique()}
             with a: pt=st.text_input('Buscar partido',key='ix_party_search',placeholder='Sigla do partido')
             with b: party=choose('Partido político',[ALL]+search_options(sorted(party_labels),party_labels,pt),'ix_party')
-            if pt and party==ALL: st.caption('Selecione a sigla encontrada para aplicar o filtro partidário.')
+            if pt and not search_options(list(party_labels),party_labels,pt): st.warning('Nenhum partido encontrado neste recorte.')
+            elif pt and party==ALL: st.caption('Selecione a sigla encontrada para aplicar o filtro partidário.')
             q=v if party==ALL else v[v.partido==party]
             candidate_rows=q[['candidato_id','candidato','partido']].drop_duplicates()
             labels={str(r.candidato_id):f'{r.candidato} · {r.partido} · {r.candidato_id}' for r in candidate_rows.itertuples()}
             a,b=st.columns(2)
             with a: ct=st.text_input('Buscar candidato',key='ix_candidate_search',placeholder='Nome de urna ou ID')
             with b: cid=choose('Candidatura',[ALL]+search_options(sorted(labels,key=lambda k:norm(labels[k])),labels,ct),'ix_candidate',labels|{ALL:'Todas as candidaturas'})
-            if ct and cid==ALL: st.caption('Selecione uma candidatura encontrada para aplicar o filtro.')
+            if ct and not search_options(list(labels),labels,ct): st.warning('Nenhuma candidatura encontrada neste recorte.')
+            elif ct and cid==ALL: st.caption('Selecione uma candidatura encontrada para aplicar o filtro.')
             if cid!=ALL: q=q[q.candidato_id.astype(str)==cid]
             nominal=sum_or_none(d,'nominais_validos');legend=sum_or_none(d,'legenda_validos')
             valid=nominal+legend if nominal is not None and legend is not None else None
