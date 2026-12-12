@@ -1,0 +1,96 @@
+name: Reconciliação territorial Brasil
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/reconcile.yml']
+  schedule:
+    - cron: '0 8 1 * *'
+permissions:
+  contents: read
+concurrency:
+  group: territorial-reconciliation
+  cancel-in-progress: false
+jobs:
+  tse:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        ano: [2018, 2020, 2022, 2024, 2026]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python reconcile.py --ano ${{ matrix.ano }} --out reconciliation
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rec-tse-${{ matrix.ano }}
+          path: reconciliation/
+          if-no-files-found: warn
+          retention-days: 7
+  ibge:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python reconcile.py --ibge --out reconciliation
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rec-ibge
+          path: reconciliation/
+          if-no-files-found: warn
+          retention-days: 7
+  publish:
+    if: always()
+    needs: [tse, ibge]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: rec-*
+          merge-multiple: true
+          path: reconciliation
+      - run: python publish_reconciliation.py
+      - name: Versionar relatórios e agregados aprovados
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public_data/
+          if ! git diff --cached --quiet; then
+            git commit -m "data: reconciliação territorial e agregados aprovados"
+            git pull --rebase origin main
+            git push origin HEAD:main
+          fi
+      - name: Sinalizar falhas e divergências
+        env:
+          TSE_RESULT: ${{ needs.tse.result }}
+          IBGE_RESULT: ${{ needs.ibge.result }}
+        run: |
+          python - <<'PY'
+          import csv, os
+          from pathlib import Path
+          failures=[]
+          for f in Path('public_data/reconciliation').glob('*.csv'):
+              with f.open() as h:
+                  if any(r['status']!='OK' for r in csv.DictReader(h)): failures.append(f.name)
+          if failures or os.environ['TSE_RESULT']!='success' or os.environ['IBGE_RESULT']!='success':
+              raise SystemExit(f'Reconciliação não integral: {failures}')
+          PY
