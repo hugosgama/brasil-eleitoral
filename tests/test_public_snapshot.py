@@ -34,3 +34,57 @@ class RealLayoutTest(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError,'incompleto'):
                     export((root/'data/gold/eleitoral.sqlite').resolve(),root/'public_data')
             finally: c.close()
+
+class ArchiveSelectionTest(unittest.TestCase):
+    def test_national_not_combined_with_partial_states(self):
+        import zipfile
+        with tempfile.TemporaryDirectory() as td:
+            f=Path(td)/'perfil.zip'
+            with zipfile.ZipFile(f,'w') as z:
+                z.writestr('perfil_BR.csv','SG_UF;X\nRJ;1\nSP;2\n')
+                z.writestr('perfil_RJ.csv','SG_UF;X\nRJ;1\n')
+            rows=list(p.read_rows(f,'perfil'))
+            self.assertEqual(len(rows),2)
+            self.assertTrue(all(r[0]=='perfil_BR.csv' for r in rows))
+    def test_complete_states_not_combined_with_br(self):
+        import zipfile
+        with tempfile.TemporaryDirectory() as td:
+            f=Path(td)/'perfil.zip'
+            with zipfile.ZipFile(f,'w') as z:
+                z.writestr('perfil_BR.csv','SG_UF;X\nRJ;1\n')
+                for uf in sorted(p.UF-{'ZZ'}):
+                    z.writestr(f'perfil_{uf}.csv',f'SG_UF;X\n{uf};1\n')
+            rows=list(p.read_rows(f,'perfil'))
+            self.assertEqual(len(rows),27)
+            self.assertFalse(any(r[0]=='perfil_BR.csv' for r in rows))
+    def test_state_file_mismatch(self):
+        import zipfile
+        with tempfile.TemporaryDirectory() as td:
+            f=Path(td)/'perfil.zip'
+            with zipfile.ZipFile(f,'w') as z: z.writestr('perfil_RJ.csv','SG_UF;X\nSP;1\n')
+            with self.assertRaisesRegex(ValueError,'UF divergente'): list(p.read_rows(f,'perfil'))
+
+class ReconciliationTest(unittest.TestCase):
+    def test_municipal_scope_and_wrong_totals(self):
+        with tempfile.TemporaryDirectory() as td:
+            root=Path(td)
+            c=p.connect(root)
+            try:
+                c.execute("INSERT INTO silver_nacional VALUES (2024,'Municipal',26,'fixture','hash')")
+                for idx,uf in enumerate(sorted(p.UF)):
+                    c.execute('INSERT INTO silver_perfil VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
+                        (2024,uf,'1','MUNICIPIO',1,'F','IDADE','ESCOLARIDADE','RACA',1,'hash','fixture',idx+1,str(idx)))
+                c.commit()
+                p.gold(c,root)
+                out=root/'public_data'
+                export((root/'data/gold/eleitoral.sqlite').resolve(),out)
+                with (out/'perfil.csv').open() as f:
+                    rows=list(csv.DictReader(f))
+                self.assertEqual(len(rows),26*4)
+                self.assertFalse(any(r['uf'] in ('DF','ZZ') for r in rows))
+                previous=(out/'perfil.csv').read_bytes()
+                c.execute("UPDATE silver_nacional SET eleitores=27");c.commit()
+                p.gold(c,root)
+                with self.assertRaisesRegex(ValueError,'divergência'): export((root/'data/gold/eleitoral.sqlite').resolve(),out)
+                self.assertEqual(previous,(out/'perfil.csv').read_bytes())
+            finally: c.close()
