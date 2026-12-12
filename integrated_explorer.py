@@ -118,7 +118,7 @@ def context_panel(region,uf,mun,zone,uf_codes,fmt,bars,csv_table):
         st.info('Socioeconomia e violência não possuem correspondência validada por zona eleitoral. Retorne ao município para consultá-las.')
         return
     reg_codes={'Norte':'1','Nordeste':'2','Sudeste':'3','Sul':'4','Centro-Oeste':'5'}
-    if uf=='ZZ' or region=='Exterior' or (mun!=ALL and not mun.startswith('I:')):
+    if uf in ('ZZ','VT') or region in ('Exterior','Voto em trânsito') or (mun!=ALL and not mun.startswith('I:')):
         st.info('Sem território IBGE correspondente neste recorte.');return
     level,k=(6,mun[2:]) if mun!=ALL else (3,uf_codes[uf]) if uf!=ALL else (2,reg_codes[region]) if region!=ALL else (1,'1')
     st.markdown('**Contexto socioeconômico — IBGE**')
@@ -207,7 +207,7 @@ def sections_panel(year,uf,mun,zone,walk,fmt,bars,csv_table):
 
 def integrated(UF,pop,profile,municipal,history,fmt,pct,bars,csv_table,focus='Exploração integrada'):
     folder=DATA/'results'
-    region_map={v[0]:v[2] for v in UF.values()}|{'ZZ':'Exterior'}
+    region_map={v[0]:v[2] for v in UF.values()}|{'ZZ':'Exterior','VT':'Voto em trânsito'}
     names={v[0]:v[1] for v in UF.values()}|{'ZZ':'Exterior'}
     uf_codes={v[0]:k for k,v in UF.items()}
     good=approved_years(folder)
