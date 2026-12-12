@@ -17,3 +17,6 @@ Referência: https://cepesp.fgv.br/dados e https://www.tse.jus.br/eleicoes/eleic
 
 ## Limites
 Base dos Dados e Brasil Eleitoral usam TSE como origem. Diferenças de versão, leiaute, eleições suplementares e semântica devem ser investigadas. O código da BD tem regras especiais para arquivos presidenciais de 1998, 2002, 2006 e 2010; auditar a composição dos arquivos atuais antes de reproduzi-las. Não substituir resultados oficiais por coincidência parcial, nem publicar dados pessoais de eleitores.
+
+## Fontes adicionais
+O script `catalog_basedosdados.py` consulta metadados públicos e só solicita downloads explicitamente abertos com tamanho inferior a 100 MiB e até 200 mil linhas. O `audit_party_reference.py` usa os arquivos originais TSE indicados pela BD como terceira referência para a votação nominal válida, sem redistribuir votos a candidatos. Relatórios em `public_data/basedosdados/`. Consultas adicionais de apuração, partidos, perfil e diretórios em [SQL](../sql/bd_referencias_adicionais.sql). Uma coincidência agregada não comprova igualdade por candidato. O catálogo BD e os resultados de triangulação são distintos da consulta autenticada ao BigQuery.
