@@ -2,6 +2,8 @@
   "ano": 2024,
   "linhas_votos": 717306,
   "linhas_apuracao": 12500,
+  "chaves_total": 11239,
+  "chaves_conciliadas": 11209,
   "divergencias_nominais": 30,
   "divergencias_comparecimento": 0,
   "fontes": {
