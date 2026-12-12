@@ -1,0 +1,17 @@
+{
+  "ano": 2020,
+  "status": "DIAGNOSTICO_EXECUTADO",
+  "fonte": "https://cdn.tse.jus.br/estatistica/sead/odsele/votacao_partido_munzona/votacao_partido_munzona_2020.zip",
+  "sha256": "f827862ff624bb1b3518c7ea809ce04ff6a98cac5600bef851d0e43498d993a0",
+  "linhas": 79134,
+  "contagens": {
+    "TRES_FONTES_IGUAIS": 11310,
+    "SEM_REFERENCIA": 1
+  },
+  "pendencias_originais": 1,
+  "pendencias_por_status": {
+    "SEM_REFERENCIA": 1
+  },
+  "sentinelas": {},
+  "observacao": "Fonte primária TSE de partido indicada pelo pipeline BD; não representa consulta ao BigQuery da BD. Não redistribuir votos a candidatos."
+}

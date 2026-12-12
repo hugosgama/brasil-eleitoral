@@ -1,0 +1,17 @@
+{
+  "ano": 1998,
+  "status": "DIAGNOSTICO_EXECUTADO",
+  "fonte": "https://cdn.tse.jus.br/estatistica/sead/odsele/votacao_partido_munzona/votacao_partido_munzona_1998.zip",
+  "sha256": "bc1d945681ce02eda7b0d04d4638a554c011b48fac4263d394529e0b628c808c",
+  "linhas": 388403,
+  "contagens": {
+    "TRES_FONTES_IGUAIS": 26889,
+    "PARTIDO_CONFIRMA_APURACAO": 3648
+  },
+  "pendencias_originais": 3648,
+  "pendencias_por_status": {
+    "PARTIDO_CONFIRMA_APURACAO": 3648
+  },
+  "sentinelas": {},
+  "observacao": "Fonte primária TSE de partido indicada pelo pipeline BD; não representa consulta ao BigQuery da BD. Não redistribuir votos a candidatos."
+}

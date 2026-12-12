@@ -1,0 +1,19 @@
+{
+  "ano": 2016,
+  "status": "DIAGNOSTICO_EXECUTADO",
+  "fonte": "https://cdn.tse.jus.br/estatistica/sead/odsele/votacao_partido_munzona/votacao_partido_munzona_2016.zip",
+  "sha256": "7cf2353594ee332b2cc8e2f2edb6c25e1da06f22d8125a2a9278967e264fa8d5",
+  "linhas": 125816,
+  "contagens": {
+    "TRES_FONTES_IGUAIS": 11349,
+    "SEM_REFERENCIA": 10,
+    "PARTIDO_DIVERGE_APURACAO": 3
+  },
+  "pendencias_originais": 12,
+  "pendencias_por_status": {
+    "SEM_REFERENCIA": 9,
+    "PARTIDO_DIVERGE_APURACAO": 3
+  },
+  "sentinelas": {},
+  "observacao": "Fonte primária TSE de partido indicada pelo pipeline BD; não representa consulta ao BigQuery da BD. Não redistribuir votos a candidatos."
+}

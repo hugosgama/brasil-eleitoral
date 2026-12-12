@@ -1,0 +1,18 @@
+{
+  "ano": 2018,
+  "status": "DIAGNOSTICO_EXECUTADO",
+  "fonte": "https://cdn.tse.jus.br/estatistica/sead/odsele/votacao_partido_munzona/votacao_partido_munzona_2018.zip",
+  "sha256": "c3ab9e78efd8d11033d650451252cb5c019a699e79bec7e04371a3a4022143df",
+  "linhas": 607096,
+  "contagens": {
+    "TRES_FONTES_IGUAIS": 36830,
+    "SEM_REFERENCIA": 66,
+    "PARTIDO_CONFIRMA_APURACAO": 1
+  },
+  "pendencias_originais": 1,
+  "pendencias_por_status": {
+    "PARTIDO_CONFIRMA_APURACAO": 1
+  },
+  "sentinelas": {},
+  "observacao": "Fonte primária TSE de partido indicada pelo pipeline BD; não representa consulta ao BigQuery da BD. Não redistribuir votos a candidatos."
+}

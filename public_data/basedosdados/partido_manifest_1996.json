@@ -1,0 +1,19 @@
+{
+  "ano": 1996,
+  "status": "DIAGNOSTICO_EXECUTADO",
+  "fonte": "https://cdn.tse.jus.br/estatistica/sead/odsele/votacao_partido_munzona/votacao_partido_munzona_1996.zip",
+  "sha256": "f7c44bf547e727eab28de0e6977924c7c6f4c6da8b9dccb7fe4b4ac536bfd33a",
+  "linhas": 320305,
+  "contagens": {
+    "TRES_FONTES_IGUAIS": 5634,
+    "PARTIDO_DIVERGE_APURACAO": 5409,
+    "PARTIDO_CONFIRMA_APURACAO": 2
+  },
+  "pendencias_originais": 7,
+  "pendencias_por_status": {
+    "PARTIDO_DIVERGE_APURACAO": 5,
+    "PARTIDO_CONFIRMA_APURACAO": 2
+  },
+  "sentinelas": {},
+  "observacao": "Fonte primária TSE de partido indicada pelo pipeline BD; não representa consulta ao BigQuery da BD. Não redistribuir votos a candidatos."
+}

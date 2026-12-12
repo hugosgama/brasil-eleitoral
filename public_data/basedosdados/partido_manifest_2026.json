@@ -1,0 +1,17 @@
+{
+  "ano": 2026,
+  "status": "DIAGNOSTICO_EXECUTADO",
+  "fonte": "https://cdn.tse.jus.br/estatistica/sead/odsele/votacao_partido_munzona/votacao_partido_munzona_2026.zip",
+  "sha256": "3d14e7b297000c556545b983ad07f18cb8193b05848bfb079d9f43e0479477e3",
+  "linhas": 482360,
+  "contagens": {
+    "TRES_FONTES_IGUAIS": 34235,
+    "PARTIDO_DIVERGE_APURACAO": 32
+  },
+  "pendencias_originais": 32,
+  "pendencias_por_status": {
+    "PARTIDO_DIVERGE_APURACAO": 32
+  },
+  "sentinelas": {},
+  "observacao": "Fonte primária TSE de partido indicada pelo pipeline BD; não representa consulta ao BigQuery da BD. Não redistribuir votos a candidatos."
+}

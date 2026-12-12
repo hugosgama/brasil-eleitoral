@@ -1,0 +1,7 @@
+{
+  "ano": 2000,
+  "status": "MEDIDA_NAO_COMPARAVEL",
+  "fonte": "https://cdn.tse.jus.br/estatistica/sead/odsele/votacao_partido_munzona/votacao_partido_munzona_2000.zip",
+  "sha256": "d90287e9d50bec4930b4b047a396dc9419d857997f55880310965c236f86b8c8",
+  "motivo": "Votos nominais válidos não disponíveis em todos os arquivos de partido"
+}
