@@ -5,16 +5,20 @@ import base64,csv,gzip,hashlib,io,json
 from pathlib import Path
 from urllib.parse import urlencode
 from urllib.request import Request,urlopen
+from urllib.error import HTTPError
 import pandas as pd
 ROOT=Path(__file__).resolve().parent
 OUT=ROOT/'public_data'/'basedosdados'
-API='https://api.basedosdados.org/api/v1/graphql'
+API='https://backend.basedosdados.org/api/v1/graphql'
 DATASETS=['eef764df-bde8-4905-b115-6fc23b6ba9d6','33b49786-fb5f-496f-bb7c-9811c985af8e']
 WANTED={'resultados_candidato','resultados_candidato_municipio','resultados_candidato_municipio_zona','resultados_candidato_secao','resultados_partido_municipio','resultados_partido_municipio_zona','resultados_partido_secao','detalhes_votacao_municipio','detalhes_votacao_municipio_zona','detalhes_votacao_secao','perfil_eleitorado_municipio_zona','perfil_eleitorado_secao','local_secao','candidatos','partidos','dicionario','municipio','uf','regiao'}
 # Metadata fields exposed by the provider website's own public getDataset/getTable.
 QUERY="""query GetDataset($id: ID!) { allDataset(id:$id) {edges{node{_id name tables{edges{node{_id name isClosed uncompressedFileSize numberRows temporalCoverage cloudTables{edges{node{gcpProjectId gcpDatasetId gcpTableId}}}}}}}}}}"""
 def request(url,data=None):
-    with urlopen(Request(url,data=data,headers={'User-Agent':'BrasilEleitoral/4.0','Content-Type':'application/json','Accept':'application/json, */*'}),timeout=90) as f:return f.read()
+    try:
+        with urlopen(Request(url,data=data,headers={'User-Agent':'BrasilEleitoral/4.0','Content-Type':'application/json','Accept':'application/json, */*'}),timeout=90) as f:return f.read()
+    except HTTPError as e:
+        raise ValueError(f'HTTP {e.code}: {e.read(1200).decode(errors="replace")}') from e
 def run():
     OUT.mkdir(parents=True,exist_ok=True)
     inventory=[]
