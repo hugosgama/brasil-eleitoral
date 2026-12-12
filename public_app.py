@@ -26,7 +26,7 @@ st.markdown("""<style>
 </style>""",unsafe_allow_html=True)
 @st.cache_data(show_spinner=False)
 def read_csv(path,mtime):
-    return pd.read_csv(path,dtype={'territorio':str,'codigo_ibge':str})
+    return pd.read_csv(path,dtype={'territorio':str,'codigo_ibge':str,'codigo':str,'uf':str,'codigo_tse':str})
 def load(name):
     path=ROOT/'public_data'/f'{name}.csv'
     if name=='nacional' and not path.exists(): path=ROOT/'data/seed/eleitorado_nacional.csv'
@@ -196,6 +196,33 @@ else:
     ],columns=['Fonte','Situação','Cobertura'])
     st.dataframe(status,hide_index=True,use_container_width=True)
     if not coverage.empty: csv_table(coverage,'manifesto_cargas')
+    st.markdown('**Reconciliação territorial — Brasil, UF e município**')
+    summary=load('reconciliation_summary')
+    if summary.empty:
+        st.info('Reconciliação em execução; os resultados ainda não foram publicados.')
+    else:
+        fonte=st.selectbox('Base reconciliada',sorted(summary.fonte.unique()),key='rec_fonte')
+        sub=summary[summary.fonte==fonte]
+        ano=st.selectbox('Ano da reconciliação',sorted(sub.ano.unique(),reverse=True),key='rec_ano')
+        sub=sub[sub.ano==ano]
+        st.dataframe(sub,hide_index=True,use_container_width=True)
+        report=ROOT/'public_data'/'reconciliation'/f'{fonte.lower()}_{ano}.csv'
+        if report.exists():
+            detail=read_csv(str(report),report.stat().st_mtime_ns)
+            # Territorial codes must retain leading zeros when exported.
+            detail['codigo']=detail.codigo.astype(str)
+            level=st.selectbox('Nível',['brasil','uf','municipio'],index=2,key='rec_level')
+            detail=detail[detail.nivel==level]
+            available=sorted(detail.uf.dropna().astype(str).unique())
+            uf=st.selectbox('UF (código da fonte)',['Todas']+available,key='rec_uf')
+            if uf!='Todas': detail=detail[detail.uf.astype(str)==uf]
+            test=st.selectbox('Teste',['Todos']+sorted(detail.teste.unique()),key='rec_test')
+            if test!='Todos': detail=detail[detail.teste==test]
+            status=st.selectbox('Resultado',['Todos','OK','DIVERGENTE','AUSENTE','SEM_REFERENCIA'],key='rec_status')
+            if status!='Todos': detail=detail[detail.status==status]
+            csv_table(detail,'reconciliacao_territorial')
+        st.caption('OK = igualdade exata no teste específico. Ausência e falta de referência não equivalem a zero. Não somar testes: cada território pode ter várias verificações.')
+
     st.markdown('**Metodologia e fontes**')
     st.markdown('[TSE – Dados Abertos](https://dadosabertos.tse.jus.br/) · [FGV CPDOC](https://cpdoc.fgv.br/banco-de-dados-eleitorais) · [Base dos Dados](https://basedosdados.org/dataset/eef764df-bde8-4905-b115-6fc23b6ba9d6) · [SIDRA/IBGE](https://sidra.ibge.gov.br/tabela/4714)')
     st.markdown('[Dicionário de dados](https://github.com/hugosgama/brasil-eleitoral/blob/main/docs/dicionario.md) · [Pipelines e logs](https://github.com/hugosgama/brasil-eleitoral/actions)')
