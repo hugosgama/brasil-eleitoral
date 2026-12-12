@@ -82,7 +82,7 @@ def candidate_mode(raw,year):
         modes=set()
         for name in files(z,year):
             with z.open(name) as f:
-                header=pd.read_csv(f,sep=';',encoding='latin-1',nrows=0).columns.str.strip()
+                header=pd.read_csv(f,sep=';',encoding='latin-1',nrows=0).columns.str.strip().str.replace('ï»¿','',regex=False)
                 modes.add('validos' if 'QT_VOTOS_NOMINAIS_VALIDOS' in header else 'brutos' if 'QT_VOTOS_NOMINAIS' in header else 'ausente')
         if len(modes)!=1 or 'ausente' in modes: raise ValueError(f'Leiautes de votação mistos ou ausentes: {modes}')
         return modes.pop()
@@ -121,12 +121,12 @@ def run(year,out):
             return
         key=','.join(KEY); join=' AND '.join(f'v.{k}=d.{k}' for k in KEY)
         con.execute(f"""CREATE TABLE check_votes AS
-            WITH v AS (SELECT {key},CASE WHEN COUNT(votos)=COUNT(*) THEN SUM(votos) END observado FROM v_gold GROUP BY {key}),
+            WITH v AS (SELECT {key},CASE WHEN COUNT(votos)=COUNT(*) THEN SUM(votos) END observado,COUNT(*) linhas_candidato FROM v_gold GROUP BY {key}),
                  d AS (SELECT {key},CASE WHEN COUNT(nominais_validos)=COUNT(*) THEN SUM(nominais_validos) END referencia FROM d_gold GROUP BY {key})
             SELECT {','.join(f'COALESCE(v.{k},d.{k}) AS {k}' for k in KEY)},observado,referencia,
-            observado-referencia AS diferenca FROM v FULL JOIN d ON {join}""")
+            observado-referencia AS diferenca, v.linhas_candidato FROM v FULL JOIN d ON {join}""")
         # Absence of candidate rows for an official zero is a valid zero, not a missing positive total.
-        con.execute("UPDATE check_votes SET observado=0,diferenca=0 WHERE observado IS NULL AND referencia=0")
+        con.execute("UPDATE check_votes SET observado=0,diferenca=0 WHERE observado IS NULL AND referencia=0 AND linhas_candidato IS NULL")
         bad=con.execute("SELECT COUNT(*) FROM check_votes WHERE observado IS NULL OR referencia IS NULL OR diferenca<>0").fetchone()[0]
         print('Divergências por UF/cargo:',con.execute("SELECT uf,cargo_id,COUNT(*) FROM check_votes WHERE observado IS NULL OR referencia IS NULL OR diferenca<>0 GROUP BY ALL ORDER BY 3 DESC").fetchall(),flush=True)
         turnout_bad=con.execute("SELECT COUNT(*) FROM d_gold WHERE aptos IS NULL OR comparecimento IS NULL OR abstencoes IS NULL OR aptos<>comparecimento+abstencoes").fetchone()[0]
@@ -142,7 +142,11 @@ def run(year,out):
         cargos={str(r[0]) for r in con.execute('SELECT DISTINCT cargo_id FROM d_gold').fetchall()}
         expected_cargos={'11','13'} if year%4==0 else {'1','3','5','6','7'}
         manifest['cargos_ausentes']=sorted(expected_cargos-cargos)
-        manifest['status']='OK' if not bad and not turnout_bad and not manifest['ufs_ausentes'] and not manifest['cargos_ausentes'] and not audit else 'DIVERGENTE'
+        missing_required=con.execute('SELECT COUNT(*) FROM d_gold WHERE '+ ' OR '.join(f'{m} IS NULL' for m in MEAS)).fetchone()[0]
+        missing_candidates=con.execute('SELECT COUNT(*) FROM v_gold WHERE votos IS NULL').fetchone()[0]
+        manifest['medidas_obrigatorias_ausentes']=missing_required
+        manifest['candidaturas_medida_ausente']=missing_candidates
+        manifest['status']='OK' if not bad and not turnout_bad and not manifest['ufs_ausentes'] and not manifest['cargos_ausentes'] and not missing_required and not missing_candidates else 'DIVERGENTE'
         (out/f'manifest_{year}.json').write_text(json.dumps(manifest,ensure_ascii=False,indent=2))
         print(manifest,flush=True)
         if manifest['status']!='OK': return
