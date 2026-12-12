@@ -1,0 +1,183 @@
+{
+  "status": "OK",
+  "fontes": [
+    {
+      "url": "https://apisidra.ibge.gov.br/values/t/5938/n1/all/v/37/p/2022",
+      "sha256": "ef55b665a6e04752b434f614eca2e3ae9e9dd963eb051974691ba6ec611976bc",
+      "linhas": 1
+    },
+    {
+      "url": "https://apisidra.ibge.gov.br/values/t/5938/n2/all/v/37/p/2022",
+      "sha256": "3ad672e7901ef373e6eb62cd8093c1b6d81919f506ea9a53c8c973676eb674f5",
+      "linhas": 5
+    },
+    {
+      "url": "https://apisidra.ibge.gov.br/values/t/5938/n3/all/v/37/p/2022",
+      "sha256": "1c830ec69c52cb866b902b24b9350ec51025aa877a8f5ecd2c6b88d8b05e5ea7",
+      "linhas": 27
+    },
+    {
+      "url": "https://apisidra.ibge.gov.br/values/t/5938/n6/all/v/37/p/2022",
+      "sha256": "598f5d73a749ea5723cd6472112e07e4a2db76676943d766edde10f04e98ee4b",
+      "linhas": 5570
+    },
+    {
+      "url": "https://apisidra.ibge.gov.br/values/t/9543/n1/all/v/2513/p/2022/c2/6794/c86/95251/c287/100362",
+      "sha256": "bf4353572e3d6b0140a2b5f0d3c8fb33e8b660f4d2d064d5c3baa41edb064086",
+      "linhas": 1
+    },
+    {
+      "url": "https://apisidra.ibge.gov.br/values/t/9543/n2/all/v/2513/p/2022/c2/6794/c86/95251/c287/100362",
+      "sha256": "1d143fffb579f984cf44ff34208bb11df4129cfe991fdcff947a750150803fba",
+      "linhas": 5
+    },
+    {
+      "url": "https://apisidra.ibge.gov.br/values/t/9543/n3/all/v/2513/p/2022/c2/6794/c86/95251/c287/100362",
+      "sha256": "eff4fda104d8b70ef930f470400a154d0da07ecaf7b4d56d4ebe2eec44062a33",
+      "linhas": 27
+    },
+    {
+      "url": "https://apisidra.ibge.gov.br/values/t/9543/n6/all/v/2513/p/2022/c2/6794/c86/95251/c287/100362",
+      "sha256": "62074e632518da1cb6e05ed98617b33f38c2577d71d80932c749c878334928f6",
+      "linhas": 5570
+    }
+  ],
+  "comparacao_pib": [
+    {
+      "uf": "51",
+      "diferenca_mil_reais": 3.0,
+      "tolerancia_mil_reais": 71.0
+    },
+    {
+      "uf": "52",
+      "diferenca_mil_reais": 1.0,
+      "tolerancia_mil_reais": 123.5
+    },
+    {
+      "uf": "32",
+      "diferenca_mil_reais": -1.0,
+      "tolerancia_mil_reais": 39.5
+    },
+    {
+      "uf": "26",
+      "diferenca_mil_reais": 3.0,
+      "tolerancia_mil_reais": 93.0
+    },
+    {
+      "uf": "41",
+      "diferenca_mil_reais": 2.0,
+      "tolerancia_mil_reais": 200.0
+    },
+    {
+      "uf": "35",
+      "diferenca_mil_reais": -6.0,
+      "tolerancia_mil_reais": 323.0
+    },
+    {
+      "uf": "33",
+      "diferenca_mil_reais": -5.0,
+      "tolerancia_mil_reais": 46.5
+    },
+    {
+      "uf": "13",
+      "diferenca_mil_reais": 1.0,
+      "tolerancia_mil_reais": 31.5
+    },
+    {
+      "uf": "11",
+      "diferenca_mil_reais": 0.0,
+      "tolerancia_mil_reais": 26.5
+    },
+    {
+      "uf": "53",
+      "diferenca_mil_reais": 0.0,
+      "tolerancia_mil_reais": 1.0
+    },
+    {
+      "uf": "23",
+      "diferenca_mil_reais": -3.0,
+      "tolerancia_mil_reais": 92.5
+    },
+    {
+      "uf": "28",
+      "diferenca_mil_reais": 4.0,
+      "tolerancia_mil_reais": 38.0
+    },
+    {
+      "uf": "12",
+      "diferenca_mil_reais": 1.0,
+      "tolerancia_mil_reais": 11.5
+    },
+    {
+      "uf": "31",
+      "diferenca_mil_reais": -1.0,
+      "tolerancia_mil_reais": 427.0
+    },
+    {
+      "uf": "17",
+      "diferenca_mil_reais": -1.0,
+      "tolerancia_mil_reais": 70.0
+    },
+    {
+      "uf": "50",
+      "diferenca_mil_reais": 2.0,
+      "tolerancia_mil_reais": 40.0
+    },
+    {
+      "uf": "15",
+      "diferenca_mil_reais": -6.0,
+      "tolerancia_mil_reais": 72.5
+    },
+    {
+      "uf": "22",
+      "diferenca_mil_reais": 2.0,
+      "tolerancia_mil_reais": 112.5
+    },
+    {
+      "uf": "29",
+      "diferenca_mil_reais": -6.0,
+      "tolerancia_mil_reais": 209.0
+    },
+    {
+      "uf": "14",
+      "diferenca_mil_reais": 0.0,
+      "tolerancia_mil_reais": 8.0
+    },
+    {
+      "uf": "43",
+      "diferenca_mil_reais": -2.0,
+      "tolerancia_mil_reais": 249.0
+    },
+    {
+      "uf": "24",
+      "diferenca_mil_reais": 5.0,
+      "tolerancia_mil_reais": 84.0
+    },
+    {
+      "uf": "16",
+      "diferenca_mil_reais": 1.0,
+      "tolerancia_mil_reais": 8.5
+    },
+    {
+      "uf": "25",
+      "diferenca_mil_reais": 2.0,
+      "tolerancia_mil_reais": 112.0
+    },
+    {
+      "uf": "27",
+      "diferenca_mil_reais": 0.0,
+      "tolerancia_mil_reais": 51.5
+    },
+    {
+      "uf": "21",
+      "diferenca_mil_reais": 0.0,
+      "tolerancia_mil_reais": 109.0
+    },
+    {
+      "uf": "42",
+      "diferenca_mil_reais": 5.0,
+      "tolerancia_mil_reais": 148.0
+    }
+  ],
+  "observacoes": "Taxas oficiais por nível; não calcular média de taxas municipais."
+}
