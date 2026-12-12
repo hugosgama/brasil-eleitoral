@@ -85,20 +85,28 @@ def integer(r,k):
 def connect(root):
     p=root/'data'/'silver'/'eleitoral.sqlite';p.parent.mkdir(parents=True,exist_ok=True)
     c=sqlite3.connect(p);c.executescript((ROOT/'sql'/'silver.sql').read_text());return c
-def ingest(c,root,path,dataset,year,origem):
+def ingest(c,root,path,dataset,year,origem,*,deduplicate_exact=False):
+    if deduplicate_exact and dataset!='perfil': raise ValueError('Deduplicação explícita permitida apenas para perfil')
     raw,sha=save_bronze(root,path,dataset,year,origem)
     previous=c.execute('SELECT sha FROM ingestao WHERE dataset=? AND ano=?',(dataset,year)).fetchone()
     if previous and previous[0]==sha: return
     table={'nacional':'silver_nacional','perfil':'silver_perfil','votos':'silver_votos'}.get(dataset,'silver_referencia')
     count=0
+    source_total=0
+    inserted=0
     with c:
         if dataset=='nacional': c.execute('DELETE FROM silver_nacional')
         elif dataset in REFS: c.execute('DELETE FROM silver_referencia WHERE fonte=? AND ano=?',(dataset,year))
         else: c.execute(f'DELETE FROM {table} WHERE ano=?',(year,))
         batch=[]
         def flush(rows):
+            nonlocal inserted
+            before=c.total_changes
+            statement=f'INSERT INTO {table} VALUES ('+','.join('?' for _ in rows[0])+')'
+            if deduplicate_exact: statement+=' ON CONFLICT(ano,row_hash) DO NOTHING'
             try:
-                c.executemany(f'INSERT INTO {table} VALUES ('+','.join('?' for _ in rows[0])+')',rows)
+                c.executemany(statement,rows)
+                inserted+=c.total_changes-before
             except sqlite3.IntegrityError as err:
                 if dataset in ('perfil','votos'):
                     print(f'Falha de integridade em {dataset}/{year}; lote {rows[0][-3]}:{rows[0][-2]} a {rows[-1][-3]}:{rows[-1][-2]}: {err}',flush=True)
@@ -120,13 +128,19 @@ def ingest(c,root,path,dataset,year,origem):
                 h=hashlib.sha256(json.dumps(r,sort_keys=True,ensure_ascii=False).encode()).hexdigest()
                 if dataset=='perfil': values=(year,uf,mun,nome,zona,label(r,'DS_GENERO'),label(r,'DS_FAIXA_ETARIA'),label(r,'DS_GRAU_ESCOLARIDADE'),(label(r,'DS_COR_RACA') if 'DS_COR_RACA' in r else label(r,'DS_RACA_COR')),integer(r,'QT_ELEITORES' if 'QT_ELEITORES' in r else 'QT_ELEITORES_PERFIL'),sha,name,line,h)
                 else: values=(year,req(r,'CD_ELEICAO'),integer(r,'NR_TURNO'),uf,mun,nome,zona,req(r,'DS_CARGO').upper(),req(r,'SQ_CANDIDATO'),req(r,'NM_URNA_CANDIDATO').upper(),label(r,'SG_PARTIDO'),integer(r,'QT_VOTOS_NOMINAIS'),sha,name,line,h)
+            if dataset=='perfil': source_total+=values[9]
             batch.append(values);count+=1
             if len(batch)>=10000:
                 flush(batch);batch=[]
         if batch: flush(batch)
-        if not count: raise ValueError('Partição vazia')
-        c.execute('INSERT OR REPLACE INTO ingestao VALUES (?,?,?,?,?,?)',(dataset,year,sha,origem,count,now()))
-    print(f'Silver {dataset}/{year}: {count} linhas')
+        if not inserted: raise ValueError('Partição vazia')
+        if dataset=='perfil':
+            loaded_total=c.execute('SELECT SUM(eleitores) FROM silver_perfil WHERE ano=?',(year,)).fetchone()[0]
+            print(f'Qualidade perfil/{year}: lidas={count}, inseridas={inserted}, duplicadas_exatas={count-inserted}, eleitores_lidos={source_total}, eleitores_inseridos={loaded_total}, medida_descartada={source_total-loaded_total}',flush=True)
+            c.execute('CREATE TABLE IF NOT EXISTS qualidade_perfil (ano INTEGER PRIMARY KEY, sha TEXT NOT NULL, lidas INTEGER NOT NULL, inseridas INTEGER NOT NULL, duplicadas INTEGER NOT NULL, medida_lida INTEGER NOT NULL, medida_inserida INTEGER NOT NULL)')
+            c.execute('INSERT OR REPLACE INTO qualidade_perfil VALUES (?,?,?,?,?,?,?)',(year,sha,count,inserted,count-inserted,source_total,loaded_total))
+        c.execute('INSERT OR REPLACE INTO ingestao VALUES (?,?,?,?,?,?)',(dataset,year,sha,origem,inserted,now()))
+    print(f'Silver {dataset}/{year}: {inserted} linhas')
 def gold(c,root):
     c.executescript('BEGIN;\n'+(ROOT/'sql'/'gold.sql').read_text()+'\nCOMMIT;')
     for s,g,m in [('silver_perfil','gold_perfil','eleitores'),('silver_votos','gold_votos','votos')]:
@@ -187,6 +201,7 @@ def main():
     sub=p.add_subparsers(dest='cmd',required=True)
     for cmd in ('seed','gold','parquet','censo'): sub.add_parser(cmd)
     d=sub.add_parser('download');d.add_argument('--anos',nargs='+',type=int,choices=YEARS,default=list(YEARS));d.add_argument('--datasets',nargs='+',choices=list(PATTERNS),default=list(PATTERNS))
+    d.add_argument('--deduplicar-perfil-exato',action='store_true',help='Descartar somente linhas integrais idênticas; registra auditoria')
     i=sub.add_parser('importar');i.add_argument('dataset',choices=['perfil','votos',*REFS]);i.add_argument('ano',type=int);i.add_argument('arquivo',type=Path);i.add_argument('--origem',required=True)
     a=p.parse_args();root=a.root.resolve()
     if a.cmd=='parquet': parquet(root);return
@@ -196,7 +211,7 @@ def main():
         elif a.cmd=='download':
             for year in a.anos:
                 for dataset in a.datasets:
-                    path,url=download(root,dataset,year);ingest(c,root,path,dataset,year,url)
+                    path,url=download(root,dataset,year);ingest(c,root,path,dataset,year,url,deduplicate_exact=a.deduplicar_perfil_exato and dataset=='perfil')
         elif a.cmd=='importar': ingest(c,root,a.arquivo,a.dataset,a.ano,a.origem)
         elif a.cmd=='censo': censo(c,root)
         gold(c,root)
