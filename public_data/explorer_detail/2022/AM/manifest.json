@@ -34,11 +34,15 @@
     },
     "candidatos_zona": {
       "status": "OK_NOMINAIS_VALIDOS",
-      "linhas": 43882
+      "linhas": 43882,
+      "divergencias": 0,
+      "representacao": "PADRAO"
     },
     "partidos_zona": {
       "status": "OK_PARTIDOS",
-      "linhas": 5920
+      "linhas": 5920,
+      "divergencias": 0,
+      "representacao": "PADRAO"
     },
     "apuracao_secao": {
       "status": "DIVERGENTE",
