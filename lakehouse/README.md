@@ -22,3 +22,5 @@ SELECT * FROM gold.catalogo WHERE status_origem = 'PARCIAL';
 CSV é exposto como texto para preservar códigos e zeros à esquerda; converter medidas explicitamente. Parquet usa tipos da fonte. Não habilitar union_by_name para ocultar schema drift; views que não podem ser criadas ficam no manifesto como pendentes. JSON e GeoJSON são catalogados, não transformados em tabelas SQL neste passo. As tabelas SQLite/Parquet já existentes em data/silver e data/gold permanecem; este catálogo organiza o fluxo publicado adicional.
 
 O workflow medallion.yml verifica a classificação e publica catálogos atualizados como artefatos; não publica nova aprovação eleitoral.
+
+Relatórios de Governança têm schemas distintos e não são unidos em uma única view de fatos: `governanca.catalogo` mantém seus caminhos individuais e permite localizar cada evidência.

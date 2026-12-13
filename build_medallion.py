@@ -89,7 +89,7 @@ def build(public,out,bronze=None,materialize=False,db=None):
         with duckdb.connect(str(db)) as con:
             for layer in LAYERS:con.execute("CREATE SCHEMA "+ident(layer))
             for (layer,table,suffix),paths in sorted(groups.items()):
-                if suffix not in (".csv",".parquet"):continue
+                if layer=="governanca" or suffix not in (".csv",".parquet"):continue
                 names="["+",".join(quote(p) for p in paths)+"]"
                 if suffix==".parquet":query=f"read_parquet({names},union_by_name=false,hive_partitioning=false)"
                 else:query=f"read_csv({names},header=true,all_varchar=true,union_by_name=false)"
