@@ -30,11 +30,29 @@
     },
     "candidatos_zona": {
       "status": "DIVERGENTE",
-      "divergencias": 1
+      "linhas": 71232,
+      "divergencias": 1,
+      "representacao": "PADRAO",
+      "alternativa": {
+        "membros": [
+          "votacao_candidato_munzona_2020_BA.csv"
+        ],
+        "linhas": 71232,
+        "divergencias": 1
+      }
     },
     "partidos_zona": {
       "status": "DIVERGENTE",
-      "divergencias": 1
+      "linhas": 5264,
+      "divergencias": 1,
+      "representacao": "PADRAO",
+      "alternativa": {
+        "membros": [
+          "votacao_partido_munzona_2020_BA.csv"
+        ],
+        "linhas": 5264,
+        "divergencias": 1
+      }
     },
     "apuracao_secao": {
       "status": "OK_APURACAO_SECAO",
