@@ -291,6 +291,11 @@ else:
         if m.get('motivo'):st.warning(m['motivo'])
         if m.get('status')=='AUTENTICACAO_OU_ACESSO_RESTRITO':st.info('A API exige chave de acesso. O catálogo original do TSE permanece disponível em Acervo histórico; nenhuma fonte foi substituída.')
     else:st.info('Primeira sincronização automática do catálogo ainda não publicada.')
+    gq=load('govbr/recursos_quarentena')
+    if not gq.empty:
+        with st.expander('Recursos com metadados inválidos na origem'):
+            st.caption('Registros excluídos dos links navegáveis; não contam como recursos válidos ou ingeridos.')
+            csv_table(gq,'govbr_quarentena')
     gc=load('govbr/catalogo_api')
     gov_catalog_available=not gc.empty
     if gov_catalog_available:

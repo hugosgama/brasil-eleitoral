@@ -203,7 +203,7 @@ def sections_panel(year,uf,mun,zone,walk,fmt,bars,csv_table,section=ALL):
     csv_table(h[['municipio','zona','local','nome_local','secao','eleitores']],'ix_sections_export')
     st.caption('O filtro de seção é compartilhado; o local é específico do painel cadastral.')
 
-def official_apuracao(year,region,uf,mun,zone,turn,region_map,walk,fmt,pct,bars,csv_table,detail=None):
+def official_apuracao(year,region,uf,mun,zone,turn,region_map,walk,fmt,pct,bars,csv_table,detail=None,party_detail=None):
     root=DATA/'tse'/'apuracao'
     mf=root/f'manifest_{year}.json';fp=root/f'apuracao_{year}.parquet'
     if detail is not None and not detail.empty:a=detail.copy()
@@ -378,9 +378,10 @@ def integrated(UF,pop,profile,municipal,history,fmt,pct,bars,csv_table,focus='Ex
     new_p=zone_scope(new_p,zone)
     if uf==ALL:
         nd,nv,np=national_parts(DATA,year,region)
-        if not select_vote(nd,turn).empty and not select_vote(nv,turn).empty:
-            d=nd;v=nv;new_p=np
-            st.caption('Fonte: agregados conciliados das UFs domésticas do recorte. Exterior não incluído; todas as UFs aplicáveis da região estão presentes.')
+        if not select_vote(nd,turn).empty:
+            if not select_vote(nv,turn).empty or select_vote(d,turn).empty or select_vote(v,turn).empty:
+                d=nd;v=nv;new_p=np
+                st.caption('Fonte: apuração das UFs domésticas do recorte. Exterior não incluído; votação nominal e legenda têm validações independentes.')
     fmtv=lambda n:fmt(n) if n is not None else '—'
     pctv=lambda n:pct(n) if n is not None else '—'
     a,b,c=st.columns(3)
@@ -481,7 +482,7 @@ def integrated(UF,pop,profile,municipal,history,fmt,pct,bars,csv_table,focus='Ex
                     for k in territory_children:st.session_state.pop(k,None)
                     st.session_state.ix_year=good[0];st.session_state.ix_round='1'
                 st.button('Abrir ano com votação nacional aprovada ('+str(good[0])+')',key='ix_available_national',on_click=open_national)
-            official_apuracao(year,region,uf,mun,zone,turn,region_map,walk,fmt,pct,bars,csv_table,detail=d)
+            official_apuracao(year,region,uf,mun,zone,turn,region_map,walk,fmt,pct,bars,csv_table,detail=d,party_detail=new_p)
         else:
             # Apply election/round/cargo before party/candidate. Keep denominator independent.
             a,b=st.columns(2)

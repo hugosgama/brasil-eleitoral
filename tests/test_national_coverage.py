@@ -21,3 +21,15 @@ class NationalCoverageTest(unittest.TestCase):
             (p/'manifest.json').write_text(json.dumps({'componentes':{'apuracao':{'ufs':['RJ']},'votos':{'ufs':['RJ']}}}))
             d,v,party=national_parts(root,2024,'Sudeste')
             self.assertTrue(d.empty and v.empty and party.empty)
+
+    def test_apuracao_independent_of_candidate_coverage(self):
+        import pandas as pd
+        from national_coverage import expected_ufs
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp);p=root/'national_detail/2024';p.mkdir(parents=True)
+            ufs=sorted(expected_ufs(2024,'Sul'))
+            (p/'manifest.json').write_text(json.dumps({'componentes':{'apuracao':{'ufs':ufs},'votos':{'ufs':['PR']}}}))
+            pd.DataFrame({'uf':ufs,'aptos':[10,20,30]}).to_parquet(p/'apuracao_uf.parquet')
+            d,v,party=national_parts(root,2024,'Sul')
+            self.assertEqual(int(d.aptos.sum()),60)
+            self.assertTrue(v.empty and party.empty)

@@ -40,14 +40,15 @@ def national_parts(data,year,region):
     wanted=expected_ufs(year,region)
     if not wanted or not mf.exists():return empty,empty,empty
     info=json.loads(mf.read_text()).get('componentes',{})
-    if not all(wanted.issubset(set(info.get(k,{}).get('ufs',[]))) and (root/f'{k}_uf.parquet').exists() for k in ('apuracao','votos')):
-        return empty,empty,empty
-    d=read_parquet(root/'apuracao_uf.parquet');v=read_parquet(root/'votos_uf.parquet')
-    d=d[d.uf.isin(wanted)];v=v[v.uf.isin(wanted)]
-    p=empty
-    if wanted.issubset(set(info.get('partidos',{}).get('ufs',[]))) and (root/'partidos_uf.parquet').exists():
-        p=read_parquet(root/'partidos_uf.parquet');p=p[p.uf.isin(wanted)]
-    return d,v,p
+    def load_complete(k):
+        f=root/f'{k}_uf.parquet'
+        if not wanted.issubset(set(info.get(k,{}).get('ufs',[]))) or not f.exists():return empty
+        d=read_parquet(f)
+        if d.empty or 'uf' not in d or not wanted.issubset(set(d.uf)):return empty
+        return d[d.uf.isin(wanted)]
+    d=load_complete('apuracao')
+    if d.empty:return empty,empty,empty
+    return d,load_complete('votos'),load_complete('partidos')
 def render_coverage(data,csv_table,year=None,region='Todos',uf='Todos',key='national'):
     q=coverage(data,year,region,uf)
     if q.empty:return
