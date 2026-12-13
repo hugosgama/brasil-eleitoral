@@ -1,4 +1,6 @@
-import sqlite3,tempfile,unittest,zipfile
+import sqlite3,tempfile,unittest,zipfile,io
+from unittest.mock import patch
+from urllib.error import HTTPError
 from pathlib import Path
 import pipeline as p
 
@@ -40,4 +42,16 @@ class PipelineTest(unittest.TestCase):
         f=self.root/'ref.csv';f.write_text('ano,territorio,indicador,valor,referencia\n2024,BRASIL,TESTE,12,fixture\n')
         p.ingest(self.c,self.root,f,'FGV',2024,'fixture');p.gold(self.c,self.root)
         self.assertEqual(self.c.execute('SELECT valor FROM gold_referencia').fetchone()[0],12)
+    def test_download_retries_transient_failure(self):
+        data=io.BytesIO()
+        with zipfile.ZipFile(data,'w') as z:z.writestr('a.csv','x')
+        with patch.object(p,'urlopen',side_effect=[HTTPError('https://example.test',403,'Forbidden',{},None),io.BytesIO(data.getvalue())]) as request, patch.object(p.time,'sleep'):
+            result=p.fetch(self.root,'https://example.test','source.zip')
+        self.assertEqual(request.call_count,2)
+        self.assertTrue(zipfile.is_zipfile(result))
+    def test_download_does_not_retry_not_found(self):
+        with patch.object(p,'urlopen',side_effect=HTTPError('https://example.test',404,'Not found',{},None)) as request:
+            with self.assertRaises(HTTPError):p.fetch(self.root,'https://example.test','source.zip')
+        self.assertEqual(request.call_count,1)
+        self.assertFalse((self.root/'data/downloads/source.zip').exists())
 if __name__=='__main__': unittest.main()

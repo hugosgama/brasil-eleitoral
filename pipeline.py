@@ -3,6 +3,8 @@ from pathlib import Path
 import argparse, csv, hashlib, io, json, shutil, sqlite3, zipfile, math, tempfile
 from datetime import datetime, timezone
 from urllib.request import urlopen, Request
+from urllib.error import HTTPError, URLError
+import time
 
 ROOT=Path(__file__).resolve().parent
 YEARS=(2018,2020,2022,2024,2026)
@@ -26,14 +28,22 @@ def save_bronze(root,path,dataset,year,origem):
 def fetch(root,url,name):
     target=root/'data'/'downloads'/name
     target.parent.mkdir(parents=True,exist_ok=True)
-    with tempfile.NamedTemporaryFile(dir=target.parent,delete=False) as f:
-        tmp=Path(f.name)
-    try:
-        with urlopen(Request(url,headers={'User-Agent':'BrasilEleitoral/2.0'}),timeout=120) as src,tmp.open('wb') as dst: shutil.copyfileobj(src,dst)
-        if target.suffix=='.zip' and not zipfile.is_zipfile(tmp): raise ValueError('Resposta não é ZIP')
-        tmp.replace(target)
-    finally: tmp.unlink(missing_ok=True)
-    return target
+    for attempt in range(3):
+        with tempfile.NamedTemporaryFile(dir=target.parent,delete=False) as f:
+            tmp=Path(f.name)
+        try:
+            with urlopen(Request(url,headers={'User-Agent':'BrasilEleitoral/2.0'}),timeout=120) as src,tmp.open('wb') as dst: shutil.copyfileobj(src,dst)
+            if target.suffix=='.zip' and not zipfile.is_zipfile(tmp): raise ValueError('Resposta não é ZIP')
+            tmp.replace(target)
+            return target
+        except (HTTPError,URLError,TimeoutError,ConnectionError) as exc:
+            if isinstance(exc,HTTPError) and exc.code not in (403,408,429,500,502,503,504):raise
+            if attempt==2:raise
+            delay=2**(attempt+1)
+            print(f'Falha temporária ao obter {name}: {exc}; tentativa {attempt+2}/3',flush=True)
+            time.sleep(delay)
+        finally: tmp.unlink(missing_ok=True)
+    raise RuntimeError('Download não concluído')
 def download(root,dataset,year):
     url=URL+'/'+PATTERNS[dataset].format(year=year)
     return fetch(root,url,Path(url).name),url

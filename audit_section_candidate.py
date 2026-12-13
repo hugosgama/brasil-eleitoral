@@ -11,6 +11,7 @@ KEY=['ano','eleicao','turno','cargo','uf','municipio','zona']
 COMMON=dict(zip(['ANO_ELEICAO','CD_ELEICAO','NR_TURNO','CD_CARGO','SG_UF','CD_MUNICIPIO','NR_ZONA'],KEY))
 def acquire(year,folder,name,sources):
     url=f'{p.URL}/{folder}/{name}.zip'
+    sources[name]={'url':url,'status':'DOWNLOAD_PENDENTE'}
     raw=p.fetch(ROOT,url,name+'.zip')
     raw,sha=p.save_bronze(ROOT,raw,folder,year,url)
     sources[name]={'url':url,'sha256':sha}
@@ -53,7 +54,9 @@ def audit(con,year,uf,out):
         SELECT {','.join('COALESCE(s.'+x+',r.'+x+') AS '+x for x in KEY)},COALESCE(s.numero,r.numero) numero,r.candidato_id,s.observado,r.brutos referencia,r.validos,
         CASE WHEN r.candidato_id IS NULL THEN 'SEM_CANDIDATO_NA_ZONA'
              WHEN m.n<>1 THEN 'NUMERO_AMBIGUO'
-             WHEN r.brutos IS NULL OR r.candidato_id<=0 OR r.cadastro_pares<>1 THEN 'CADASTRO_OU_MEDIDA_INVALIDA'
+             WHEN r.brutos IS NULL OR r.candidato_id<=0 THEN 'MEDIDA_OU_ID_INVALIDO'
+             WHEN r.cadastro_pares=0 THEN 'SEM_CORRESPONDENCIA_CADASTRAL'
+             WHEN r.cadastro_pares>1 THEN 'CADASTRO_AMBIGUO'
              WHEN s.observado IS NULL AND r.brutos=0 THEN 'OK_ZERO'
              WHEN s.observado IS NULL THEN 'SEM_SECAO'
              WHEN s.observado=r.brutos THEN 'OK'
@@ -63,7 +66,7 @@ def audit(con,year,uf,out):
     # Unmatched two-digit legislative numbers are party votes; special numbers are not candidates.
     # Keep them in the audit, never count them as missing nominal votes.
     con.execute("""UPDATE checks SET status='NAO_NOMINAL' WHERE status='SEM_CANDIDATO_NA_ZONA'
-        AND (numero IN (95,96,97,98) OR (cargo IN (6,7,8,13) AND numero BETWEEN 10 AND 99))""")
+        AND (numero IN (95,96,97) OR (cargo IN (6,7,8,13) AND numero BETWEEN 10 AND 99))""")
     con.execute(f'CREATE TABLE detail AS SELECT {k},CASE WHEN MIN(nominais)>=0 THEN SUM(nominais)::BIGINT END nominais FROM dz GROUP BY ALL')
     con.execute(f"""CREATE TABLE zone_check AS WITH v AS (SELECT {k},CASE WHEN COUNT(validos)=COUNT(*) THEN SUM(validos)::BIGINT END observado FROM ref GROUP BY {k})
         SELECT {','.join('COALESCE(v.'+x+',d.'+x+') AS '+x for x in KEY)},CASE WHEN v.ano IS NULL AND d.nominais=0 THEN 0 ELSE v.observado END observado,d.nominais referencia
@@ -79,7 +82,8 @@ def audit(con,year,uf,out):
     bad=con.execute("SELECT COUNT(*) FROM checks WHERE status NOT IN ('OK','OK_ZERO','NAO_NOMINAL')").fetchone()[0]
     zonebad=con.execute('SELECT COUNT(*) FROM zone_check WHERE zona<=0 OR observado IS NULL OR referencia IS NULL OR observado<>referencia').fetchone()[0]
     sections=con.execute('SELECT COUNT(*) FROM (SELECT DISTINCT ano,eleicao,turno,uf,municipio,zona,secao FROM sec)').fetchone()[0]
-    return dict(status='OK_COMPARACOES' if not any([invalid,dup,bad,zonebad]) and sections else 'DIVERGENTE',secoes_por_turno_eleicao=sections,linhas_secao_invalidas=invalid,chaves_secao_repetidas=dup,pendencias_candidato_zona=bad,pendencias_nominais_validos_zona=zonebad)
+    status_counts={k:int(n) for k,n in con.execute('SELECT status,COUNT(*) FROM checks GROUP BY status ORDER BY status').fetchall()}
+    return dict(chaves_por_status=status_counts,status='OK_COMPARACOES' if not any([invalid,dup,bad,zonebad]) and sections else 'DIVERGENTE',secoes_por_turno_eleicao=sections,linhas_secao_invalidas=invalid,chaves_secao_repetidas=dup,pendencias_candidato_zona=bad,pendencias_nominais_validos_zona=zonebad)
 
 def run(year,uf,out):
     out.mkdir(parents=True,exist_ok=True)

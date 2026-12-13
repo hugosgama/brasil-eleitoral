@@ -8,7 +8,7 @@ on:
         default: RJ
   push:
     branches: [main]
-    paths: [audit_section_candidate.py, .github/workflows/section_candidate_audit.yml]
+    paths: [audit_section_candidate.py, pipeline.py, .github/workflows/section_candidate_audit.yml]
 permissions:
   contents: read
 concurrency:
