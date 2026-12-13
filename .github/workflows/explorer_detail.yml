@@ -1,0 +1,91 @@
+name: Detalhamento zona e seção eleitoral
+on:
+  workflow_dispatch:
+    inputs:
+      uf:
+        description: UF a publicar
+        default: RJ
+        required: true
+  push:
+    branches: [main]
+    paths: [build_explorer_detail.py, .github/workflows/explorer_detail.yml]
+permissions:
+  contents: read
+concurrency:
+  group: explorer-detail-${{ inputs.uf || 'RJ' }}
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        year: [2018, 2020, 2022, 2024, 2026]
+    env:
+      UF: ${{ inputs.uf || 'RJ' }}
+      YEAR: ${{ matrix.year }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install 'duckdb>=1.2,<2' 'pandas>=2.2,<3' pyarrow
+      - run: python build_explorer_detail.py --ano "$YEAR" --uf "$UF" --out "detail/$YEAR/$UF"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: detail-${{ matrix.year }}-${{ env.UF }}
+          path: detail/
+          if-no-files-found: error
+  publish:
+    needs: build
+    if: ${{ always() && !cancelled() }}
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: detail-*
+          path: ${{ runner.temp }}/detail
+          merge-multiple: true
+      - name: Publicar partições e manifestos
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          for attempt in 1 2 3 4 5; do
+            git fetch origin main
+            git reset --hard origin/main
+            python - <<'PY'
+          import os,pathlib,shutil,json
+          src=pathlib.Path(os.environ['RUNNER_TEMP'])/'detail'
+          for p in src.glob('*/*/manifest.json'):
+              m=json.loads(p.read_text()); y=str(m['ano']); u=m['uf']
+              assert y in ('2018','2020','2022','2024','2026') and len(u)==2 and u.isupper() and u.isalpha()
+              dest=pathlib.Path('public_data/explorer_detail')/y/u
+              shutil.rmtree(dest,ignore_errors=True)
+              shutil.copytree(p.parent,dest)
+          PY
+            git add public_data/explorer_detail
+            if git diff --cached --quiet; then exit 0; fi
+            git commit -m 'data: publicar detalhe eleitoral por zona e seção'
+            if git push origin HEAD:main; then exit 0; fi
+            sleep "$attempt"
+          done
+          exit 1
+      - name: Verificar cobertura
+        run: |
+          python - <<'PY'
+          import pathlib,json,os
+          manifests=list((pathlib.Path(os.environ['RUNNER_TEMP'])/'detail').glob('*/*/manifest.json'))
+          assert len(manifests)==5
+          for f in manifests:
+              m=json.loads(f.read_text())
+              print(m['ano'],m['uf'],m['componentes'])
+          assert all(json.loads(f.read_text())['status']=='OK_COMPONENTES' for f in manifests),'Componentes pendentes; consulte os manifestos publicados'
+          PY

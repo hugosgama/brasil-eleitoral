@@ -1,0 +1,134 @@
+"""Public TSE detail by UF, independent component gates, no inferred valid section votes."""
+import argparse,json,zipfile,traceback
+from pathlib import Path
+import duckdb,pandas as pd
+from audit_section_candidate import acquire
+from build_results import files,COMMON,VOTES,DETAIL,MEAS
+import pipeline as p
+ROOT=Path(__file__).resolve().parent
+K=['ano','eleicao','turno','cargo_id','uf','codigo_tse','zona']
+TEXT={'uf','municipio','cargo','candidato','partido','nome_votavel'}
+def load(c,path,year,uf,table,mapping,optional=(),single=False,append=False):
+    n=0
+    aliases={'QT_TOTAL_VOTOS_NULOS':['QT_VOTOS_NULOS'],'QT_TOTAL_VOTOS_LEG_VALIDOS':['QT_VOTOS_LEGENDA_VALIDOS']}
+    with zipfile.ZipFile(path) as z:
+        names=[x for x in z.namelist() if x.lower().endswith('.csv')] if single else files(z,year)
+        if not names or (single and len(names)!=1):raise ValueError('ZIP ambíguo')
+        if not single and len(names)>1:names=[x for x in names if Path(x).stem.split('_')[-1].upper() in (uf,'BR')]
+        cols=set(mapping)|{a for k,v in aliases.items() if k in mapping for a in v}
+        for name in names:
+            with z.open(name) as f:
+                for d in pd.read_csv(f,sep=';',encoding='latin-1',dtype=str,keep_default_na=False,chunksize=200000,usecols=lambda x:x.strip().replace('ï»¿','') in cols):
+                    d.columns=d.columns.str.strip().str.replace('ï»¿','',regex=False)
+                    # Do not alias direct legend to total legend in the party file.
+                    for k,vs in aliases.items():
+                        if k in mapping and k not in d and table not in ('pz','ds'):
+                            found=next((v for v in vs if v in d),None)
+                            if found:d=d.rename(columns={found:k})
+                    for k in optional:
+                        if k not in d:d[k]='' if mapping[k] in TEXT else '-3'
+                    if set(mapping)-set(d):raise ValueError(f'{name}: colunas ausentes {sorted(set(mapping)-set(d))}')
+                    d=d[list(mapping)].rename(columns=mapping);d=d[d.uf==uf].copy()
+                    if d.empty:continue
+                    for k in d:
+                        if k not in TEXT:d[k]=pd.to_numeric(d[k],errors='raise').astype('int64')
+                    if not d.ano.eq(year).all() or not d.turno.isin([1,2]).all():raise ValueError('Ano/turno inválido')
+                    c.register('batch',d)
+                    c.execute(('INSERT INTO '+table if n or append else 'CREATE TABLE '+table+' AS')+' SELECT * FROM batch')
+                    c.unregister('batch');n+=len(d)
+    if not n and not append:raise ValueError(f'Sem registros {table}')
+    return n
+def agg(c,src,dst,keys,labels,measures):
+    k=','.join(keys)
+    expr=[f'MIN({x}) {x}' for x in labels]+[f'CASE WHEN COUNT({x})=COUNT(*) AND MIN({x})>=0 THEN SUM({x})::BIGINT END {x}' for x in measures]
+    c.execute(f'CREATE TABLE {dst} AS SELECT {k},'+','.join(expr)+f' FROM {src} GROUP BY {k}')
+def export(c,query,out,name):
+    f=out/name
+    c.execute('COPY ('+query+') TO ? (FORMAT PARQUET,COMPRESSION ZSTD)',[str(f)])
+    if f.stat().st_size>=90*1024**2:
+        f.unlink();raise ValueError('Partição excede limite GitHub')
+def run(year,uf,out):
+    out.mkdir(parents=True,exist_ok=True)
+    m=dict(ano=year,uf=uf,fontes={},componentes={},observacao='Votos válidos por zona e votos brutos por seção são medidas diferentes.')
+    common=COMMON|{'NR_ZONA':'zona'}
+    def get(name,part=None):return acquire(year,name,f'{name}_{year}'+('_'+part if part else ''),m['fontes'])
+    def stage(name,fn):
+        try:m['componentes'][name]=fn()
+        except Exception as e:
+            m['componentes'][name]=dict(status='ERRO_TECNICO',motivo=str(e));traceback.print_exc()
+    work=ROOT/'data/results_work';work.mkdir(parents=True,exist_ok=True)
+    db=work/f'explorer_{year}_{uf}.duckdb';db.unlink(missing_ok=True)
+    with duckdb.connect(str(db)) as c:
+        c.execute("SET memory_limit='3GB'");c.execute('SET threads=2')
+        keys=','.join(K)
+        def zone_detail():
+            extra={'QT_ELEITORES_SECOES_NAO_INSTALADAS':'nao_instaladas','QT_VOTOS':'total'}
+            n=load(c,get('detalhe_votacao_munzona'),year,uf,'dz',common|DETAIL|extra,optional=('QT_ELEITORES_SECOES_NAO_INSTALADAS',))
+            agg(c,'dz','d',K,['municipio','cargo'],MEAS+list(extra.values()))
+            bad=c.execute('SELECT COUNT(*) FROM d WHERE zona<=0 OR codigo_tse<=0 OR '+' OR '.join(f'{x} IS NULL' for x in MEAS)+' OR aptos-comparecimento-abstencoes<>COALESCE(nao_instaladas,0)').fetchone()[0]
+            # Index is independently derived from positive source keys, regardless of measure status.
+            export(c,'SELECT DISTINCT ano,eleicao,turno,uf,codigo_tse,municipio,zona FROM d WHERE zona>0 AND codigo_tse>0',out,'indice_zonas.parquet')
+            if bad:return dict(status='DIVERGENTE',divergencias=bad)
+            export(c,'SELECT * FROM d ORDER BY turno,eleicao,cargo_id,codigo_tse,zona',out,'apuracao_zona.parquet')
+            return dict(status='OK_APURACAO',linhas=n)
+        stage('apuracao_zona',zone_detail)
+        def candidates():
+            n=load(c,get('votacao_candidato_munzona'),year,uf,'vz',common|VOTES)
+            agg(c,'vz','v',K+['candidato_id'],['municipio','cargo','candidato','partido'],['votos'])
+            bad=c.execute(f"""WITH a AS (SELECT {keys},SUM(votos) n,COUNT(*) FILTER(WHERE votos IS NULL OR candidato_id<=0) invalid FROM v GROUP BY ALL)
+              SELECT COUNT(*) FROM a FULL JOIN d USING({keys}) WHERE d.nominais_validos IS NULL OR COALESCE(a.invalid,0)>0 OR COALESCE(a.n,0)<>d.nominais_validos""").fetchone()[0]
+            if bad:return dict(status='DIVERGENTE',divergencias=bad)
+            export(c,'SELECT * FROM v ORDER BY turno,eleicao,cargo_id,codigo_tse,zona',out,'candidatos_zona.parquet')
+            return dict(status='OK_NOMINAIS_VALIDOS',linhas=n)
+        stage('candidatos_zona',candidates)
+        def parties():
+            mapping=common|{'NR_PARTIDO':'numero_partido','SG_PARTIDO':'partido','QT_VOTOS_NOMINAIS_VALIDOS':'nominais_validos','QT_TOTAL_VOTOS_LEG_VALIDOS':'legenda_validos','QT_VOTOS_LEGENDA_VALIDOS':'legenda_direta','QT_VOTOS_NOM_CONVR_LEG_VALIDOS':'convertidos'}
+            n=load(c,get('votacao_partido_munzona'),year,uf,'pz',mapping,optional=('QT_TOTAL_VOTOS_LEG_VALIDOS','QT_VOTOS_LEGENDA_VALIDOS','QT_VOTOS_NOM_CONVR_LEG_VALIDOS'))
+            c.execute('UPDATE pz SET legenda_validos=legenda_direta+convertidos WHERE legenda_validos<0 AND legenda_direta>=0 AND convertidos>=0')
+            agg(c,'pz','party',K+['numero_partido'],['municipio','cargo','partido'],['nominais_validos','legenda_validos'])
+            bad=c.execute(f"""WITH a AS (SELECT {keys},SUM(nominais_validos) n,SUM(legenda_validos) l,COUNT(*) FILTER(WHERE nominais_validos IS NULL OR legenda_validos IS NULL) invalid FROM party WHERE cargo_id IN (6,7,8,13) GROUP BY ALL),
+              b AS (SELECT * FROM d WHERE cargo_id IN (6,7,8,13))
+              SELECT COUNT(*) FROM a FULL JOIN b USING({keys}) WHERE b.ano IS NULL OR b.nominais_validos IS NULL OR b.legenda_validos IS NULL OR COALESCE(a.invalid,0)>0 OR COALESCE(a.n,0)<>b.nominais_validos OR COALESCE(a.l,0)<>b.legenda_validos""").fetchone()[0]
+            if bad:return dict(status='DIVERGENTE',divergencias=bad)
+            export(c,'SELECT * FROM party WHERE cargo_id IN (6,7,8,13)',out,'partidos_zona.parquet')
+            return dict(status='OK_PARTIDOS',linhas=n)
+        stage('partidos_zona',parties)
+        def section_detail():
+            mapping=common|{'NR_SECAO':'secao','QT_APTOS':'aptos','QT_COMPARECIMENTO':'comparecimento','QT_ABSTENCOES':'abstencoes','QT_VOTOS_BRANCOS':'brancos','QT_VOTOS_NULOS':'nulos_brutos','QT_VOTOS_NOMINAIS':'nominais_brutos','QT_VOTOS_LEGENDA':'legenda_bruta','QT_VOTOS_NOMINAIS_VALIDOS':'nominais_validos','QT_TOTAL_VOTOS_LEG_VALIDOS':'legenda_validos','QT_TOTAL_VOTOS_NULOS':'nulos'}
+            optional=tuple(k for k in mapping if k.startswith('QT_') and k not in ('QT_APTOS','QT_COMPARECIMENTO','QT_ABSTENCOES'))
+            n=load(c,get('detalhe_votacao_secao'),year,uf,'ds',mapping,optional=optional)
+            measures=[v for k,v in mapping.items() if k.startswith('QT_')]
+            agg(c,'ds','sd',K+['secao'],['municipio','cargo'],measures)
+            export(c,'SELECT DISTINCT ano,eleicao,turno,uf,codigo_tse,municipio,zona,secao FROM sd WHERE secao>0 AND zona>0',out,'indice_secoes_apuracao.parquet')
+            bad=c.execute('SELECT COUNT(*) FROM sd WHERE secao<=0 OR zona<=0 OR aptos IS NULL OR comparecimento IS NULL OR abstencoes IS NULL OR aptos<>comparecimento+abstencoes').fetchone()[0]
+            if bad:return dict(status='DIVERGENTE',divergencias=bad)
+            export(c,'SELECT * FROM sd ORDER BY turno,eleicao,cargo_id,codigo_tse,zona,secao',out,'apuracao_secao.parquet')
+            return dict(status='OK_APURACAO_SECAO',linhas=n)
+        stage('apuracao_secao',section_detail)
+        def section_votes():
+            n=0
+            for part in ([uf,'BR'] if year%4==2 else [uf]):
+                n+=load(c,get('votacao_secao',part),year,uf,'sv',common|{'NR_SECAO':'secao','NR_VOTAVEL':'numero','SQ_CANDIDATO':'candidato_id','NM_VOTAVEL':'nome_votavel','QT_VOTOS':'votos'},optional=('SQ_CANDIDATO','NM_VOTAVEL'),single=True,append=bool(n))
+            bad=c.execute('SELECT COUNT(*) FROM sv WHERE secao<=0 OR zona<=0 OR votos<0').fetchone()[0]
+            dup=c.execute(f'SELECT COUNT(*) FROM (SELECT {keys},secao,numero,COUNT(*) n FROM sv GROUP BY ALL HAVING n>1)').fetchone()[0]
+            if bad or dup:raise ValueError(f'Seções inválidas={bad}, duplicadas={dup}')
+            export(c,'SELECT DISTINCT ano,eleicao,turno,uf,codigo_tse,municipio,zona,secao FROM sv',out,'indice_secoes.parquet')
+            bad=c.execute(f"""WITH a AS (SELECT {keys},SUM(votos) n FROM sv GROUP BY ALL)
+              SELECT COUNT(*) FROM a FULL JOIN d USING({keys}) WHERE a.n IS NULL OR d.total IS NULL OR a.n<>d.total""").fetchone()[0]
+            if bad:return dict(status='DIVERGENTE',divergencias=bad)
+            # Join on official candidate identity, only unambiguous party mappings.
+            reg=ROOT/'public_data/tse/candidaturas';paths=[str(x) for x in reg.glob(f'cadastro_{year}_*.parquet') if x.stem.split('_')[-1] in (uf,'BR','ZZ')]
+            if paths:
+                c.execute('CREATE TABLE r AS SELECT TRY_CAST(eleicao AS BIGINT) eleicao,TRY_CAST(cargo_id AS BIGINT) cargo_id,TRY_CAST(candidato_id AS BIGINT) candidato_id,MIN(partido) partido FROM read_parquet(?) GROUP BY 1,2,3 HAVING COUNT(DISTINCT partido)=1',[paths])
+                join='LEFT JOIN r USING(eleicao,cargo_id,candidato_id)';party="COALESCE(r.partido,'')"
+            else:join='';party="''"
+            export(c,f'SELECT sv.*,{party} partido FROM sv {join} ORDER BY zona,secao,turno,eleicao,cargo_id,numero',out,'votos_secao_brutos.parquet')
+            return dict(status='OK_BRUTOS_ZONA',linhas=n)
+        stage('votos_secao_brutos',section_votes)
+    m['status']='OK_COMPONENTES' if all(x['status'].startswith('OK') for x in m['componentes'].values()) else 'PUBLICADO_PARCIAL'
+    (out/'manifest.json').write_text(json.dumps(m,ensure_ascii=False,indent=2));print(json.dumps(m,ensure_ascii=False),flush=True)
+    return m
+if __name__=='__main__':
+    a=argparse.ArgumentParser();a.add_argument('--ano',type=int,required=True);a.add_argument('--uf',required=True);a.add_argument('--out',type=Path,required=True);x=a.parse_args()
+    if x.uf not in p.UF:raise ValueError('UF inválida')
+    run(x.ano,x.uf,x.out)
