@@ -1,9 +1,9 @@
 name: Eleitorado por seção e local
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths: ['.github/workflows/sections.yml','build_sections.py']
+  workflow_run:
+    workflows: ['Granularidade eleitoral por zona']
+    types: [completed]
 permissions:
   contents: write
 concurrency:
@@ -12,7 +12,7 @@ concurrency:
 jobs:
   sections:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
         with:
@@ -26,11 +26,9 @@ jobs:
           out=pathlib.Path('public_data/sections');out.mkdir(exist_ok=True)
           for p in sorted(pathlib.Path('public_data/zones').glob('manifest_*.json')):
               m=json.loads(p.read_text());y=m['ano']
-              if m['status']!='OK' or y%4:continue
+              if m['status']!='OK':continue
               r=subprocess.run([sys.executable,'build_sections.py','--ano',str(y)])
-              if r.returncode:
-                  (out/f'manifest_{y}.json').write_text(json.dumps({'ano':y,'status':'ERRO_TECNICO','motivo':'Consultar logs'}))
-                  for f in out.glob(f'secoes_{y}_*.csv'):f.unlink()
+              if r.returncode:raise SystemExit(f'Falha em {y}; não publicar a carga incompleta')
           PY
       - run: |
           git config user.name "github-actions[bot]"

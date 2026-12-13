@@ -62,7 +62,7 @@ JSON={
 "govbr/manifest.json":["consultado_em:s consultas:l detalhes_com_erro:i detalhes_consultados:i detalhes_elegiveis:i erros_detalhes:l escopo:s fonte:s quarentena_sha256:s recursos_catalogados:i recursos_quarentena:i recursos_sha256:s registros:i sha256:s status:s"],
 "national_detail/ANO/manifest.json":["componentes:d ufs_esperadas:l"],
 "national_detail/manifest.json":["anos:d observacao:s recortes_esperados:i recortes_pendentes:i status:s"],
-"reconciliation/manifesto_ANO.json":["ano:i linhas_estaduais:i linhas_nacional:i sha_perfil:s status:d"],
+"reconciliation/manifesto_ANO.json":["ano:i linhas_estaduais:i linhas_nacional:i sha_perfil:s status:d","ano:i linhas_estaduais:i linhas_nacional:i sha_perfil:s status:d medida_locais:s sha_locais:s","ano:i linhas_estaduais:i linhas_nacional:i sha_perfil:s status:d status_anterior:d medida_locais:s evidencia_local:s commit_evidencia:s"],
 "results/diagnostics/diagnostico_ANO.json":["detalhe_votacao_munzona:d votacao_candidato_munzona:d"],
 "results/manifest_ANO.json":[HIST_OK,HIST_OK+" particoes:l status_publicacao:s","ano:i chaves_brutas_iguais:i chaves_brutas_sem_referencia:i chaves_brutas_total:i fontes:d linhas_apuracao:i linhas_votos:i medida_candidato:s motivo:s sentinelas:d status:s"],
 "rio/manifest.json":["ano:i divergencias:i fontes:l status:s verificacoes:i"],

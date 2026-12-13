@@ -5,7 +5,7 @@ import csv,json,zipfile,argparse
 from collections import Counter
 from pathlib import Path
 import pipeline as p
-from reconcile import members,suffix,read,number,required,write
+from reconcile import members,suffix,read,number,required,write,registered_electors
 ROOT=Path(__file__).resolve().parent
 OUT=ROOT/'public_data'/'sections'
 ZONE=ROOT/'public_data'/'zones'
@@ -13,7 +13,6 @@ def run(year):
     OUT.mkdir(parents=True,exist_ok=True)
     manifest=json.loads((ZONE/f'manifest_{year}.json').read_text())
     if manifest['status']!='OK': raise ValueError('Perfil por zona não aprovado')
-    if year%4!=0: raise ValueError('Somente eleições municipais com comparação territorial aprovada')
     with (ZONE/f'eleitorado_{year}.csv').open(encoding='utf-8') as f:
         expected={(r['uf'],str(int(r['codigo_tse'])),str(int(r['zona']))):int(r['eleitores']) for r in csv.DictReader(f)}
     ufs={k[0] for k in expected}
@@ -37,7 +36,7 @@ def run(year):
                 k=(uf,m,zid,sec)
                 local=str(int(required(r,'NR_LOCAL_VOTACAO')))
                 if int(local)<=0:raise ValueError('Local inválido')
-                val=number(r,'QT_ELEITOR_ELEICAO_MUNICIPAL')
+                val=registered_electors(r)
                 if k in sections and sections[k]!=(local,val):raise ValueError(f'Seção conflitante {k}')
                 sections[k]=(local,val)
                 names[(uf,m)]=required(r,'NM_MUNICIPIO')
@@ -53,7 +52,7 @@ def run(year):
     for k,v in actual.items():am[k[:2]]+=v
     md=[dict(uf=k[0],codigo_tse=k[1],observado=am.get(k),referencia=em.get(k)) for k in sorted(am.keys()|em.keys()) if am.get(k)!=em.get(k)]
     status='DIVERGENTE' if md else 'OK_MUNICIPAL' if diffs else 'OK'
-    m=dict(ano=year,status=status,fonte=url,sha256=sha,ufs=len(ufs),secoes=len(sections),locais_chaves=len(locations),zonas_verificadas=len(expected),divergencias_zona=len(diffs),municipios_verificados=len(em),divergencias_municipio=len(md),locais_com_aliases=sum(len(v)>1 for v in locations.values()),observacao='Eleitorado no local de votação, não votos. OK_MUNICIPAL indica igualdade municipal e divergência cadastral por zona; não significa aprovação do cruzamento por zona. Chave de local por UF, município, zona e número.')
+    m=dict(ano=year,status=status,fonte=url,sha256=sha,ufs=len(ufs),secoes=len(sections),locais_chaves=len(locations),zonas_verificadas=len(expected),divergencias_zona=len(diffs),municipios_verificados=len(em),divergencias_municipio=len(md),locais_com_aliases=sum(len(v)>1 for v in locations.values()),observacao='Eleitorado total da seção (QT_ELEITOR_SECAO), primeiro turno, não aptos por cargo nem votos. OK_MUNICIPAL indica igualdade municipal e divergência cadastral por zona; não significa aprovação do cruzamento por zona. Chave de local por UF, município, zona e número.')
     (OUT/f'manifest_{year}.json').write_text(json.dumps(m,ensure_ascii=False,indent=2))
     for f in OUT.glob(f'secoes_{year}_*.csv'):f.unlink()
     write(OUT/f'quality_{year}.csv',diffs,['uf','codigo_tse','zona','observado','referencia'])

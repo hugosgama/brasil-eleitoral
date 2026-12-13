@@ -15,7 +15,7 @@ for f in SRC.glob('manifesto_*.json'): shutil.copy2(f,REPORT/f.name)
 summary=[]
 for name,years in [('TSE',[2018,2020,2022,2024,2026]),('IBGE',[2022])]:
     for year in years:
-        f=SRC/f'{name.lower()}_{year}.csv'
+        f=REPORT/f'{name.lower()}_{year}.csv'
         if not f.exists():
             summary.append(dict(fonte=name,ano=year,nivel='todos',teste='execucao',OK=0,DIVERGENTE=0,AUSENTE=0,SEM_REFERENCIA=0,NAO_APLICAVEL=0,status='SEM_RELATORIO'))
             continue

@@ -34,6 +34,9 @@ def number(row,*names):
     x=int(required(row,*names))
     if x<0: raise ValueError('Medida negativa')
     return x
+def registered_electors(row):
+    """Total da seção, não aptos de um cargo; falta é erro, não fallback."""
+    return number(row,'QT_ELEITOR_SECAO')
 def profile(z,files,year,expected):
     totals=Counter(); marginal=Counter(); names={}; count=0
     for n in files:
@@ -107,7 +110,7 @@ def tse(year,out):
         r['status']='NAO_APLICAVEL'; rows.append(r)
     # Independent TSE dataset: registered voters by voting location, not demographics.
     local_url=p.URL+f'/eleitorado_locais_votacao/eleitorado_local_votacao_{year}.zip'
-    local=Counter(); local_names={}; sections={}; section_totals=Counter(); state_totals=Counter(); local_dates=set(); optional_sections={}; optional_errors=Counter(); local_complete=False
+    local=Counter(); local_names={}; sections={}; section_totals=Counter(); state_totals=Counter(); local_dates=set(); optional_sections={}; optional_errors=Counter(); local_complete=False; local_sha=''; eligible_totals=Counter()
     try:
         path=p.fetch(root,local_url,f'eleitorado_local_votacao_{year}.zip')
         path,local_sha=p.save_bronze(root,path,'locais_reconciliacao',year,local_url)
@@ -126,8 +129,9 @@ def tse(year,out):
                     k=(uf,str(int(required(r,'CD_MUNICIPIO'))))
                     local_names[k]=required(r,'NM_MUNICIPIO')
                     section=k+(str(int(required(r,'NR_ZONA'))),str(int(required(r,'NR_SECAO'))))
+                    # Registered population and eligibility for a contest are distinct universes.
+                    v=registered_electors(r)
                     measure='QT_ELEITOR_ELEICAO_MUNICIPAL' if ref['tipo']=='Municipal' else 'QT_ELEITOR_ELEICAO_FEDERAL'
-                    v=number(r,measure)
                     # Separate the official section total and the state-eligible count.
                     # Do not choose whichever measure happens to match the profile.
                     def optional_measure(col):
@@ -135,17 +139,19 @@ def tse(year,out):
                         except (ValueError,TypeError):
                             optional_errors[col]+=1
                             return None
-                    sec=optional_measure('QT_ELEITOR_SECAO')
+                    sec=v
+                    eligible=optional_measure(measure)
                     est=optional_measure('QT_ELEITOR_ELEICAO_ESTADUAL') if ref['tipo']!='Municipal' else None
                     if section in sections:
                         if sections[section]!=v: raise ValueError(f'Seção com contagem obrigatória conflitante: {section}')
-                        if optional_sections[section]!=(sec,est): optional_errors['conflito_medida_opcional']+=1
+                        if optional_sections[section]!=(sec,est,eligible): optional_errors['conflito_medida_opcional']+=1
                         continue
                     sections[section]=v
-                    optional_sections[section]=(sec,est)
+                    optional_sections[section]=(sec,est,eligible)
                     local[k]+=v
                     if sec is not None: section_totals[k]+=sec
                     if est is not None: state_totals[k]+=est
+                    if eligible is not None: eligible_totals[k]+=eligible
                     if r.get('DT_GERACAO'): local_dates.add(r['DT_GERACAO'])
         print(f'Locais {year}: {len(sections)} seções de primeiro turno; eleitores={sum(local.values())}',flush=True)
         rows+=compare(a,local,{**local_names,**names},year,'perfil_vs_locais_votacao',local_url)
@@ -159,6 +165,10 @@ def tse(year,out):
         diagnostics=[]
         if not optional_errors['QT_ELEITOR_SECAO'] and not optional_errors['conflito_medida_opcional']:
             diagnostics+=compare(a,section_totals,{**local_names,**names},year,'diagnostico_perfil_vs_total_secao',local_url)
+        eligible_col='QT_ELEITOR_ELEICAO_MUNICIPAL' if ref['tipo']=='Municipal' else 'QT_ELEITOR_ELEICAO_FEDERAL'
+        if not optional_errors[eligible_col] and not optional_errors['conflito_medida_opcional']:
+            label='diagnostico_perfil_vs_aptos_municipais' if ref['tipo']=='Municipal' else 'diagnostico_perfil_vs_aptos_federais'
+            diagnostics+=compare(a,eligible_totals,{**local_names,**names},year,label,local_url)
         if ref['tipo']!='Municipal' and not optional_errors['QT_ELEITOR_ELEICAO_ESTADUAL'] and not optional_errors['conflito_medida_opcional']:
             diagnostics+=compare(a,state_totals,{**local_names,**names},year,'diagnostico_perfil_vs_aptos_estaduais',local_url)
         if diagnostics: write(out/f'diagnostico_perfil_{year}.csv',diagnostics,FIELDS)
@@ -166,7 +176,7 @@ def tse(year,out):
     write(out/f'tse_{year}.csv',rows,FIELDS)
     summary=Counter(r['status'] for r in rows)
     print(f'{year}: nacional={na} linhas; estaduais={nb}; resultados={dict(summary)}',flush=True)
-    (out/f'manifesto_{year}.json').write_text(json.dumps({'ano':year,'sha_perfil':sha,'linhas_nacional':na,'linhas_estaduais':nb,'status':dict(summary)},ensure_ascii=False))
+    (out/f'manifesto_{year}.json').write_text(json.dumps({'ano':year,'sha_perfil':sha,'linhas_nacional':na,'linhas_estaduais':nb,'status':dict(summary),'medida_locais':'QT_ELEITOR_SECAO','sha_locais':local_sha if local_complete else ''},ensure_ascii=False))
     # Publish marginal profile only if every test including independent local reference passes.
     if all(r['status'] in ('OK','NAO_APLICAVEL') for r in rows):
         state=Counter()
