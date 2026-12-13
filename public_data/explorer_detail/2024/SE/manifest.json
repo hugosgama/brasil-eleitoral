@@ -30,11 +30,29 @@
     },
     "candidatos_zona": {
       "status": "DIVERGENTE",
-      "divergencias": 7
+      "linhas": 5992,
+      "divergencias": 7,
+      "representacao": "PADRAO",
+      "alternativa": {
+        "membros": [
+          "votacao_candidato_munzona_2024_SE.csv"
+        ],
+        "linhas": 5992,
+        "divergencias": 7
+      }
     },
     "partidos_zona": {
       "status": "DIVERGENTE",
-      "divergencias": 1
+      "linhas": 788,
+      "divergencias": 1,
+      "representacao": "PADRAO",
+      "alternativa": {
+        "membros": [
+          "votacao_partido_munzona_2024_SE.csv"
+        ],
+        "linhas": 788,
+        "divergencias": 1
+      }
     },
     "apuracao_secao": {
       "status": "OK_APURACAO_SECAO",
