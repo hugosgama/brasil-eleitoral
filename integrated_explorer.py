@@ -8,6 +8,7 @@ from dashboard_analytics import read_parquet,map_chart,graph
 from visual_explorer import distribution,age_chart,compare_marginal,historical_comparison
 from filter_contract import code, trusted_crosswalk, municipal_scope, complete_sum, select_vote, vote_contract, filtered_votes, election_breakdown
 from election_result_panel import part,section_options,section_scope,summary_metrics,party_table,raw_section_panel
+from national_coverage import national_parts,render_coverage,coverage
 ROOT=Path(__file__).resolve().parent
 DATA=ROOT/'public_data'
 ALL='Todos'
@@ -375,6 +376,11 @@ def integrated(UF,pop,profile,municipal,history,fmt,pct,bars,csv_table,focus='Ex
         st.caption('O recorte por zona utiliza apenas partições de zona aprovadas. População censitária por zona não disponível.')
     if section!=ALL:p=p.iloc[:0];e=e.iloc[:0];d=d.iloc[:0];v=v.iloc[:0]
     new_p=zone_scope(new_p,zone)
+    if uf==ALL:
+        nd,nv,np=national_parts(DATA,year,region)
+        if not select_vote(nd,turn).empty and not select_vote(nv,turn).empty:
+            d=nd;v=nv;new_p=np
+            st.caption('Fonte: agregados conciliados das UFs domésticas do recorte. Exterior não incluído; todas as UFs aplicáveis da região estão presentes.')
     fmtv=lambda n:fmt(n) if n is not None else '—'
     pctv=lambda n:pct(n) if n is not None else '—'
     a,b,c=st.columns(3)
@@ -462,7 +468,9 @@ def integrated(UF,pop,profile,municipal,history,fmt,pct,bars,csv_table,focus='Ex
         elif d.empty or v.empty:
             st.info('Votação nominal não publicada para este território/turno. A totalização oficial é independente da aprovação nacional.')
             if uf==ALL and detail_years:
-                st.caption('Há resultados detalhados publicados por UF. Selecione o estado para acessar candidatos, partidos e seções; não somamos apenas as UFs disponíveis como se fossem o Brasil.')
+                cq=coverage(DATA,year,region)
+                available_ufs=cq.loc[cq.status.eq('OK_COMPONENTES'),'uf'].tolist() if not cq.empty else []
+                st.caption('Detalhamento integral publicado neste ano/região: '+(', '.join(available_ufs) if available_ufs else 'nenhuma UF')+'. Selecione a UF para consultar; não tratamos somas parciais como Brasil.')
                 def open_available_rj():
                     for k in territory_children:st.session_state.pop(k,None)
                     st.session_state.ix_region='Sudeste';st.session_state.ix_uf='RJ';st.session_state.ix_state_search=''
@@ -598,6 +606,7 @@ def integrated(UF,pop,profile,municipal,history,fmt,pct,bars,csv_table,focus='Ex
         st.caption('A conciliação entre votação por seção, zona e candidatura é um controle separado. A execução não implica aprovação.')
         from section_quality_panel import render_section_quality
         render_section_quality(DATA,csv_table,year=year,uf=uf if uf!=ALL else None,allowed_ufs={u for u in names if region==ALL or region_map[u]==region},key='ix')
+        render_coverage(DATA,csv_table,year,region,uf,key='ix_national')
         st.markdown('**Disponibilidade por granularidade**')
         st.dataframe(pd.DataFrame([
             ['Censo 2022','Brasil → região → UF → município','Disponível no recorte' if not p.empty else 'Sem dado'],

@@ -110,7 +110,7 @@ history=historical_status()
 st.caption('OBSERVATÓRIO DE DADOS PÚBLICOS  /  BRASIL • RIO DE JANEIRO')
 st.title('Brasil Eleitoral')
 st.write('Explore a história eleitoral brasileira, resultados validados e contexto demográfico com dados oficiais, mapas e metodologia transparente.')
-st.sidebar.caption('Versão da interface: apuração detalhada v2')
+st.sidebar.caption('Versão da interface: apuração nacional v3')
 # Explicit shareable entry point. Apply only once per URL selection, not on widget reruns.
 route=tuple(st.query_params.get(k,'') for k in ('pagina','ano','uf','turno'))
 if route[0]=='resultados' and st.session_state.get('_applied_route')!=route:
@@ -322,6 +322,8 @@ else:
         if text_query:gr=gr[gr.recurso.str.contains(text_query,case=False,regex=False,na=False)|gr.dataset.str.contains(text_query,case=False,regex=False,na=False)]
         st.dataframe(gr,hide_index=True,use_container_width=True,column_config={'url':st.column_config.LinkColumn('Recurso oficial')})
         csv_table(gr,'govbr_recursos')
+    from national_coverage import render_coverage
+    render_coverage(ROOT/'public_data',csv_table,key='global_national')
     st.markdown('**Conciliação seção, zona e candidatura**')
     from section_quality_panel import render_section_quality
     render_section_quality(ROOT/'public_data',csv_table,key='global')
