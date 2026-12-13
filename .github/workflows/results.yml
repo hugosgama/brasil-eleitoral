@@ -23,7 +23,7 @@ jobs:
       fail-fast: false
       max-parallel: 2
       matrix:
-        ano: ${{ fromJSON(inputs.ano && inputs.ano != 'todos' && format('["{0}"]', inputs.ano) || '["1994","1996","1998","2000","2002","2004","2006","2008","2010","2012","2014","2016","2018","2020","2022","2024","2026"]') }}
+        ano: ${{ fromJSON(github.event_name == 'push' && '["1994","2022"]' || inputs.ano && inputs.ano != 'todos' && format('["{0}"]', inputs.ano) || '["1994","1996","1998","2000","2002","2004","2006","2008","2010","2012","2014","2016","2018","2020","2022","2024","2026"]') }}
     env:
       ANO: ${{ matrix.ano }}
     steps:
@@ -45,6 +45,9 @@ jobs:
           f=Path(f'reconciliation_results/manifest_{year}.json')
           if not f.exists(): f.write_text(json.dumps({'ano':year,'status':'ERRO_TECNICO','motivo':'Consultar logs do job; nenhuma partição aprovada'}))
           PY
+      - name: Inventário físico da exportação
+        if: always()
+        run: find reconciliation_results -maxdepth 1 -type f -printf '%f %s bytes\n' | sort
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -71,6 +74,8 @@ jobs:
           pattern: results-*
           merge-multiple: true
           path: reconciliation_results
+      - name: Inventário recebido
+        run: find reconciliation_results -maxdepth 1 -type f -printf '%f %s bytes\n' | sort
       - run: python publish_results.py
       - name: Persistir relatórios e partições aprovadas
         run: |
@@ -84,12 +89,12 @@ jobs:
           fi
       - name: Sinalizar resultados não conciliados
         env:
-          REQUESTED: ${{ inputs.ano || 'todos' }}
+          REQUESTED: ${{ github.event_name == 'push' && 'reparo' || inputs.ano || 'todos' }}
         run: |
           python - <<'PY'
           import json,os
           from pathlib import Path
-          years=list(range(1994,2027,2)) if os.environ['REQUESTED']=='todos' else [int(os.environ['REQUESTED'])]
+          years=[1994,2022] if os.environ['REQUESTED']=='reparo' else list(range(1994,2027,2)) if os.environ['REQUESTED']=='todos' else [int(os.environ['REQUESTED'])]
           failures=[]
           for year in years:
               fresh=Path(f'reconciliation_results/manifest_{year}.json')
