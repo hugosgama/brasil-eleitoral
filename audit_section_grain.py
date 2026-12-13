@@ -4,6 +4,7 @@ from collections import Counter
 from pathlib import Path
 import duckdb
 from national_coverage import expected_ufs,YEARS
+from section_semantics import explain_zero_sections
 
 ROOT=Path(__file__).resolve().parent
 Z="ano eleicao turno cargo_id uf codigo_tse zona".split()
@@ -42,7 +43,7 @@ def run(data,out,years=YEARS,ufs=None):
                     try:
                         counts=dict(c.execute(f"SELECT status,COUNT(*) FROM ({query}) GROUP BY status").fetchall())
                         c.execute(f"COPY (SELECT * FROM ({query}) WHERE status<>'OK') TO ? (FORMAT CSV,HEADER)",[str(dest/f"{name}.csv")])
-                        status="OK" if counts and set(counts)=={"OK"} else "PENDENTE"
+                        status="OK_COM_EXCECOES" if counts.get("OK") and set(counts)<={"OK","SEM_VOTOS_DECLARADOS"} and counts.get("SEM_VOTOS_DECLARADOS") else "OK" if counts and set(counts)=={"OK"} else "PENDENTE"
                         checks.append(dict(teste=name,status=status,contagens=counts))
                     except Exception as e:
                         checks.append(dict(teste=name,status="ERRO_TECNICO",motivo=str(e)[:400]))
@@ -63,10 +64,10 @@ def run(data,out,years=YEARS,ufs=None):
                     raw_cols=["brancos","nulos_brutos","nominais_brutos","legenda_bruta"]
                     measure="+".join(raw_cols)
                     right=grouped(b,S,measure)
-                    compare("votos_brutos_vs_soma_categorias_secao",diff_sql(left,right,S))
+                    compare("votos_brutos_vs_soma_categorias_secao",explain_zero_sections(diff_sql(left,right,S),b,S,"SEM_VOTACAO"))
                     # Match section identities independently of totals and without forcing zero for absent files.
-                    compare("identidade_secao",diff_sql(f"SELECT DISTINCT {keys},1 n,1 present FROM {a}",
-                        f"SELECT DISTINCT {keys},1 n,1 present FROM {b}",S))
+                    compare("identidade_secao",explain_zero_sections(diff_sql(f"SELECT DISTINCT {keys},1 n,1 present FROM {a}",
+                        f"SELECT DISTINCT {keys},1 n,1 present FROM {b}",S),b,S,"SEM_VOTACAO"))
                 else:unavailable("votos_brutos_vs_soma_categorias_secao","Apuração ou votação por seção não publicada/aprovada")
                 if sec_ok and zone_ok:
                     a,b=relation([sec]),relation([zone])
@@ -85,7 +86,7 @@ def run(data,out,years=YEARS,ufs=None):
                     b=f"(SELECT * FROM read_csv({lit(profile)},header=true,all_varchar=true) WHERE uf={lit(uf)})"
                     compare("eleitores_local_vs_perfil_zona",diff_sql(grouped(a,k,"CAST(eleitores AS BIGINT)"),grouped(b,k,"CAST(eleitores AS BIGINT)"),k))
                 else:unavailable("eleitores_local_vs_perfil_zona","Cadastro local/perfil por zona não publicado")
-                status="OK_CONTROLES" if checks and all(x["status"]=="OK" for x in checks) else "PENDENTE"
+                status="OK_CONTROLES" if checks and all(x["status"] in ("OK","OK_COM_EXCECOES") for x in checks) else "PENDENTE"
                 report=dict(ano=year,uf=uf,status=status,componentes_origem=components,controles=checks,
                     observacao="Igualdade dos votos brutos por seção não certifica destinação judicial, votos válidos individuais ou identidade histórica. Categoria ausente permanece desconhecida. Diferenças de cobertura exigem verificar seções agregadas/não instaladas e leiaute da fonte.")
                 (dest/"manifest.json").write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")

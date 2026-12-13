@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['national_coverage.py','national_coverage.py','audit_section_grain.py','tests/test_section_grain.py','.github/workflows/section_grain.yml']
+    paths: ['section_semantics.py','national_coverage.py','national_coverage.py','audit_section_grain.py','tests/test_section_grain.py','.github/workflows/section_grain.yml']
 permissions:
   contents: read
 jobs:

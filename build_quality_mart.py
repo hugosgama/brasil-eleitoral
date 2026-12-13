@@ -4,6 +4,7 @@ from pathlib import Path
 import duckdb
 from national_coverage import GROUPS,YEARS,COMPONENTS,expected_ufs
 from audit_section_grain import grouped,diff_sql,relation
+from section_semantics import explain_zero_sections
 ROOT=Path(__file__).resolve().parent
 Z="ano eleicao turno cargo_id uf codigo_tse zona".split()
 S=Z+["secao"]
@@ -30,7 +31,8 @@ STATUS=[
  ("ERRO_TECNICO","Falha de processamento"),("NAO_APLICAVEL","Fora do universo"),
  ("SEM_VOTACAO","Chave somente na referência"),("SEM_APURACAO","Chave somente no observado"),
  ("MEDIDA_AUSENTE","Medida nula/desconhecida"),("CHAVE_DUPLICADA","Mais de um registro na chave"),
- ("CHAVE_INVALIDA","Chave nula ou vazia"),("PENDENTE","Controle requer investigação")]
+ ("CHAVE_INVALIDA","Chave nula ou vazia"),("PENDENTE","Controle requer investigação"),
+ ("SEM_VOTOS_DECLARADOS","Sem linha de votação e apuração com comparecimento e categorias brutas explicitamente zero"),("OK_COM_EXCECOES","Comparação aprovada com exceções de ausência documentadas")]
 KEYS=dict(apuracao_zona=Z,candidatos_zona=Z+["candidato_id"],partidos_zona=Z+["numero_partido"],apuracao_secao=S,votos_secao_brutos=S+["numero"])
 KEY_RULES=dict(zip(COMPONENTS,[x[0] for x in RULES[:5]]))
 def lit(x):return "'"+str(x).replace("'","''")+"'"
@@ -59,15 +61,15 @@ def control(c,year,uf,rule,query=None,keys=(),evidence="",reason=""):
     try:
         c.execute("CREATE OR REPLACE TEMP TABLE dq_check AS "+query)
         counts=dict(c.execute("SELECT status,COUNT(*) FROM dq_check GROUP BY status").fetchall())
-        total=sum(counts.values());ok=counts.get("OK",0);missing=sum(counts.get(k,0) for k in ("SEM_VOTACAO","SEM_APURACAO","MEDIDA_AUSENTE"))
+        total=sum(counts.values());explained=counts.get("SEM_VOTOS_DECLARADOS",0);matched=counts.get("OK",0);ok=matched+explained;missing=sum(counts.get(k,0) for k in ("SEM_VOTACAO","SEM_APURACAO","MEDIDA_AUSENTE"))
         bad=total-ok-missing
-        status="SEM_DADOS" if not total else "OK" if total==ok else "DIVERGENTE"
+        status="SEM_DADOS" if not total or not matched and total==explained else "OK_COM_EXCECOES" if total==ok and explained else "OK" if total==ok else "DIVERGENTE"
         key_json="CAST(to_json(struct_pack("+",".join(f"{k}:={k}" for k in keys)+")) AS VARCHAR)"
         c.execute(f"""INSERT INTO governanca.fato_ocorrencia
             SELECT ?,?,?,{key_json},status,CAST(observado AS HUGEINT),CAST(referencia AS HUGEINT),
                    CAST(observado AS HUGEINT)-CAST(referencia AS HUGEINT),?
             FROM dq_check WHERE status<>'OK'""",[year,uf,rule,evidence])
-        c.execute("INSERT INTO governanca.fato_execucao_regra VALUES (?,?,?,?,?,?,?,?,?)",[year,uf,rule,status,total,ok,bad,missing,None])
+        c.execute("INSERT INTO governanca.fato_execucao_regra VALUES (?,?,?,?,?,?,?,?,?)",[year,uf,rule,status,total,ok,bad,missing,f"{explained} chaves sem votos declarados; observado permanece nulo" if explained else None])
     except Exception as e:
         c.execute("INSERT INTO governanca.fato_execucao_regra VALUES (?,?,?,'ERRO_TECNICO',NULL,NULL,NULL,NULL,?)",[year,uf,rule,str(e)[:500]])
     finally:c.execute("DROP TABLE IF EXISTS dq_check")
@@ -129,7 +131,9 @@ def run(data,out,years=YEARS,ufs=None,strict=False):
                     control(c,y,u,rule,key_query(rel,k) if rel else None,k,str(mf.relative_to(data)),"Componente não publicado/aprovado")
                 def cmp(rule,left,right,k,lm,rm,zero=False,where=None):
                     if left and right and where:left=f"(SELECT * FROM {left} WHERE {where})";right=f"(SELECT * FROM {right} WHERE {where})"
-                    control(c,y,u,rule,compare_query(left,right,k,lm,rm,zero) if left and right else None,k,str(mf.relative_to(data)),"Componente não publicado/aprovado")
+                    query=compare_query(left,right,k,lm,rm,zero) if left and right else None
+                    if query and rule=="votos_brutos_secao":query=explain_zero_sections(query,right,k,"SEM_VOTACAO")
+                    control(c,y,u,rule,query,k,str(mf.relative_to(data)),"Componente não publicado/aprovado")
                 cand=rels.get("candidatos_zona");party=rels.get("partidos_zona");raw=rels.get("votos_secao_brutos");sec=rels.get("apuracao_secao")
                 cmp("nominais_candidato_zona",cand,z,Z,"votos","nominais_validos",True)
                 cmp("nominais_partido_zona",party,z,Z,"nominais_validos","nominais_validos",True,P)
@@ -146,7 +150,7 @@ def run(data,out,years=YEARS,ufs=None,strict=False):
                 print(y,u,flush=True)
         # Aggregates use rule counts, not a weighted mix of electoral measures.
         c.execute("""CREATE TABLE gold.agg_qualidade_ano_uf AS SELECT ano,uf,COUNT(*) regras,
-        COUNT(*) FILTER(WHERE status='OK') aprovadas,COUNT(*) FILTER(WHERE status='DIVERGENTE') divergentes,
+        COUNT(*) FILTER(WHERE status IN ('OK','OK_COM_EXCECOES')) aprovadas,COUNT(*) FILTER(WHERE status='OK_COM_EXCECOES') aprovadas_com_excecoes,COUNT(*) FILTER(WHERE status='DIVERGENTE') divergentes,
         COUNT(*) FILTER(WHERE status='SEM_REFERENCIA') sem_referencia,COUNT(*) FILTER(WHERE status='ERRO_TECNICO') erros_tecnicos,
         COUNT(*) FILTER(WHERE status='SEM_DADOS') sem_dados FROM governanca.fato_execucao_regra GROUP BY ano,uf""")
         c.execute("""CREATE TABLE gold.agg_cobertura_ano AS SELECT ano,componente,COUNT(*) FILTER(WHERE aplicavel) esperados,
@@ -158,7 +162,7 @@ def run(data,out,years=YEARS,ufs=None,strict=False):
         WHEN f.status='SEM_REFERENCIA' THEN 'Obter fonte e validar cobertura'
         WHEN f.status='SEM_DADOS' THEN 'Verificar universo e chaves'
         ELSE 'Investigar chave e fonte; sem imputação' END acao
-        FROM governanca.fato_execucao_regra f JOIN governanca.dim_regra r USING(regra) WHERE f.status<>'OK'""")
+        FROM governanca.fato_execucao_regra f JOIN governanca.dim_regra r USING(regra) WHERE f.status NOT IN ('OK','OK_COM_EXCECOES')""")
         tables=c.execute("SELECT table_schema,table_name FROM information_schema.tables WHERE table_schema IN ('silver','gold','governanca') ORDER BY 1,2").fetchall()
         counts={}
         for layer,table in tables:
@@ -167,7 +171,7 @@ def run(data,out,years=YEARS,ufs=None,strict=False):
             c.execute(f"COPY (SELECT * FROM {name}) TO ? (FORMAT PARQUET,COMPRESSION ZSTD)",[str(dest/(table+".parquet"))])
             if layer=="gold":c.execute(f"COPY (SELECT * FROM {name}) TO ? (FORMAT CSV,HEADER)",[str(dest/(table+".csv"))])
         stats=dict(c.execute("SELECT status,COUNT(*) FROM governanca.fato_execucao_regra GROUP BY status").fetchall())
-    result=dict(status="OK_CONTROLES" if stats and set(stats)=={"OK"} else "PENDENTE",regras_por_status=stats,tabelas=counts,
+    result=dict(status="OK_CONTROLES" if stats and set(stats)<={"OK","OK_COM_EXCECOES"} else "PENDENTE",regras_por_status=stats,tabelas=counts,
         observacao="Escopo doméstico 2018–2026; demais relatórios históricos e perfil são referências completas, não filtrados por --ano. Sem modificação dos fatos oficiais. Diagnóstico bruto não certifica votos válidos por seção.")
     (out/"manifest.json").write_text(json.dumps(result,ensure_ascii=False,indent=2),encoding="utf-8")
     print(json.dumps(result,ensure_ascii=False),flush=True)

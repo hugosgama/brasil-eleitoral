@@ -8,7 +8,7 @@ on:
         required: true
   push:
     branches: [main]
-    paths: [build_explorer_detail.py, .github/workflows/explorer_detail.yml]
+    paths: [build_explorer_detail.py, publish_detail_guard.py, .github/workflows/explorer_detail.yml]
 permissions:
   contents: read
 concurrency:
@@ -68,8 +68,8 @@ jobs:
               m=json.loads(p.read_text()); y=str(m['ano']); u=m['uf']
               assert y in ('2018','2020','2022','2024','2026') and len(u)==2 and u.isupper() and u.isalpha()
               dest=pathlib.Path('public_data/explorer_detail')/y/u
-              shutil.rmtree(dest,ignore_errors=True)
-              shutil.copytree(p.parent,dest)
+              from publish_detail_guard import publish
+              publish(p.parent,dest)
           PY
             git add public_data/explorer_detail
             if git diff --cached --quiet; then exit 0; fi

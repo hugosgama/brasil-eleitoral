@@ -6,6 +6,7 @@ import duckdb
 from national_coverage import YEARS,expected_ufs,COMPONENTS,GROUPS
 from audit_section_grain import columns,measure_available
 from party_identity import equivalent_sql
+from section_semantics import explain_zero_sections
 
 ROOT=Path(__file__).resolve().parent
 K="ano eleicao turno cargo_id uf".split()
@@ -109,10 +110,13 @@ def run(data,out,year,ufs=None):
                     tests.append((year,uf,test,"SEM_COMPONENTE_APROVADO",None));return None
                 name="tmp_control"
                 try:
-                    table(c,name,compare(left,right,keys,test,ul,ur,test in ("nominais_candidato_zona","nominais_partido_zona","legenda_partido_zona")))
+                    query=compare(left,right,keys,test,ul,ur,test in ("nominais_candidato_zona","nominais_partido_zona","legenda_partido_zona"))
+                    if test in ("brutos_vs_categorias_secao","identidade_secao_cargo") and sec:
+                        query=explain_zero_sections(query,sec,keys,"SEM_OBSERVADO")
+                    table(c,name,query)
                     n=c.execute("SELECT COUNT(*) FROM tmp_control").fetchone()[0]
-                    bad=c.execute("SELECT COUNT(*) FROM tmp_control WHERE status<>'OK'").fetchone()[0]
-                    tests.append((year,uf,test,"SEM_CHAVES" if not n else "DIVERGENTE" if bad else "OK",n))
+                    bad,explained,matched=c.execute("SELECT COUNT(*) FILTER(WHERE status NOT IN ('OK','SEM_VOTOS_DECLARADOS')),COUNT(*) FILTER(WHERE status='SEM_VOTOS_DECLARADOS'),COUNT(*) FILTER(WHERE status='OK') FROM tmp_control").fetchone()
+                    tests.append((year,uf,test,"SEM_CHAVES" if not n or not matched and not bad else "DIVERGENTE" if bad else "OK_COM_EXCECOES" if explained else "OK",n))
                     return "SELECT * FROM tmp_control"
                 except Exception as e:
                     tests.append((year,uf,test,"ERRO_TECNICO",None));errors.append(test+": "+str(e)[:350]);return None
@@ -199,7 +203,7 @@ def run(data,out,year,ufs=None):
     counts=Counter(t[3] for r in reports for t in r["testes"])
     errors=sum(len(r["erros"]) for r in reports)
     manifest=dict(ano=year,ufs=selected,ufs_esperadas=expected,recorte_completo=set(selected)==set(expected),testes_por_status=dict(counts),
-                  erros_tecnicos=errors,status="ERRO_TECNICO" if errors else "PENDENTE" if not counts or set(counts)!={"OK"} or any(x[-1]!="DISPONIVEL" for x in coverage) else "OK_CONTROLES_EXECUTADOS",
+                  erros_tecnicos=errors,status="ERRO_TECNICO" if errors else "PENDENTE" if not counts or not set(counts)<={"OK","OK_COM_EXCECOES"} or any(x[-1]!="DISPONIVEL" for x in coverage) else "OK_CONTROLES_EXECUTADOS",
                   observacao="Não certifica votos individuais, histórico pessoal ou comparações não disponíveis. Contagens de chaves não são contagens de eleitores.",relatorios=reports)
     (out/"manifest.json").write_text(json.dumps(manifest,ensure_ascii=False,indent=2),encoding="utf-8")
     print(json.dumps({k:v for k,v in manifest.items() if k!="relatorios"},ensure_ascii=False),flush=True)

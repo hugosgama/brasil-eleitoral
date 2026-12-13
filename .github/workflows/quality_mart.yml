@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['build_quality_mart.py','sql/quality_mart.sql','tests/test_quality_mart.py','national_coverage.py','audit_section_grain.py','.github/workflows/quality_mart.yml']
+    paths: ['section_semantics.py','build_quality_mart.py','sql/quality_mart.sql','tests/test_quality_mart.py','national_coverage.py','audit_section_grain.py','.github/workflows/quality_mart.yml']
 permissions:
   contents: read
 jobs:

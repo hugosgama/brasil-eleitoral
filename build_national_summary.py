@@ -5,6 +5,7 @@ import pandas as pd
 import duckdb
 from build_results import MEAS
 from national_detail_batch import GROUPS,expected
+from publish_detail_guard import valid_files
 ROOT=Path(__file__).resolve().parent
 DATA=ROOT/'public_data'
 OUT=DATA/'national_detail'
@@ -15,8 +16,7 @@ def available(root,name):
     if not p.exists():return False
     m=json.loads(p.read_text())
     if not m.get('componentes',{}).get(name,{}).get('status','').startswith('OK'):return False
-    f=root/COMP[name]
-    return f.exists() or (name=='votos_secao_brutos' and any((root/'votos_secao_brutos').glob('zona_*.parquet')))
+    return valid_files(root,name)
 def aggregate(paths,keys,measures,out):
     with duckdb.connect() as c:
         c.execute('CREATE VIEW source AS SELECT * FROM read_parquet('+str([str(p) for p in paths])+')')

@@ -1,5 +1,6 @@
 """Inventário de cabeçalhos originais TSE, sem publicar linhas individuais."""
 import argparse,csv,io,json,zipfile
+from urllib.error import HTTPError,URLError
 from pathlib import Path
 import pipeline as p
 ROOT=Path(__file__).resolve().parent
@@ -27,7 +28,9 @@ def run(year,out):
                         fields=[x.strip().replace("ï»¿","") for x in next(csv.reader(text,delimiter=";"),[])]
                     r["arquivos"].append(dict(arquivo=member,colunas=fields,header_valido=bool(fields) and len(fields)==len(set(fields)) and all(fields)))
             r["status"]="INVENTARIADO" if r["arquivos"] and all(x["header_valido"] for x in r["arquivos"]) else "DIVERGENTE"
-        except Exception as exc:r.update(status="ERRO_TECNICO",tipo=type(exc).__name__)
+        except HTTPError as exc:r.update(status="FONTE_HTTP_INDISPONIVEL",tipo=type(exc).__name__,http_status=exc.code,motivo=str(exc)[:300])
+        except URLError as exc:r.update(status="FONTE_REDE_INDISPONIVEL",tipo=type(exc).__name__,motivo=str(exc)[:300])
+        except Exception as exc:r.update(status="ERRO_TECNICO",tipo=type(exc).__name__,motivo=str(exc)[:300])
         results.append(r);print(year,key,r["status"],flush=True)
         (out/f"fontes_{year}.json").write_text(json.dumps(results,ensure_ascii=False,indent=2),encoding="utf-8")
         # Bronze is temporary in this runner; free large ZIPs after recording evidence.

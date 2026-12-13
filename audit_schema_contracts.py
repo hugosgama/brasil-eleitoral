@@ -7,6 +7,7 @@ import duckdb
 import pyarrow.parquet as pq
 from audit_project import run as release_audit
 from party_identity import equivalent_sql
+from schema_evidence import validate as validate_evidence,drift_compatible,VERSION as EVIDENCE_VERSION
 
 ROOT=Path(__file__).resolve().parent
 K="ano eleicao turno cargo_id uf".split()
@@ -83,7 +84,7 @@ def readrel(p):
             "read_csv("+lit(p)+",header=true,all_varchar=true,auto_detect=true,sample_size=-1)")
 def inspect(c,p,rel):
     r={"arquivo":str(rel),"familia":family(rel),"formato":p.suffix,"bytes":p.stat().st_size,"problemas":[]}
-    errors=r["problemas"]
+    errors=r["problemas"];obj=None
     if p.suffix==".parquet":
         pf=pq.ParquetFile(p)
         r["linhas"]=pf.metadata.num_rows
@@ -145,7 +146,10 @@ def inspect(c,p,rel):
                     if not re.match(r"^(u?int|double|float|decimal)",r["schema"][m]):
                         errors.append("TIPO_MEDIDA:"+m+":"+r["schema"][m])
         r["contrato"]=s
-    r["status"]="DIVERGENTE" if errors else "CONTRATO_OK" if s else "INVENTARIADO_SEM_CONTRATO"
+    ev=validate_evidence(r["familia"],r["schema"],obj)
+    if ev is not None:
+        errors.extend(ev);r["contrato_evidencia"]=EVIDENCE_VERSION
+    r["status"]="DIVERGENTE" if errors else "CONTRATO_OK" if s else "CONTRATO_EVIDENCIA_OK" if ev is not None else "INVENTARIADO_SEM_CONTRATO"
     r["fingerprint"]=hashlib.sha256(json.dumps(r["schema"],sort_keys=True).encode()).hexdigest()
     return r
 
@@ -207,7 +211,7 @@ def reconcile(c,data):
         else:checks.append(dict(teste="cadastro_vs_resumo",status="SEM_REFERENCIA",ano=year))
     return checks
 def run(data,out):
-    out.mkdir(parents=True,exist_ok=True);rows=[];drift=defaultdict(Counter)
+    out.mkdir(parents=True,exist_ok=True);rows=[];drift=defaultdict(Counter);schemas=defaultdict(dict)
     with duckdb.connect() as c:
         c.execute("SET memory_limit='2GB'");c.execute("SET threads=2")
         for p in sorted(data.rglob("*")):
@@ -216,18 +220,21 @@ def run(data,out):
             try:r=inspect(c,p,rel)
             except Exception as exc:r=dict(arquivo=str(rel),familia=family(rel),status="ERRO_TECNICO",problemas=[type(exc).__name__])
             rows.append(r)
-            if "fingerprint" in r:drift[r["familia"]][r["fingerprint"]]+=1
+            if "fingerprint" in r:
+                drift[r["familia"]][r["fingerprint"]]+=1
+                schemas[r["familia"]][r["fingerprint"]]=r["schema"]
         checks=reconcile(c,data)
-    groups=[dict(familia=f,variantes=dict(v)) for f,v in sorted(drift.items()) if len(v)>1]
+    groups=[dict(familia=f,variantes=dict(v),status="VARIANTES_VERSIONADAS" if drift_compatible(f,list(schemas[f].values())) else "DRIFT_NAO_VERSIONADO") for f,v in sorted(drift.items()) if len(v)>1]
+    incompatible=sum(x["status"]=="DRIFT_NAO_VERSIONADO" for x in groups)
     # Variants are reported, not declared equivalent; absent contracts are not approved.
     (out/"inventario.json").write_text(json.dumps(rows,ensure_ascii=False,indent=2),encoding="utf-8")
     (out/"variantes_schema.json").write_text(json.dumps(groups,ensure_ascii=False,indent=2),encoding="utf-8")
     (out/"conciliacao.json").write_text(json.dumps(checks,ensure_ascii=False,indent=2),encoding="utf-8")
     statuses=Counter(r["status"] for r in rows); cs=Counter(r["status"] for r in checks)
     report=dict(verificado_em=datetime.now(timezone.utc).isoformat(),arquivos=len(rows),status_arquivos=dict(statuses),
-       familias=len(drift),familias_com_variantes=len(groups),conciliacao=dict(cs),
-       status="OK" if rows and not groups and set(statuses)=={"CONTRATO_OK"} and set(cs)=={"OK"} else "PENDENTE",
-       observacao="Inventário de snapshots, não de todos os recursos remotos catalogados; contratos não definidos permanecem pendentes. Não altera nem publica fatos eleitorais.")
+       familias=len(drift),familias_com_variantes=len(groups),variantes_incompativeis=incompatible,conciliacao=dict(cs),
+       status="OK" if rows and not incompatible and set(statuses)<={"CONTRATO_OK","CONTRATO_EVIDENCIA_OK"} and set(cs)=={"OK"} else "PENDENTE",
+       observacao="Inventário de snapshots, não de todos os recursos remotos catalogados; contratos de evidência validam estrutura, não aprovam dados de origem. Contratos não definidos e drift não versionado permanecem pendentes. Não altera nem publica fatos eleitorais.")
     (out/"manifest.json").write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
     print(report,flush=True)
     return report
