@@ -1,0 +1,53 @@
+name: Diagnóstico das chaves divergentes (somente leitura)
+on:
+  workflow_dispatch:
+  push:
+    branches: ['diag/**']
+    paths: [diagnose_detail_keys.py, .github/workflows/diagnose_detail.yml]
+permissions:
+  contents: read
+jobs:
+  diagnose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        case: ['2018 AM', '2018 MT']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install 'duckdb>=1.2,<2' 'pandas>=2.2,<3' pyarrow
+      - name: Diagnosticar
+        run: |
+          set -- ${{ matrix.case }}
+          echo "ANO=$1" >> "$GITHUB_ENV"; echo "UF=$2" >> "$GITHUB_ENV"
+          mkdir -p "diag/$1/$2"; ANO=$1 UF=$2 FOCO=1 python diagnose_detail_keys.py | tee "diag/$1/$2/explicacao.txt"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: diag-${{ env.ANO }}-${{ env.UF }}
+          path: diag/
+          retention-days: 14
+  validate:
+    # Reconstrói recortes no runner e imprime o manifesto; não publica nem altera public_data.
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        case: ['2018 AM', '2022 AM']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install 'duckdb>=1.2,<2' 'pandas>=2.2,<3' pyarrow
+      - name: Reconstruir e conferir
+        run: |
+          set -- ${{ matrix.case }}
+          python build_explorer_detail.py --ano "$1" --uf "$2" --out "/tmp/val/$1/$2" > /tmp/build.log 2>&1 || true
+          tail -5 /tmp/build.log
+          python -c "import json,sys;m=json.load(open('/tmp/val/$1/$2/manifest.json'));print('MANIFESTO',json.dumps({k:{x:v.get(x) for x in ('status','divergencias','representacao','divergencias_padrao','chaves_partido_repetidas','secoes_nao_instaladas_conciliadas') if x in v} for k,v in m['componentes'].items()},ensure_ascii=False))"
