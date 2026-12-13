@@ -4,6 +4,7 @@ from pathlib import Path
 import pandas as pd
 import altair as alt
 import streamlit as st
+from charts import show,ranked_bars,status_bar,PRIMARY,ACCENT,PALETTE,table
 from integrated_explorer import integrated
 
 ROOT=Path(__file__).resolve().parent
@@ -20,7 +21,7 @@ UF={
  '52':('GO','Goiás','Centro-Oeste'),'53':('DF','Distrito Federal','Centro-Oeste')}
 UF_NAME={v[0]:v[1] for v in UF.values()}|{'ZZ':'Exterior'}
 DIM={'Gênero':'genero','Faixa etária':'idade','Escolaridade':'escolaridade','Raça/cor':'raca'}
-COLORS=['#087F8C','#C68B32','#65758B','#3F8060','#806AA3']
+COLORS=PALETTE
 st.markdown("""<style>
 .block-container {max-width: 1440px; padding-top: 2.1rem; padding-bottom: 3rem}
 [data-testid="stSidebar"] {border-right:1px solid rgba(120,130,145,.22)}
@@ -48,20 +49,10 @@ def fmt(n): return '—' if pd.isna(n) else f'{int(n):,}'.replace(',','.')
 def pct(n): return '—' if pd.isna(n) else f'{n:.2f}%'.replace('.',',')
 def csv_table(d,key):
     with st.expander('Ver tabela e exportar CSV'):
-        st.dataframe(d,hide_index=True,use_container_width=True)
+        table(d,hide_index=True,width='stretch')
         st.download_button('Baixar CSV do recorte',d.to_csv(index=False).encode('utf-8-sig'),key+'.csv',key=key)
-def bars(d,label,value,axis_title,limit=None,color=COLORS[0]):
-    if d.empty: return
-    total=len(d)
-    d=d.sort_values(value,ascending=False,na_position='last')
-    if limit: d=d.head(limit)
-    if limit and total>limit: st.caption(f'Exibindo {len(d)} de {total} categorias; a tabela inclui o recorte completo.')
-    c=alt.Chart(d).mark_bar(color=color,cornerRadiusEnd=4).encode(
-        y=alt.Y(label+':N',sort='-x',title=None,axis=alt.Axis(labelLimit=200)),
-        x=alt.X(value+':Q',title=axis_title,axis=alt.Axis(format='~s',grid=True)),
-        tooltip=[alt.Tooltip(label+':N',title='Categoria'),alt.Tooltip(value+':Q',title=axis_title,format=',.2f' if 'percent' in value or 'pct' in value else ',.0f')]
-    ).properties(height=max(160,min(640,28*len(d)+30)))
-    st.altair_chart(c,use_container_width=True)
+def bars(d,label,value,axis_title,limit=None,color=PRIMARY):
+    ranked_bars(d,label,value,axis_title,limit=limit,color=color,value_format=',.2f' if 'percent' in value or 'pct' in value else ',.0f')
 def state_population(pop):
     if pop.empty: return pop
     d=pop.copy()
@@ -140,11 +131,11 @@ if not coverage.empty:
 
 if page=='Visão geral':
     def open_explorer(): st.session_state.nav_page='Exploração integrada'
-    st.button('Explorar dados por território',on_click=open_explorer,key='open_explorer',type='primary',use_container_width=True)
+    st.button('Explorar dados por território',on_click=open_explorer,key='open_explorer',type='primary',width='stretch')
     def open_results():st.session_state.nav_page='Resultados eleitorais'
-    st.button('Ver apuração, candidatos e partidos',on_click=open_results,key='open_results',use_container_width=True)
+    st.button('Ver apuração, candidatos e partidos',on_click=open_results,key='open_results',width='stretch')
     st.caption('A visão geral é nacional. Para KPIs filtrados por município ou zona, use a exploração integrada; o recorte é preservado ao retornar.')
-    st.subheader('01  |  Evolução do eleitorado')
+    st.subheader('Evolução do eleitorado')
     if series.empty: st.warning('Série nacional indisponível.')
     else:
         left,right=st.columns(2)
@@ -157,15 +148,18 @@ if page=='Visão geral':
         cols=st.columns(3)
         cols[0].metric('Eleitores aptos',fmt(row.eleitores))
         cols[1].metric('Variação em quatro anos',pct((row.eleitores/prev.iloc[0].eleitores-1)*100) if not prev.empty and prev.iloc[0].eleitores>0 else '—')
-        cols[2].metric('Eleições na série',str(len(filtered)))
+        cols[2].metric('Eleições na série',f'{len(filtered)} ({int(filtered.ano.min())}–{int(filtered.ano.max())})')
         st.caption('Variação calculada somente entre eleições do mesmo tipo, com quatro anos de intervalo.')
-        c=alt.Chart(filtered).mark_bar(cornerRadiusEnd=5).encode(
-            x=alt.X('ano:O',title='Ano eleitoral'),y=alt.Y('eleitores:Q',title='Eleitores aptos',axis=alt.Axis(format='~s')),
-            color=alt.Color('tipo:N',title='Tipo',scale=alt.Scale(domain=['Geral','Municipal'],range=COLORS[:2])),
-            opacity=alt.condition(alt.datum.ano==ano,alt.value(1),alt.value(.64)),
-            tooltip=[alt.Tooltip('ano:O',title='Ano'),alt.Tooltip('tipo:N',title='Eleição'),alt.Tooltip('eleitores:Q',title='Aptos',format=',.0f')]
-        ).properties(height=320)
-        st.altair_chart(c,use_container_width=True)
+        f=filtered.copy();f['ano_txt']=f.ano.astype(int).astype(str);f['rotulo']=(f.eleitores/1e6).map(lambda x:f'{x:.1f} mi'.replace('.',','))
+        base=alt.Chart(f).encode(
+            x=alt.X('ano_txt:O',title=None,axis=alt.Axis(labelAngle=0)),
+            y=alt.Y('eleitores:Q',title='Eleitores aptos (milhões)',axis=alt.Axis(tickCount=5,labelExpr="format(datum.value/1e6,',.0f')"),scale=alt.Scale(zero=True)),
+            tooltip=[alt.Tooltip('ano:O',title='Ano'),alt.Tooltip('tipo:N',title='Eleição'),alt.Tooltip('eleitores:Q',title='Aptos',format=',.0f')])
+        c=base.mark_bar(cornerRadiusTopLeft=4,cornerRadiusTopRight=4,width={'band':.62}).encode(
+            color=alt.Color('tipo:N',title=None,scale=alt.Scale(domain=['Geral','Municipal'],range=[PRIMARY,ACCENT]),legend=alt.Legend(orient='top',direction='horizontal',title=None)),
+            opacity=alt.condition(alt.datum.ano==ano,alt.value(1),alt.value(.55)))
+        t=base.mark_text(dy=-8,fontWeight=600,color='#334155').encode(text='rotulo:N')
+        show((c+t).properties(height=320))
         st.caption('Série nacional de referência do TSE; não representa aprovação dos microdados de votação. Eleições gerais e municipais têm universos distintos.')
         st.markdown(f'[Publicação de referência de {ano}]({row.fonte_url})')
         csv_table(filtered,'eleitorado_nacional')
@@ -190,16 +184,19 @@ if page=='Visão geral':
             names={'OK':'Aprovado','DIVERGENTE':'Divergências','ERRO_TECNICO':'Erro técnico','MEDIDA_NAO_COMPARAVEL':'Medida não comparável','SEM_RELATORIO':'Sem relatório'}
             count['situação']=count.status.map(names).fillna(count.status)
             st.markdown('**Situação dos anos na matriz de votação**')
-            st.altair_chart(alt.Chart(count).mark_bar(cornerRadiusEnd=4).encode(y=alt.Y('situação:N',sort='-x',title=None),x=alt.X('anos:Q',title='Anos',axis=alt.Axis(tickMinStep=1)),color=alt.Color('status:N',legend=None,scale=alt.Scale(domain=['OK','DIVERGENTE','ERRO_TECNICO','MEDIDA_NAO_COMPARAVEL','SEM_RELATORIO'],range=['#087F8C','#D19A3F','#B85C55','#8796AE','#CBD5E1'])),tooltip=['situação:N','anos:Q']).properties(height=175),use_container_width=True)
+            status_bar(count,label='situação',value='anos',title='Anos')
         q=history[history.ano>=1994]
         if 'percentual_conciliado' in q:
             plot=q.dropna(subset=['percentual_conciliado'])
             if not plot.empty:
-                st.altair_chart(alt.Chart(plot).mark_bar(cornerRadiusEnd=3).encode(
-                    x=alt.X('ano:O',title='Ano'),y=alt.Y('percentual_conciliado:Q',title='Chaves nominais conciliadas (%)',scale=alt.Scale(domain=[0,100])),
-                    color=alt.Color('status:N',title='Status integral',scale=alt.Scale(domain=['OK','DIVERGENTE','ERRO_TECNICO'],range=['#087F8C','#C68B32','#65758B'])),
-                    tooltip=['ano:O','status:N',alt.Tooltip('percentual_conciliado:Q',format='.4f'),'divergencias_nominais:Q','divergencias_comparecimento:Q']
-                ).properties(height=220),use_container_width=True)
+                plot=plot.assign(ano_txt=plot.ano.astype(int).astype(str),situacao=plot.status.map({'OK':'Aprovado','DIVERGENTE':'Divergências','ERRO_TECNICO':'Erro técnico','MEDIDA_NAO_COMPARAVEL':'Medida não comparável'}).fillna(plot.status))
+                st.markdown('**Conciliação nominal por ano** — % de chaves município/eleição/cargo/turno')
+                base=alt.Chart(plot).encode(x=alt.X('ano_txt:O',title=None,axis=alt.Axis(labelAngle=0)),
+                    y=alt.Y('percentual_conciliado:Q',title='Chaves conciliadas (%)',scale=alt.Scale(domain=[0,100])),
+                    tooltip=[alt.Tooltip('ano:O',title='Ano'),alt.Tooltip('status:N',title='Status'),alt.Tooltip('percentual_conciliado:Q',title='Conciliado (%)',format='.4f'),alt.Tooltip('divergencias_nominais:Q',title='Divergências nominais',format=',.0f'),alt.Tooltip('divergencias_comparecimento:Q',title='Divergências de comparecimento',format=',.0f')])
+                cols_=base.mark_bar(cornerRadiusTopLeft=3,cornerRadiusTopRight=3,width={'band':.6}).encode(color=alt.Color('situacao:N',title=None,scale=alt.Scale(domain=['Aprovado','Divergências','Erro técnico','Medida não comparável'],range=['#087F8C','#C68B32','#B85C55','#8796AE']),legend=alt.Legend(orient='top',direction='horizontal',title=None)))
+                rule=alt.Chart(pd.DataFrame({'y':[100]})).mark_rule(strokeDash=[4,4],color='#94A3B8').encode(y='y:Q')
+                show((cols_+rule).properties(height=240))
         csv_table(history,'cobertura_historica_completa')
 
 
@@ -234,7 +231,8 @@ elif page=='Acervo histórico':
         b.metric('Primeiro ano catalogado',str(h.ano.min()))
         c.metric('Recursos catalogados',fmt(len(resources)))
         st.caption('O inventário principal contém resultados, eleitorado e candidaturas. Ausência de ano não significa ausência de eleição.')
-        st.altair_chart(alt.Chart(h).mark_bar(color='#087F8C').encode(x=alt.X('ano:O',title='Ano'),y=alt.Y('resultados:Q',title='Recursos de resultados'),tooltip=['ano:O','resultados:Q']),use_container_width=True)
+        hh=h.assign(ano_txt=h.ano.astype(int).astype(str))
+        show(alt.Chart(hh).mark_bar(color=PRIMARY,cornerRadiusTopLeft=2,cornerRadiusTopRight=2).encode(x=alt.X('ano_txt:O',title=None,axis=alt.Axis(labelAngle=-45)),y=alt.Y('resultados:Q',title='Recursos de resultados',axis=alt.Axis(tickMinStep=1)),tooltip=[alt.Tooltip('ano:O',title='Ano'),alt.Tooltip('resultados:Q',title='Recursos')]).properties(height=260))
         if not archive.empty:
             c,d=st.columns(2)
             c.metric('ZIPs históricos íntegros',fmt(archive.status.eq('BRONZE_VALIDADA').sum()))
@@ -249,7 +247,7 @@ elif page=='Acervo histórico':
             st.caption(f"Conciliação da votação: {r.status} | Resultado publicado: {'sim' if r.resultados_publicados else 'não'} | Perfil publicado: {'sim' if r.perfil_publicado else 'não'}")
         group=st.selectbox('Tipo de base',['Todos']+sorted(q.grupo.unique()),key='history_group')
         if group!='Todos': q=q[q.grupo==group]
-        st.dataframe(q[['recurso','formato','url','pagina','atualizado']],hide_index=True,use_container_width=True,column_config={'url':st.column_config.LinkColumn('Arquivo original'),'pagina':st.column_config.LinkColumn('Página oficial')})
+        table(q[['recurso','formato','url','pagina','atualizado']],hide_index=True,width='stretch',column_config={'url':st.column_config.LinkColumn('Arquivo original'),'pagina':st.column_config.LinkColumn('Página oficial')})
         csv_table(q,'catalogo_historico')
         if year<1994: st.caption('Arquivos históricos por UF; leiaute legado e divisões territoriais próprias da época.')
         if year in (1994,1996,1998): st.warning('TSE informa lacunas nos resultados deste período. A fonte não deve ser tratada como integral.')
@@ -262,156 +260,163 @@ elif page=='Acervo histórico':
     st.caption('1992 e demais anos ausentes do catálogo principal precisam de fontes complementares; não preencher lacunas com dados de outra eleição.')
 
 else:
-    st.subheader('05  |  Transparência e qualidade')
-    st.write('Os painéis utilizam exclusivamente dados agregados publicados. Arquivos brutos permanecem fora da interface pública.')
-    status=pd.DataFrame([
-        ['TSE · Série nacional','Disponível' if not series.empty else 'Pendente','Totais por eleição'],
-        ['TSE · Perfil por UF','Disponível' if not profile.empty else 'Pendente','Reconciliação obrigatória'],
-        ['TSE · Resultados eleitorais','Disponível' if any((ROOT/'public_data'/'results').glob('votos_uf_*.parquet')) else 'Pendente','Votação e apuração por cargo/turno'],
-        ['IBGE · Malhas 2022','Disponível' if (ROOT/'public_data'/'maps'/'manifest.json').exists() else 'Pendente','Polígonos simplificados'],
-        ['IBGE · Censo 2022','Disponível' if not population.empty else 'Pendente','População residente'],
-        ['FGV CPDOC','Pendente','Importação histórica'],
-        ['Base dos Dados','Comparação publicada' if (ROOT/'public_data/basedosdados/summary.csv').exists() else 'Aguardando exportação BigQuery','Validação cruzada por município, eleição, turno e cargo'],
-        ['IPP / Data Rio','Pendente','AP, RA, bairros e locais de votação'],
-        ['dados.gov.br','Catálogo de referências disponível','Metadados; recursos não equivalem a fatos conciliados'],
-    ],columns=['Fonte','Situação','Cobertura'])
-    st.dataframe(status,hide_index=True,use_container_width=True)
-    if not coverage.empty: csv_table(coverage,'manifesto_cargas')
-    st.markdown('**Portal Brasileiro de Dados Abertos — dados.gov.br**')
-    st.markdown('[Portal oficial](https://dados.gov.br/home) · [API oficial](https://dados.gov.br/v3/api-docs)')
-    st.caption('Catálogo complementar de descoberta e rastreabilidade. Não somar recursos espelhados do TSE ou IBGE; catalogado não equivale a adquirido ou validado.')
-    gov=load('govbr/referencias')
-    if not gov.empty:
-        st.dataframe(gov,hide_index=True,use_container_width=True,column_config={'pagina':st.column_config.LinkColumn('Fonte oficial')})
-        csv_table(gov,'govbr_referencias')
-    gm=ROOT/'public_data/govbr/manifest.json'
-    if gm.exists():
-        m=json.loads(gm.read_text())
-        st.caption('Última tentativa da API: '+str(m.get('consultado_em','—'))+' | '+str(m.get('status','—')))
-        if m.get('motivo'):st.warning(m['motivo'])
-        if m.get('status')=='AUTENTICACAO_OU_ACESSO_RESTRITO':st.info('A API exige chave de acesso. O catálogo original do TSE permanece disponível em Acervo histórico; nenhuma fonte foi substituída.')
-    else:st.info('Primeira sincronização automática do catálogo ainda não publicada.')
-    gq=load('govbr/recursos_quarentena')
-    if not gq.empty:
-        with st.expander('Recursos com metadados inválidos na origem'):
-            st.caption('Registros excluídos dos links navegáveis; não contam como recursos válidos ou ingeridos.')
-            csv_table(gq,'govbr_quarentena')
-    st.markdown('**Dados Abertos do Estado do RJ e cartografia municipal**')
-    rjref=load('rj_open_data/referencias')
-    if not rjref.empty:
-        st.dataframe(rjref,hide_index=True,use_container_width=True,column_config={'pagina':st.column_config.LinkColumn('Fonte oficial')})
-    rjm=ROOT/'public_data/rj_open_data/manifest.json'
-    if rjm.exists():
-        rjmeta=json.loads(rjm.read_text())
-        st.caption('Última consulta: '+str(rjmeta.get('consultado_em','—')))
-        st.write({k:v.get('status') for k,v in rjmeta.get('componentes',{}).items()})
-    else:st.info('Primeira execução do catálogo estadual e da comparação IPP ainda não publicada.')
-    rjcat=load('rj_open_data/catalogo')
-    if not rjcat.empty:
-        term=st.text_input('Buscar fonte estadual RJ',key='rj_open_search')
-        if term:rjcat=rjcat[rjcat.titulo.str.contains(term,case=False,regex=False,na=False)|rjcat.orgao.str.contains(term,case=False,regex=False,na=False)]
-        st.caption('Metadados do portal estadual; não equivalem à ingestão das bases.')
-        st.dataframe(rjcat,hide_index=True,use_container_width=True,column_config={'pagina':st.column_config.LinkColumn('Dataset')})
-        csv_table(rjcat,'rj_open_catalogo')
-    rjquality=load('rj_open_data/validacao_ipp')
-    if not rjquality.empty:
-        st.caption('AP/RA/bairro: códigos e hierarquia atuais comparados ao Censo 2022. Diferenças de versão não alteram automaticamente a malha histórica.')
-        st.dataframe(rjquality,hide_index=True,use_container_width=True)
-        csv_table(rjquality,'rj_open_ipp')
-    gc=load('govbr/catalogo_api')
-    gov_catalog_available=not gc.empty
-    if gov_catalog_available:
-        st.caption('Último catálogo API preservado, mesmo se a tentativa mais recente falhou.')
-        themes=sorted({t for x in gc.temas_busca.dropna() for t in str(x).split(' | ')}) if 'temas_busca' in gc else sorted(gc.tema_busca.dropna().unique())
-        theme=st.selectbox('Tema pesquisado',['Todos']+themes,key='govbr_theme')
-        term=st.text_input('Buscar conjunto de dados',key='govbr_search')
-        if theme!='Todos':gc=gc[gc.temas_busca.str.split(' | ',regex=False).map(lambda xs:theme in xs)] if 'temas_busca' in gc else gc[gc.tema_busca==theme]
-        if term:gc=gc[gc.titulo.str.contains(term,case=False,regex=False,na=False)]
-        agencies=sorted(gc.orgao.dropna().astype(str).unique())
-        agency=st.selectbox('Órgão responsável',['Todos']+agencies,key='govbr_orgao')
-        if agency!='Todos':gc=gc[gc.orgao.astype(str)==agency]
-        dataset_labels=dict(zip(gc.id.astype(str),gc.titulo.astype(str)))
-        dataset=st.selectbox('Conjunto de dados',['Todos']+list(dataset_labels),format_func=lambda x:dataset_labels.get(x,x),key='govbr_dataset')
-        if dataset!='Todos':gc=gc[gc.id.astype(str)==dataset]
-        st.caption(f'{len(gc)} conjuntos no recorte do catálogo.')
-        st.dataframe(gc,hide_index=True,use_container_width=True,column_config={'pagina':st.column_config.LinkColumn('Fonte oficial')})
-        csv_table(gc,'govbr_api')
-    gr=load('govbr/recursos_api')
-    if not gr.empty:
-        if gov_catalog_available:gr=gr[gr.dataset_id.astype(str).isin(gc.id.astype(str))]
-        st.markdown('**Recursos eleitorais descobertos via API**')
-        formats=sorted(gr.formato.dropna().astype(str).unique())
-        form=st.selectbox('Formato do recurso',['Todos']+formats,key='govbr_format')
-        if form!='Todos':gr=gr[gr.formato.astype(str)==form]
-        st.caption(f'{len(gr)} recursos vinculados aos conjuntos filtrados, antes da busca textual.')
-        st.caption('Links de recursos catalogados; sem afirmar download, validação de conteúdo ou integração das medidas.')
-        text_query=st.text_input('Buscar recurso eleitoral',key='govbr_resource_search')
-        if text_query:gr=gr[gr.recurso.str.contains(text_query,case=False,regex=False,na=False)|gr.dataset.str.contains(text_query,case=False,regex=False,na=False)]
-        st.dataframe(gr,hide_index=True,use_container_width=True,column_config={'url':st.column_config.LinkColumn('Recurso oficial')})
-        csv_table(gr,'govbr_recursos')
-    from national_coverage import render_coverage
-    render_coverage(ROOT/'public_data',csv_table,key='global_national')
-    st.markdown('**Conciliação seção, zona e candidatura**')
-    from section_quality_panel import render_section_quality
-    render_section_quality(ROOT/'public_data',csv_table,key='global')
-    st.markdown('**Reconciliação dos resultados por turno**')
-    rounds=load('tse/resumo_turnos')
-    if not rounds.empty:
-        typ=st.selectbox('Medida de votação',sorted(rounds.medida.unique()),key='round_measure')
-        q=rounds[rounds.medida==typ]
-        csv_table(q,'turnos_summary')
-        st.caption('Brutos e válidos não são intercambiáveis. Uma chave coincidente não implica publicação do ano nem do turno.')
-    st.markdown('**Reconciliação territorial — Brasil, UF e município**')
-    summary=load('reconciliation_summary')
-    if summary.empty:
-        st.info('Reconciliação em execução; os resultados ainda não foram publicados.')
-    else:
-        fonte=st.selectbox('Base reconciliada',sorted(summary.fonte.unique()),key='rec_fonte')
-        sub=summary[summary.fonte==fonte]
-        ano=st.selectbox('Ano da reconciliação',sorted(sub.ano.unique(),reverse=True),key='rec_ano')
-        sub=sub[sub.ano==ano]
-        st.dataframe(sub,hide_index=True,use_container_width=True)
-        report=ROOT/'public_data'/'reconciliation'/f'{fonte.lower()}_{ano}.csv'
-        if report.exists():
-            detail=read_csv(str(report),report.stat().st_mtime_ns)
-            # Territorial codes must retain leading zeros when exported.
-            detail['codigo']=detail.codigo.astype(str)
-            level=st.selectbox('Nível',['brasil','uf','municipio'],index=2,key='rec_level')
-            detail=detail[detail.nivel==level]
-            available=sorted(detail.uf.dropna().astype(str).unique())
-            uf=st.selectbox('UF (código da fonte)',['Todas']+available,key='rec_uf')
-            if uf!='Todas': detail=detail[detail.uf.astype(str)==uf]
-            test=st.selectbox('Teste',['Todos']+sorted(detail.teste.unique()),key='rec_test')
-            if test!='Todos': detail=detail[detail.teste==test]
-            status=st.selectbox('Resultado',['Todos','OK','DIVERGENTE','AUSENTE','SEM_REFERENCIA','NAO_APLICAVEL'],key='rec_status')
-            if status!='Todos': detail=detail[detail.status==status]
-            csv_table(detail,'reconciliacao_territorial')
-        st.caption('OK = igualdade exata no teste específico. Ausência e falta de referência não equivalem a zero. Não aplicável indica que a edição não oferece duas versões do mesmo arquivo. Não somar testes: cada território pode ter várias verificações.')
+    st.subheader('Transparência e qualidade')
+    t_res,t_cov,t_terr,t_bd,t_gov,t_rj=st.tabs(['Resumo das fontes','Cobertura eleitoral','Conciliação territorial','Base dos Dados','Catálogo dados.gov.br','Dados abertos RJ'])
+    with t_res:
+        st.write('Os painéis utilizam exclusivamente dados agregados publicados. Arquivos brutos permanecem fora da interface pública.')
+        status=pd.DataFrame([
+            ['TSE · Série nacional','Disponível' if not series.empty else 'Pendente','Totais por eleição'],
+            ['TSE · Perfil por UF','Disponível' if not profile.empty else 'Pendente','Reconciliação obrigatória'],
+            ['TSE · Resultados eleitorais','Disponível' if any((ROOT/'public_data'/'results').glob('votos_uf_*.parquet')) else 'Pendente','Votação e apuração por cargo/turno'],
+            ['IBGE · Malhas 2022','Disponível' if (ROOT/'public_data'/'maps'/'manifest.json').exists() else 'Pendente','Polígonos simplificados'],
+            ['IBGE · Censo 2022','Disponível' if not population.empty else 'Pendente','População residente'],
+            ['FGV CPDOC','Pendente','Importação histórica'],
+            ['Base dos Dados','Comparação publicada' if (ROOT/'public_data/basedosdados/summary.csv').exists() else 'Aguardando exportação BigQuery','Validação cruzada por município, eleição, turno e cargo'],
+            ['IPP / Data Rio','Disponível (Censo 2022 por AP/RA/bairro); locais de votação pendentes' if (ROOT/'public_data/rio/manifest.json').exists() and json.loads((ROOT/'public_data/rio/manifest.json').read_text()).get('status')=='OK' else 'Pendente','AP, RA, bairros e locais de votação'],
+            ['dados.gov.br','Catálogo de referências disponível','Metadados; recursos não equivalem a fatos conciliados'],
+        ],columns=['Fonte','Situação','Cobertura'])
+        table(status,hide_index=True,width='stretch')
+        if not coverage.empty: csv_table(coverage,'manifesto_cargas')
+        st.markdown('**Metodologia e fontes**')
+        st.markdown('[TSE – Dados Abertos](https://dadosabertos.tse.jus.br/) · [FGV CPDOC](https://cpdoc.fgv.br/banco-de-dados-eleitorais) · [Base dos Dados](https://basedosdados.org/dataset/eef764df-bde8-4905-b115-6fc23b6ba9d6) · [SIDRA/IBGE](https://sidra.ibge.gov.br/tabela/4714)')
+        st.markdown('[Dicionário de dados](https://github.com/hugosgama/brasil-eleitoral/blob/main/docs/dicionario.md) · [Pipelines e logs](https://github.com/hugosgama/brasil-eleitoral/actions)')
+        st.caption('Sem apuração em tempo real. Sem inferência de preferências individuais. Fontes sobrepostas não são somadas.')
+    with t_cov:
+        from national_coverage import render_coverage
+        render_coverage(ROOT/'public_data',csv_table,key='global_national')
+        st.markdown('**Conciliação seção, zona e candidatura**')
+        from section_quality_panel import render_section_quality
+        render_section_quality(ROOT/'public_data',csv_table,key='global')
+        st.markdown('**Reconciliação dos resultados por turno**')
+        rounds=load('tse/resumo_turnos')
+        if not rounds.empty:
+            typ=st.selectbox('Medida de votação',sorted(rounds.medida.unique()),key='round_measure')
+            q=rounds[rounds.medida==typ]
+            csv_table(q,'turnos_summary')
+            st.caption('Brutos e válidos não são intercambiáveis. Uma chave coincidente não implica publicação do ano nem do turno.')
+    with t_terr:
+        st.markdown('**Reconciliação territorial — Brasil, UF e município**')
+        summary=load('reconciliation_summary')
+        if summary.empty:
+            st.info('Reconciliação em execução; os resultados ainda não foram publicados.')
+        else:
+            fonte=st.selectbox('Base reconciliada',sorted(summary.fonte.unique()),key='rec_fonte')
+            sub=summary[summary.fonte==fonte]
+            ano=st.selectbox('Ano da reconciliação',sorted(sub.ano.unique(),reverse=True),key='rec_ano')
+            sub=sub[sub.ano==ano]
+            table(sub,hide_index=True,width='stretch')
+            report=ROOT/'public_data'/'reconciliation'/f'{fonte.lower()}_{ano}.csv'
+            if report.exists():
+                detail=read_csv(str(report),report.stat().st_mtime_ns)
+                # Territorial codes must retain leading zeros when exported.
+                detail['codigo']=detail.codigo.astype(str)
+                level=st.selectbox('Nível',['brasil','uf','municipio'],index=2,key='rec_level')
+                detail=detail[detail.nivel==level]
+                available=sorted(detail.uf.dropna().astype(str).unique())
+                uf=st.selectbox('UF (código da fonte)',['Todas']+available,key='rec_uf')
+                if uf!='Todas': detail=detail[detail.uf.astype(str)==uf]
+                test=st.selectbox('Teste',['Todos']+sorted(detail.teste.unique()),key='rec_test')
+                if test!='Todos': detail=detail[detail.teste==test]
+                status=st.selectbox('Resultado',['Todos','OK','DIVERGENTE','AUSENTE','SEM_REFERENCIA','NAO_APLICAVEL'],key='rec_status')
+                if status!='Todos': detail=detail[detail.status==status]
+                csv_table(detail,'reconciliacao_territorial')
+            st.caption('OK = igualdade exata no teste específico. Ausência e falta de referência não equivalem a zero. Não aplicável indica que a edição não oferece duas versões do mesmo arquivo. Não somar testes: cada território pode ter várias verificações.')
 
-    st.markdown('**Validação cruzada — Base dos Dados**')
-    catalog=load('basedosdados/catalogo')
-    directory=load('basedosdados/diretorio_comparacao')
-    if not catalog.empty:
-        a,b=st.columns(2);a.metric('Tabelas BD catalogadas',fmt(len(catalog)));b.metric('Downloads BD validados',fmt(catalog.status.eq('DOWNLOAD_VALIDADO').sum()))
-        with st.expander('Catálogo e situação de acesso'): csv_table(catalog,'bd_catalog')
-    if not directory.empty:
-        a,b,c=st.columns(3);a.metric('Códigos coincidentes',fmt(directory.status.eq('IGUAL').sum()));b.metric('Códigos conflitantes',fmt(directory.status.eq('DIVERGENTE').sum()));c.metric('Sem par',fmt(directory.status.eq('SEM_PAR').sum()))
-        st.caption('Comparação da correspondência atual TSE–IBGE. Não reatribui municípios históricos. A ausência de par não implica código TSE incorreto.')
-        csv_table(directory[directory.status!='IGUAL'],'bd_directory_pending')
-    manifests=sorted((ROOT/'public_data/basedosdados').glob('partido_manifest_*.json'))
-    if manifests:
-        rows=[]
-        for p in manifests:
-            m=json.loads(p.read_text());rows.append({'ano':m['ano'],'status':m['status'],'pendencias_originais':m.get('pendencias_originais'),**m.get('pendencias_por_status',{})})
-        st.markdown('**Triangulação de votação partidária — arquivos originais TSE**')
-        csv_table(pd.DataFrame(rows),'bd_party_audit')
-    bd=load('basedosdados/summary')
-    if bd.empty: st.info('Contrato e comparador implementados. Consulta autenticada ao BigQuery ainda não executada; nenhum resultado substituído pela Base dos Dados.')
-    else: csv_table(bd,'bd_quality')
-    st.markdown('[Metodologia e consulta SQL](https://github.com/hugosgama/brasil-eleitoral/blob/main/docs/basedosdados.md)')
-    st.markdown('**Metodologia e fontes**')
-    st.markdown('[TSE – Dados Abertos](https://dadosabertos.tse.jus.br/) · [FGV CPDOC](https://cpdoc.fgv.br/banco-de-dados-eleitorais) · [Base dos Dados](https://basedosdados.org/dataset/eef764df-bde8-4905-b115-6fc23b6ba9d6) · [SIDRA/IBGE](https://sidra.ibge.gov.br/tabela/4714)')
-    st.markdown('[Dicionário de dados](https://github.com/hugosgama/brasil-eleitoral/blob/main/docs/dicionario.md) · [Pipelines e logs](https://github.com/hugosgama/brasil-eleitoral/actions)')
-    st.caption('Sem apuração em tempo real. Sem inferência de preferências individuais. Fontes sobrepostas não são somadas.')
+    with t_bd:
+        st.markdown('**Validação cruzada — Base dos Dados**')
+        catalog=load('basedosdados/catalogo')
+        directory=load('basedosdados/diretorio_comparacao')
+        if not catalog.empty:
+            a,b=st.columns(2);a.metric('Tabelas BD catalogadas',fmt(len(catalog)));b.metric('Downloads BD validados',fmt(catalog.status.eq('DOWNLOAD_VALIDADO').sum()))
+            with st.expander('Catálogo e situação de acesso'): csv_table(catalog,'bd_catalog')
+        if not directory.empty:
+            a,b,c=st.columns(3);a.metric('Códigos coincidentes',fmt(directory.status.eq('IGUAL').sum()));b.metric('Códigos conflitantes',fmt(directory.status.eq('DIVERGENTE').sum()));c.metric('Sem par',fmt(directory.status.eq('SEM_PAR').sum()))
+            st.caption('Comparação da correspondência atual TSE–IBGE. Não reatribui municípios históricos. A ausência de par não implica código TSE incorreto.')
+            csv_table(directory[directory.status!='IGUAL'],'bd_directory_pending')
+        manifests=sorted((ROOT/'public_data/basedosdados').glob('partido_manifest_*.json'))
+        if manifests:
+            rows=[]
+            for p in manifests:
+                m=json.loads(p.read_text());rows.append({'ano':m['ano'],'status':m['status'],'pendencias_originais':m.get('pendencias_originais'),**m.get('pendencias_por_status',{})})
+            st.markdown('**Triangulação de votação partidária — arquivos originais TSE**')
+            csv_table(pd.DataFrame(rows),'bd_party_audit')
+        bd=load('basedosdados/summary')
+        if bd.empty: st.info('Contrato e comparador implementados. Consulta autenticada ao BigQuery ainda não executada; nenhum resultado substituído pela Base dos Dados.')
+        else: csv_table(bd,'bd_quality')
+        st.markdown('[Metodologia e consulta SQL](https://github.com/hugosgama/brasil-eleitoral/blob/main/docs/basedosdados.md)')
+    with t_gov:
+        st.markdown('**Portal Brasileiro de Dados Abertos — dados.gov.br**')
+        st.markdown('[Portal oficial](https://dados.gov.br/home) · [API oficial](https://dados.gov.br/v3/api-docs)')
+        st.caption('Catálogo complementar de descoberta e rastreabilidade. Não somar recursos espelhados do TSE ou IBGE; catalogado não equivale a adquirido ou validado.')
+        gov=load('govbr/referencias')
+        if not gov.empty:
+            table(gov,hide_index=True,width='stretch',column_config={'pagina':st.column_config.LinkColumn('Fonte oficial')})
+            csv_table(gov,'govbr_referencias')
+        gm=ROOT/'public_data/govbr/manifest.json'
+        if gm.exists():
+            m=json.loads(gm.read_text())
+            st.caption('Última tentativa da API: '+str(m.get('consultado_em','—'))+' | '+str(m.get('status','—')))
+            if m.get('motivo'):st.warning(m['motivo'])
+            if m.get('status')=='AUTENTICACAO_OU_ACESSO_RESTRITO':st.info('A API exige chave de acesso. O catálogo original do TSE permanece disponível em Acervo histórico; nenhuma fonte foi substituída.')
+        else:st.info('Primeira sincronização automática do catálogo ainda não publicada.')
+        gq=load('govbr/recursos_quarentena')
+        if not gq.empty:
+            with st.expander('Recursos com metadados inválidos na origem'):
+                st.caption('Registros excluídos dos links navegáveis; não contam como recursos válidos ou ingeridos.')
+                csv_table(gq,'govbr_quarentena')
+        gc=load('govbr/catalogo_api')
+        gov_catalog_available=not gc.empty
+        if gov_catalog_available:
+            st.caption('Último catálogo API preservado, mesmo se a tentativa mais recente falhou.')
+            themes=sorted({t for x in gc.temas_busca.dropna() for t in str(x).split(' | ')}) if 'temas_busca' in gc else sorted(gc.tema_busca.dropna().unique())
+            theme=st.selectbox('Tema pesquisado',['Todos']+themes,key='govbr_theme')
+            term=st.text_input('Buscar conjunto de dados',key='govbr_search')
+            if theme!='Todos':gc=gc[gc.temas_busca.str.split(' | ',regex=False).map(lambda xs:theme in xs)] if 'temas_busca' in gc else gc[gc.tema_busca==theme]
+            if term:gc=gc[gc.titulo.str.contains(term,case=False,regex=False,na=False)]
+            agencies=sorted(gc.orgao.dropna().astype(str).unique())
+            agency=st.selectbox('Órgão responsável',['Todos']+agencies,key='govbr_orgao')
+            if agency!='Todos':gc=gc[gc.orgao.astype(str)==agency]
+            dataset_labels=dict(zip(gc.id.astype(str),gc.titulo.astype(str)))
+            dataset=st.selectbox('Conjunto de dados',['Todos']+list(dataset_labels),format_func=lambda x:dataset_labels.get(x,x),key='govbr_dataset')
+            if dataset!='Todos':gc=gc[gc.id.astype(str)==dataset]
+            st.caption(f'{len(gc)} conjuntos no recorte do catálogo.')
+            table(gc,hide_index=True,width='stretch',column_config={'pagina':st.column_config.LinkColumn('Fonte oficial')})
+            csv_table(gc,'govbr_api')
+        gr=load('govbr/recursos_api')
+        if not gr.empty:
+            if gov_catalog_available:gr=gr[gr.dataset_id.astype(str).isin(gc.id.astype(str))]
+            st.markdown('**Recursos eleitorais descobertos via API**')
+            formats=sorted(gr.formato.dropna().astype(str).unique())
+            form=st.selectbox('Formato do recurso',['Todos']+formats,key='govbr_format')
+            if form!='Todos':gr=gr[gr.formato.astype(str)==form]
+            st.caption(f'{len(gr)} recursos vinculados aos conjuntos filtrados, antes da busca textual.')
+            st.caption('Links de recursos catalogados; sem afirmar download, validação de conteúdo ou integração das medidas.')
+            text_query=st.text_input('Buscar recurso eleitoral',key='govbr_resource_search')
+            if text_query:gr=gr[gr.recurso.str.contains(text_query,case=False,regex=False,na=False)|gr.dataset.str.contains(text_query,case=False,regex=False,na=False)]
+            table(gr,hide_index=True,width='stretch',column_config={'url':st.column_config.LinkColumn('Recurso oficial')})
+            csv_table(gr,'govbr_recursos')
+    with t_rj:
+        st.markdown('**Dados Abertos do Estado do RJ e cartografia municipal**')
+        rjref=load('rj_open_data/referencias')
+        if not rjref.empty:
+            table(rjref,hide_index=True,width='stretch',column_config={'pagina':st.column_config.LinkColumn('Fonte oficial')})
+        rjm=ROOT/'public_data/rj_open_data/manifest.json'
+        if rjm.exists():
+            rjmeta=json.loads(rjm.read_text())
+            st.caption('Última consulta: '+str(rjmeta.get('consultado_em','—')))
+            table(pd.DataFrame([(k,v.get('status')) for k,v in rjmeta.get('componentes',{}).items()],columns=['Componente','Situação']),hide_index=True,width='stretch')
+        else:st.info('Primeira execução do catálogo estadual e da comparação IPP ainda não publicada.')
+        rjcat=load('rj_open_data/catalogo')
+        if not rjcat.empty:
+            term=st.text_input('Buscar fonte estadual RJ',key='rj_open_search')
+            if term:rjcat=rjcat[rjcat.titulo.str.contains(term,case=False,regex=False,na=False)|rjcat.orgao.str.contains(term,case=False,regex=False,na=False)]
+            st.caption('Metadados do portal estadual; não equivalem à ingestão das bases.')
+            table(rjcat,hide_index=True,width='stretch',column_config={'pagina':st.column_config.LinkColumn('Dataset')})
+            csv_table(rjcat,'rj_open_catalogo')
+        rjquality=load('rj_open_data/validacao_ipp')
+        if not rjquality.empty:
+            st.caption('AP/RA/bairro: códigos e hierarquia atuais comparados ao Censo 2022. Diferenças de versão não alteram automaticamente a malha histórica.')
+            table(rjquality,hide_index=True,width='stretch')
+            csv_table(rjquality,'rj_open_ipp')
 st.divider()
 st.caption('BRASIL ELEITORAL  •  Dados públicos, transparência e engenharia de dados.')

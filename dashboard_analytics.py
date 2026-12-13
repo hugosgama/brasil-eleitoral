@@ -4,6 +4,7 @@ import json
 import pandas as pd
 import altair as alt
 import streamlit as st
+from charts import show,PALETTE,PRIMARY,ACCENT,table
 ROOT=Path(__file__).resolve().parent
 DATA=ROOT/'public_data'
 @st.cache_data(show_spinner=False)
@@ -33,14 +34,34 @@ def map_chart(values,shape,name='nome',value='valor',title='Valor'):
         code=str(f['properties']['codigo'])
         row=lookup.get(code,{name:f['properties'].get('nome',code),value:None})
         joined.append({**f,'properties':{'codigo':code,'nome':str(row[name]),'valor':None if pd.isna(row[value]) else float(row[value])}})
-    c=alt.Chart(alt.Data(values=joined)).mark_geoshape(stroke='#f1f5f9',strokeWidth=.45).encode(
-        color=alt.condition('isValid(datum.properties.valor)',alt.Color('properties.valor:Q',title=title,scale=alt.Scale(scheme='tealblues',domain=[0,100]) if '%' in title else alt.Scale(scheme='tealblues',zero=True)),alt.value('#b9bec5')),
-        tooltip=[alt.Tooltip('properties.nome:N',title='Território'),alt.Tooltip('properties.valor:Q',title=title,format=',.2f')]
-    ).project(type='mercator').properties(height=390).configure_legend(orient='bottom',gradientLength=180,labelLimit=120)
-    st.altair_chart(c,use_container_width=True)
+    vals=[f['properties']['valor'] for f in joined if f['properties']['valor'] is not None]
+    percent='%' in title
+    tip_fmt=',.2f' if percent else ',.0f'
+    if not percent and len(set(vals))>=10:
+        # Distribuições territoriais são muito assimétricas (capital x interior). Classes por quintil
+        # evitam que um único território concentre toda a escala; os limites aparecem na legenda.
+        s=pd.Series(vals)
+        edges=sorted(set(s.quantile([0,.2,.4,.6,.8,1]).round().tolist()))
+        fmtn=lambda x:f'{x:,.0f}'.replace(',','.')
+        labels=[f'{fmtn(edges[i])} – {fmtn(edges[i+1])}' for i in range(len(edges)-1)]
+        for f in joined:
+            v=f['properties']['valor']
+            if v is None:f['properties']['classe']=None;continue
+            idx=max(0,min(len(labels)-1,next((i for i in range(len(labels)) if v<=edges[i+1]),len(labels)-1)))
+            f['properties']['classe']=labels[idx]
+        rng=['#D5EEEE','#9BD3D3','#4FA9B0','#17808C','#0B4F5C'][-len(labels):] if len(labels)<5 else ['#D5EEEE','#9BD3D3','#4FA9B0','#17808C','#0B4F5C']
+        color=alt.condition('isValid(datum.properties.classe)',alt.Color('properties.classe:N',scale=alt.Scale(domain=labels,range=rng),legend=alt.Legend(orient='bottom',title=title+' — quintis',direction='horizontal',symbolType='square',labelLimit=200,columns=5)),alt.value('#E2E8F0'))
+    else:
+        scale=alt.Scale(scheme='tealblues',domain=[0,max(vals)] if vals else [0,1],nice=True,zero=True)
+        color=alt.condition('isValid(datum.properties.valor)',alt.Color('properties.valor:Q',scale=scale,legend=alt.Legend(orient='bottom',title=title,format='.1f' if percent else ',.0f',gradientLength=280,labelLimit=120)),alt.value('#E2E8F0'))
+    c=alt.Chart(alt.Data(values=joined)).mark_geoshape(stroke='white',strokeWidth=.5).encode(
+        color=color,
+        tooltip=[alt.Tooltip('properties.nome:N',title='Território'),alt.Tooltip('properties.codigo:N',title='Código'),alt.Tooltip('properties.valor:Q',title=title,format=tip_fmt)]
+    ).project(type='mercator').properties(height=460)
+    show(c)
     source='IPP — limites do Censo 2022' if shape.parent.name=='rio' else 'IBGE — malha 2022 simplificada'
     shown=sum(str(f['properties']['codigo']) in lookup for f in features)
-    st.caption(f'{source}. {shown} de {len(values)} códigos encontrados na malha. Cinza = sem medida; áreas fora do recorte não são desenhadas. Não significa zero.')
+    st.caption(f'{source}. {shown} de {len(values)} códigos encontrados na malha. Cinza claro = sem medida; áreas fora do recorte não são desenhadas. Não significa zero.')
 def census_map(pop,uf):
     if pop.empty: return
     st.markdown('**Mapa coroplético — população residente**')
@@ -73,7 +94,7 @@ def graph(d):
     e=alt.Chart(pd.DataFrame(edges)).mark_rule(opacity=.55,color='#718096').encode(x=x,y=y,x2='x2:Q',y2='y2:Q',size=alt.Size('votos:Q',scale=alt.Scale(range=[1,7]),legend=None),tooltip=['nome:N','votos:Q'])
     n=alt.Chart(pd.DataFrame(nodes)).mark_circle(size=130).encode(x=x,y=y,color=alt.Color('tipo:N',scale=alt.Scale(range=['#087F8C','#C68B32'])),tooltip=['nome:N','tipo:N'])
     labels=alt.Chart(pd.DataFrame(nodes)).mark_text(align='left',dx=9,fontSize=11).encode(x=x,y=y,text='nome:N')
-    st.altair_chart((e+n+labels).properties(height=460),use_container_width=True)
+    show((e+n+labels).properties(height=460))
     st.caption('Até 15 candidaturas por votos nominais válidos no recorte, com vínculos partidários registrados no pleito. Espessura representa votos; não indica influência.')
 def results(UF,fmt,pct,bars,csv_table):
     st.subheader('Resultados eleitorais')
@@ -88,13 +109,13 @@ def results(UF,fmt,pct,bars,csv_table):
             quality=pd.read_csv(report)
         else:
             quality=pd.DataFrame([{'ano':y,'status':next((json.loads(p.read_text()).get('status','SEM_RELATORIO') for p in folder.glob(f'manifest_{y}.json')),'SEM_RELATORIO')} for y in range(1994,2027,2)])
-        st.dataframe(quality,hide_index=True,use_container_width=True)
+        table(quality,hide_index=True,width='stretch')
         st.caption('Percentual = chaves município/eleição/cargo/turno conciliadas, não percentual de votos. Anos sem relatório não significam ausência de votação.')
         available=[y for y in range(1994,2027,2) if (folder/f'quality_uf_{y}.csv').exists()]
         if available:
             quality_year=st.selectbox('Ano do relatório estadual',available,index=len(available)-1,key='quality_year_results')
             state=pd.read_csv(folder/f'quality_uf_{quality_year}.csv')
-            st.dataframe(state,hide_index=True,use_container_width=True)
+            table(state,hide_index=True,width='stretch')
             st.download_button('Baixar conciliação estadual',state.to_csv(index=False).encode('utf-8-sig'),f'conciliacao_uf_{quality_year}.csv',key='quality_results_download')
     if not manifests:
         st.info('Resultados por candidato e partido aguardam reconciliação da votação com o detalhe da apuração. Nenhum resultado simulado é exibido.')

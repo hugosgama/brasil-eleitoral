@@ -31,7 +31,7 @@ A entrada pública é `public_app.py`, não a aplicação legada `app.py`. Selec
 
 ## Execução local
 
-Python 3.12 recomendado.
+Python 3.12 ou 3.13 (CI em 3.12). Docker: `docker compose up --build` publica a interface pública em http://127.0.0.1:8501.
 ```sh
 python -m venv .venv
 # Windows: .venv\Scripts\activate
@@ -52,6 +52,10 @@ python national_detail_batch.py --ano 2024 --regiao Sudeste --out data/national-
 python catalog_govbr.py
 ```
 O lote nacional local escreve em `--out`; o workflow publica em `public_data/explorer_detail`. `python build_national_summary.py` lê as partições já publicadas. Não mover partições reprovadas para Gold manualmente. Para o legado SQLite, consultar a arquitetura e o deploy.
+
+## Camada visual
+
+`charts.py` concentra a apresentação: tema Altair único (tipografia, paleta neutra sem cores partidárias, números e eixos no padrão pt-BR via `config.locale`), `ranked_bars` (ranking com rótulos de valor e participação; cauda longa agrupada ou citada na legenda), `share_bar` (composição 100%), `status_bar` e `table` (tabelas com códigos sem separador, contagens localizadas e percentuais). Mapas coropléticos (`dashboard_analytics.map_chart`) usam classes por quintil para contagens muito assimétricas e escala contínua para percentuais. A cobertura do detalhamento eleitoral aparece como matriz UF × ano. Todo gráfico novo deve passar por `charts.show()`.
 
 ## Documentação
 

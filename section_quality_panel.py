@@ -2,6 +2,7 @@
 import json
 import pandas as pd
 import streamlit as st
+from charts import table
 def render_section_quality(data,csv_table,year=None,uf=None,key='global',allowed_ufs=None):
     st.markdown('[Execuções e artefatos da auditoria](https://github.com/hugosgama/brasil-eleitoral/actions/workflows/section_candidate_audit.yml)')
     rows=[]
@@ -16,6 +17,6 @@ def render_section_quality(data,csv_table,year=None,uf=None,key='global',allowed
         st.info('Nenhum manifesto publicado para este recorte. Não significa ausência de pendências.')
         return
     q=pd.DataFrame(rows)
-    st.dataframe(q,hide_index=True,use_container_width=True)
+    table(q,hide_index=True,width='stretch')
     csv_table(q,key+'_section_audit')
     st.caption('Controle por ano e UF, não filtrado por município ou turno. OK_AGREGADO_HISTORICO indica igualdade do saldo agregado de nulos, sem validar a decomposição técnica. Contagem de seções principais é diagnóstica; não certifica identidade de todas as seções. Nenhum status certifica votos válidos por seção ou legenda individual.')
