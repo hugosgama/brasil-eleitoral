@@ -16,7 +16,8 @@ Aprovação é evidência verificável, não mera existência de código. Estado
 ## P1 — Dados complementares e histórico
 - [x] Catálogo integral TSE, catálogo GovBR autenticado e detalhamento dos 287 conjuntos selecionados.
 - [ ] Investigar 10 recursos GovBR em quarentena; validar URLs/conteúdo, licenças, contratos e ingestão seletiva sem duplicar TSE/IBGE.
-- [ ] Resolver perfil 2018/2022/2026 contra locais e as diferenças cadastrais de zona 2020/2024.
+- [x] Corrigir universo de perfil versus locais e recuperar totais municipais de 2018/2022/2026 por evidência QT_ELEITOR_SECAO.
+- [ ] Reprocessar marginais e cadastro por zona/seção em todos os anos, sem imputação, e verificar diferenças por zona.
 - [ ] Reconciliar matriz municipal histórica; sete anos com medidas brutas não comparáveis exigem documentação e referência própria, nunca imputação.
 - [ ] Interpretar formatos 1933–1990, pesquisar lacunas via FGV e validar BD/BigQuery quando autorizado.
 - [x] Censo 2022, limites AP/RA/bairro da capital e contexto agregado IBGE/ISP publicados com controles próprios.

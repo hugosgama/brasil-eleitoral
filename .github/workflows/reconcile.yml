@@ -67,31 +67,37 @@ jobs:
         with:
           pattern: rec-*
           merge-multiple: true
-          path: reconciliation
-      - run: python publish_reconciliation.py
+          path: ${{ runner.temp }}/reconciliation
       - name: Versionar relatórios e agregados aprovados
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add public_data/
-          if ! git diff --cached --quiet; then
+          for attempt in 1 2 3 4 5; do
+            git fetch --depth=1 origin main
+            git reset --hard origin/main
+            python publish_reconciliation.py --src "$RUNNER_TEMP/reconciliation"
+            git add public_data/
+            if git diff --cached --quiet; then exit 0; fi
             git commit -m "data: reconciliação territorial e agregados aprovados"
-            git pull --rebase origin main
-            git push origin HEAD:main
-          fi
+            if git push origin HEAD:main; then exit 0; fi
+            sleep "$attempt"
+          done
+          exit 1
       - name: Sinalizar falhas e divergências
         env:
           TSE_RESULT: ${{ needs.tse.result }}
           IBGE_RESULT: ${{ needs.ibge.result }}
         run: |
           python - <<'PY'
-          import csv, os
+          import os
           from pathlib import Path
+          from publish_reconciliation import rows,approved,validate_facts,YEARS
+          src=Path(os.environ['RUNNER_TEMP'])/'reconciliation'
           failures=[]
-          for f in Path('public_data/reconciliation').glob('*.csv'):
-              if f.name.startswith('diagnostico_'): continue
-              with f.open() as h:
-                  if any(r['status'] not in ('OK','NAO_APLICAVEL') for r in csv.DictReader(h)): failures.append(f.name)
+          for source,years in [('TSE',YEARS),('IBGE',(2022,))]:
+              for year in years:
+                  r=rows(src/f'{source.lower()}_{year}.csv')
+                  if not approved(r,source) or (source=='TSE' and not validate_facts(r,rows(src/f'eleitorado_municipal_{year}.csv'),rows(src/f'perfil_{year}.csv'),year)):failures.append(f'{source}-{year}')
           if failures or os.environ['TSE_RESULT']!='success' or os.environ['IBGE_RESULT']!='success':
               raise SystemExit(f'Reconciliação não integral: {failures}')
           PY

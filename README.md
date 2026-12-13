@@ -97,3 +97,5 @@ python audit_schema_contracts.py --out data/schema_audit --strict
 python audit_section_grain.py --ano 2024 --out data/section_grain --strict
 ```
 A execução verificada do mart de qualidade gerou 18 tabelas, 1.862 controles (1.661 OK, 63 divergentes, 138 sem referência), 1.360 ocorrências e 201 entradas na fila de saneamento. O gate reprovou corretamente. Consulte status.md para evidências.
+
+**Recuperação cadastral:** 28.386 chaves município/ano/UF nos cinco anos, conciliadas com o total da seção. Veja [evidência e limitações](docs/recuperacao_eleitorado.md). Os relatórios de tentativa e as publicações aprovadas são separados; um erro de fonte não sobrescreve dados aprovados.
