@@ -1,0 +1,12 @@
+{
+  "ano": 2008,
+  "status": "VALIDACAO_CADASTRAL_OK",
+  "fonte": "https://cdn.tse.jus.br/estatistica/sead/odsele/consulta_cand/consulta_cand_2008.zip",
+  "sha256": "5bb3f77e70495acb49e4e88e6fb744830723a4a8f8f129f7c945b01e5ff8c8b0",
+  "linhas_origem": 382079,
+  "candidaturas": 382079,
+  "chaves_conflitantes": 0,
+  "ufs_ausentes": [],
+  "ufs_invalidas": [],
+  "observacao": "Cadastro de candidaturas, não votação. Não possui turno de votação nem prova que o candidato disputou ambos os turnos."
+}

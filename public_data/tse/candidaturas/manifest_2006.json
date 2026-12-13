@@ -1,0 +1,12 @@
+{
+  "ano": 2006,
+  "status": "VALIDACAO_CADASTRAL_OK",
+  "fonte": "https://cdn.tse.jus.br/estatistica/sead/odsele/consulta_cand/consulta_cand_2006.zip",
+  "sha256": "6f5c0cf7ae8087782824dc4fcd447ee284daecfe2cd1402dec3670bcca739b8a",
+  "linhas_origem": 19303,
+  "candidaturas": 19303,
+  "chaves_conflitantes": 0,
+  "ufs_ausentes": [],
+  "ufs_invalidas": [],
+  "observacao": "Cadastro de candidaturas, não votação. Não possui turno de votação nem prova que o candidato disputou ambos os turnos."
+}

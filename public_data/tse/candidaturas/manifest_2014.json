@@ -1,0 +1,12 @@
+{
+  "ano": 2014,
+  "status": "VALIDACAO_CADASTRAL_OK",
+  "fonte": "https://cdn.tse.jus.br/estatistica/sead/odsele/consulta_cand/consulta_cand_2014.zip",
+  "sha256": "ad31cc36d9a6c89eac3d034533fffe1964aaf038697acaf32320cb9a09151087",
+  "linhas_origem": 26263,
+  "candidaturas": 26263,
+  "chaves_conflitantes": 0,
+  "ufs_ausentes": [],
+  "ufs_invalidas": [],
+  "observacao": "Cadastro de candidaturas, não votação. Não possui turno de votação nem prova que o candidato disputou ambos os turnos."
+}

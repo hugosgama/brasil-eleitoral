@@ -1,0 +1,12 @@
+{
+  "ano": 2026,
+  "status": "VALIDACAO_CADASTRAL_OK",
+  "fonte": "https://cdn.tse.jus.br/estatistica/sead/odsele/consulta_cand/consulta_cand_2026.zip",
+  "sha256": "8f2c9a7fb3fb8a4b1390f12b5174dba91992b711e8aa01d6e53992d6dea0b106",
+  "linhas_origem": 21017,
+  "candidaturas": 21017,
+  "chaves_conflitantes": 0,
+  "ufs_ausentes": [],
+  "ufs_invalidas": [],
+  "observacao": "Cadastro de candidaturas, não votação. Não possui turno de votação nem prova que o candidato disputou ambos os turnos."
+}

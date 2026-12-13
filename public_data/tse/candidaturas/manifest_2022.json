@@ -1,0 +1,12 @@
+{
+  "ano": 2022,
+  "status": "VALIDACAO_CADASTRAL_OK",
+  "fonte": "https://cdn.tse.jus.br/estatistica/sead/odsele/consulta_cand/consulta_cand_2022.zip",
+  "sha256": "d94e89d5600f9b14454c180c4e4ec6c748ddc70c10f88ebffed97a1dde47d24c",
+  "linhas_origem": 29322,
+  "candidaturas": 29322,
+  "chaves_conflitantes": 0,
+  "ufs_ausentes": [],
+  "ufs_invalidas": [],
+  "observacao": "Cadastro de candidaturas, não votação. Não possui turno de votação nem prova que o candidato disputou ambos os turnos."
+}

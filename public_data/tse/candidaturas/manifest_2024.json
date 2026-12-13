@@ -1,0 +1,12 @@
+{
+  "ano": 2024,
+  "status": "VALIDACAO_CADASTRAL_OK",
+  "fonte": "https://cdn.tse.jus.br/estatistica/sead/odsele/consulta_cand/consulta_cand_2024.zip",
+  "sha256": "c3260d223f06b131e4af582792ea4c5976d8019b2c073f04a16cd0a635249210",
+  "linhas_origem": 463935,
+  "candidaturas": 463935,
+  "chaves_conflitantes": 0,
+  "ufs_ausentes": [],
+  "ufs_invalidas": [],
+  "observacao": "Cadastro de candidaturas, não votação. Não possui turno de votação nem prova que o candidato disputou ambos os turnos."
+}

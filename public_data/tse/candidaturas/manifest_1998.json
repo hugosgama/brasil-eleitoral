@@ -1,0 +1,12 @@
+{
+  "ano": 1998,
+  "status": "VALIDACAO_CADASTRAL_OK",
+  "fonte": "https://cdn.tse.jus.br/estatistica/sead/odsele/consulta_cand/consulta_cand_1998.zip",
+  "sha256": "1101b90cf23dbbd6983506123bf7118f4d427622edd1aca99c05875e4e337a95",
+  "linhas_origem": 15092,
+  "candidaturas": 15092,
+  "chaves_conflitantes": 0,
+  "ufs_ausentes": [],
+  "ufs_invalidas": [],
+  "observacao": "Cadastro de candidaturas, não votação. Não possui turno de votação nem prova que o candidato disputou ambos os turnos."
+}
