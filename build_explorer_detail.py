@@ -108,6 +108,20 @@ def diagnostics(c,query,out,name):
         d.to_csv(out/('diagnostico_'+name+'.csv'),index=False)
         print('DIVERGENCIAS',name,d.head(20).to_json(orient='records'),flush=True)
     return len(d)
+def key_evidence(c,source,reference,keys,measure,out,component):
+    """Record alternative election identifiers and source coverage for a missing key.
+    No key reassignment; distinct official election codes may be different elections."""
+    k=",".join(keys)
+    rest=[x for x in keys if x!="eleicao"]
+    match=" AND ".join(f"a.{x}=b.{x}" for x in keys)
+    alt=" AND ".join(f"r.{x}=s.{x}" for x in rest)
+    query=f"""WITH a AS (SELECT {k},COUNT(*) linhas,SUM({measure}) valor FROM {source} GROUP BY {k}),
+        b AS (SELECT {k},COUNT(*) linhas FROM {reference} GROUP BY {k}),
+        missing AS (SELECT b.* FROM b LEFT JOIN a ON {match} WHERE a.linhas IS NULL)
+        SELECT {','.join('r.'+x for x in keys)},s.eleicao eleicao_alternativa,s.linhas linhas_alternativa,s.valor valor_alternativa
+        FROM missing r LEFT JOIN a s ON {alt} AND r.eleicao<>s.eleicao"""
+    diagnostics(c,query,out,component+"_chaves_origem")
+
 def run(year,uf,out):
     out.mkdir(parents=True,exist_ok=True)
     m=dict(ano=year,uf=uf,fontes={},componentes={},observacao='Votos válidos por zona e votos brutos por seção são medidas diferentes.')
@@ -168,7 +182,9 @@ def run(year,uf,out):
                   FROM a FULL JOIN d USING({keys}) WHERE d.nominais_validos IS NULL OR COALESCE(a.invalid,0)>0 OR COALESCE(a.n,0)<>d.nominais_validos""",out,'candidatos_zona')
                 return n,bad
             meta=mirror_retry(raw,'candidatos_zona',build)
-            if meta['divergencias']:return dict(status='DIVERGENTE',**meta)
+            if meta['divergencias']:
+                key_evidence(c,'v','d',K,'votos',out,'candidatos_zona')
+                return dict(status='DIVERGENTE',**meta)
             export(c,'SELECT * FROM v ORDER BY turno,eleicao,cargo_id,codigo_tse,zona',out,'candidatos_zona.parquet')
             return dict(status='OK_NOMINAIS_VALIDOS',**meta)
         stage('candidatos_zona',candidates)
@@ -188,7 +204,10 @@ def run(year,uf,out):
                   FROM a FULL JOIN b USING({keys}) WHERE b.ano IS NULL OR b.nominais_validos IS NULL OR b.legenda_validos IS NULL OR COALESCE(a.invalid,0)>0 OR COALESCE(a.n,0)<>b.nominais_validos OR COALESCE(a.l,0)<>b.legenda_validos""",out,'partidos_zona')
                 return n,bad
             meta=mirror_retry(raw,'partidos_zona',build)
-            if meta['divergencias']:return dict(status='DIVERGENTE',**meta)
+            if meta['divergencias']:
+                key_evidence(c,'party','(SELECT * FROM d WHERE cargo_id IN (6,7,8,13))',K,'nominais_validos',out,'partidos_zona')
+                diagnostics(c,f'''SELECT {keys},SUM(legenda_direta) legenda_direta,SUM(convertidos) convertidos,SUM(legenda_validos) legenda_total FROM pz WHERE cargo_id IN (6,7,8,13) GROUP BY ALL HAVING SUM(legenda_direta)>=0 AND SUM(convertidos)>=0 AND SUM(legenda_direta)+SUM(convertidos)<>SUM(legenda_validos)''',out,'partidos_zona_composicao')
+                return dict(status='DIVERGENTE',**meta)
             export(c,'SELECT * FROM party WHERE cargo_id IN (6,7,8,13)',out,'partidos_zona.parquet')
             return dict(status='OK_PARTIDOS',**meta)
         stage('partidos_zona',parties)

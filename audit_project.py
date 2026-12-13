@@ -77,7 +77,7 @@ def run(data,out):
                 # Party source covers proportional offices only.
                 if name=='partidos':r=f'SELECT * FROM ({r}) WHERE cargo_id IN (6,7,8,13)'
                 join=' AND '.join(f'a.{k}=b.{k}' for k in keys)
-                condition=' OR '.join(f'b.{v} IS NULL OR COALESCE(a.{u},0)<>b.{v}' for u,v in zip(measures,ref))
+                condition=' OR '.join(f'b.{v} IS NULL OR (a.ano IS NOT NULL AND a.{u} IS NULL) OR COALESCE(a.{u},0)<>b.{v}' for u,v in zip(measures,ref))
                 try:
                     n=c.execute(f'SELECT COUNT(*) FROM ({l}) a FULL JOIN ({r}) b ON {join} WHERE {condition}').fetchone()[0]
                     check('conciliacao_independente_zona',n==0,ano=year,componente=name,ufs=len(common),diferencas=n)

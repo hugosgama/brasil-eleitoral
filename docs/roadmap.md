@@ -51,8 +51,8 @@ Aprovação é evidência verificável, não mera existência de código. Estado
 ## Prioridade imediata: Data Quality
 - [x] Materializar 18 tabelas de qualidade (artefato 49084332316).
 - [x] Desbloquear imports de auditoria sem Streamlit.
-- [x] Corrigir teste duplicado e leitura de manifesto de mapas; validar nova CI.
-- [ ] Confirmar materialização das views e corrigir schemas incompatíveis sem coerção silenciosa.
+- [x] Corrigir teste duplicado e leitura de manifesto de mapas; CI aprovada (100 testes, 49085510126).
+- [x] Confirmar materialização das 37 views (49085510101).
 - [ ] Analisar 63 regras divergentes e 138 sem referência (201 pendências do mart de qualidade); resolver ou documentar evidência de não comparabilidade.
 - [ ] Diagnosticar erros técnicos do mart de validação e confirmar nova execução dos cinco anos.
 - [ ] Validar contratos, deriva de schemas e integridade referencial; persistir histórico por execução.

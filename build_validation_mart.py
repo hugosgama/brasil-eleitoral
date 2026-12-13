@@ -4,6 +4,7 @@ from collections import Counter
 from pathlib import Path
 import duckdb
 from national_coverage import YEARS,expected_ufs,COMPONENTS,GROUPS
+from audit_section_grain import columns
 
 ROOT=Path(__file__).resolve().parent
 K="ano eleicao turno cargo_id uf".split()
@@ -128,6 +129,9 @@ def run(data,out,year,ufs=None):
                            ("legenda_partido_zona",g(party,Z,"legenda_validos",PROPORTIONAL),g(zone,Z,"legenda_validos",PROPORTIONAL),Z,False,True),
                            ("brutos_secao_total_zona",g(votes,Z,"votos"),g(zone,Z,"total"),Z,False,True)]
                     for measure in ("aptos","comparecimento","abstencoes","brancos","nulos","nominais_validos","legenda_validos","nao_instaladas"):
+                        if measure=="nao_instaladas" and sec and zone and (measure not in columns(c,sec) or measure not in columns(c,zone)):
+                            tests.append((year,uf,"apuracao_secao_zona_"+measure,"MEDIDA_NAO_DISPONIVEL",None))
+                            continue
                         specs.append(("apuracao_secao_zona_"+measure,g(sec,Z,measure),g(zone,Z,measure),Z,False,True))
                 else:
                     specs=[("brutos_vs_categorias_secao",g(votes,S,"votos"),g(sec,S,"brancos+nulos_brutos+nominais_brutos+legenda_bruta"),S,False,True),

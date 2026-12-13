@@ -68,3 +68,11 @@ Correção de exportação de SP, conservação de votos após particionamento e
 - RJ: 325 conjuntos estaduais, 3.334 recursos catalogados, 72 em quarentena. Catálogo não é ingestão.
 
 [Registro de pendências e critérios de saneamento](pendencias.md).
+
+## Verificação posterior — correções técnicas
+
+- CI [49085510126](https://github.com/hugosgama/brasil-eleitoral/actions/runs/49085510126): 100 testes aprovados, dbt 8/8 e demais passos OK.
+- Medalhão [49085510101](https://github.com/hugosgama/brasil-eleitoral/actions/runs/49085510101): 2.898 arquivos catalogados, 37 views DuckDB descritas, zero views pendentes.
+- Mart de qualidade [49085510136](https://github.com/hugosgama/brasil-eleitoral/actions/runs/49085510136): mesmos 1.661 OK, 63 divergentes e 138 sem referência; zero erros técnicos; gate reprovado corretamente.
+- Mart de validação [49085510110](https://github.com/hugosgama/brasil-eleitoral/actions/runs/49085510110): 115 erros técnicos nos cinco anos (23+23+24+20+25), todos associados à coluna opcional `nao_instaladas` ausente. A auditoria granular apresenta o mesmo erro. Corrigido o contrato para registrar medida indisponível explicitamente sem imputar zero; reexecução necessária.
+- Reprocessamento nacional: acrescida evidência de chaves sem par, códigos alternativos de eleição e composição de legenda; publicação impede regressão de qualquer componente previamente aprovado, inclusive em recorte parcial. Nenhum dado eleitoral alterado no commit de código. Os 13 recortes continuam pendentes até novo manifesto.

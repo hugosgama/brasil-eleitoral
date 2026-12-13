@@ -33,3 +33,7 @@ Histórico municipal: 2 anos OK, 8 divergentes, 7 não comparáveis; leiautes an
 ## Procedimento de aceite
 
 Preservar hash, chave original, versão, valor observado e referência; classificar causa raiz; corrigir somente transformação comprovadamente errada; reexecutar teste unitário, controle de granularidade e conciliação; registrar antes/depois e manifestos; publicar apenas componente aprovado. Exceções de fonte precisam de evidência, não ser convertidas em OK. O gate de dados continua reprovando pendências.
+
+## Revisão posterior
+
+CI e materialização medalhão aprovadas (100 testes e 37 views). Os 115 erros técnicos do mart de validação foram associados ao campo opcional `nao_instaladas`, ausente em snapshots históricos. Corrigida a leitura para registrar `MEDIDA_NAO_DISPONIVEL` e `SEM_REFERENCIA` quando a comparação não é possível; não significa que o controle foi aprovado. Novos diagnósticos de cobertura por chave e composição partidária acompanham o reprocessamento. Não reatribuir votos entre eleições, municípios, zonas ou partidos para forçar igualdade. Não substituir um recorte parcialmente aprovado por uma versão que perca algum componente aprovado.

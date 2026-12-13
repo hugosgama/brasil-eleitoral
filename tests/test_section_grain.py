@@ -19,3 +19,9 @@ class TestSectionGrain(unittest.TestCase):
         with duckdb.connect() as c:
             rel="(SELECT 1 secao, 5 brancos, NULL::BIGINT nulos)"
             self.assertIsNone(c.execute(grouped(rel,["secao"],"brancos+nulos")).fetchone()[1])
+
+    def test_optional_measure_not_invented(self):
+        from audit_section_grain import columns
+        with duckdb.connect() as c:
+            self.assertEqual(columns(c,"(SELECT 1 secao,10 aptos)"),{"secao","aptos"})
+            self.assertNotIn("nao_instaladas",columns(c,"(SELECT 1 secao,10 aptos)"))

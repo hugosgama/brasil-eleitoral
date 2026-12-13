@@ -7,7 +7,7 @@ on:
         default: false
   push:
     branches: [main]
-    paths: [national_detail_batch.py, build_national_summary.py, .github/workflows/national_detail.yml]
+    paths: [national_detail_batch.py, build_explorer_detail.py, publish_detail_guard.py, build_national_summary.py, .github/workflows/national_detail.yml]
 permissions:
   contents: write
 concurrency:
@@ -64,11 +64,8 @@ jobs:
           from national_detail_batch import expected
           assert m['ano']==int(os.environ['YEAR']) and m['uf'] in expected(m['ano'],os.environ['REGION'])
           dest=pathlib.Path('public_data/explorer_detail')/str(m['ano'])/m['uf']
-          old=dest/'manifest.json'
-          if old.exists() and json.loads(old.read_text()).get('status')=='OK_COMPONENTES' and m.get('status')!='OK_COMPONENTES':
-              print('Preservando versão aprovada',dest)
-          else:
-              shutil.rmtree(dest,ignore_errors=True);shutil.copytree(src,dest)
+          from publish_detail_guard import publish
+          publish(src,dest)
           PY
               git add public_data/explorer_detail
               if git diff --cached --quiet; then published=1; break; fi
