@@ -1,0 +1,696 @@
+id,tema_busca,titulo,orgao,pagina,situacao,temas_busca
+66b38461-251b-4e14-943e-f4abc0911fef,candidatos,candidatos-1933,tribunal-superior-eleitoral-tse,https://dados.gov.br/dados/conjuntos-dados/candidatos-1933,CATALOGADO_API,candidatos
+c6230b17-9677-4871-9f5e-9ec4e5360759,candidatos,candidatos-1934,tribunal-superior-eleitoral-tse,https://dados.gov.br/dados/conjuntos-dados/candidatos-1934,CATALOGADO_API,candidatos
+4d849ca2-339f-42d5-9247-966b0094d7ad,candidatos,candidatos-1945,tribunal-superior-eleitoral-tse,https://dados.gov.br/dados/conjuntos-dados/candidatos-1945,CATALOGADO_API,candidatos
+8d4fa42b-453a-42aa-a4be-8b158c3548eb,candidatos,candidatos-1947,tribunal-superior-eleitoral-tse,https://dados.gov.br/dados/conjuntos-dados/candidatos-1947,CATALOGADO_API,candidatos
+f85b2bc0-fb59-48ec-86e9-0482d5b98388,candidatos,candidatos-1950,tribunal-superior-eleitoral-tse,https://dados.gov.br/dados/conjuntos-dados/candidatos-1950,CATALOGADO_API,candidatos
+afd33172-d3f4-4de9-bbe0-8b1a4eaaa7cc,candidatos,candidatos-1954,tribunal-superior-eleitoral-tse,https://dados.gov.br/dados/conjuntos-dados/candidatos-1954,CATALOGADO_API,candidatos
+fa07ae5a-1c45-4bb4-9008-5665ef0a1a00,candidatos,candidatos-1955,tribunal-superior-eleitoral-tse,https://dados.gov.br/dados/conjuntos-dados/candidatos-1955,CATALOGADO_API,candidatos
+f23fa943-b7d5-4b64-87ce-71778d15e11b,candidatos,candidatos-1958,tribunal-superior-eleitoral-tse,https://dados.gov.br/dados/conjuntos-dados/candidatos-1958,CATALOGADO_API,candidatos
+4d17c1ea-ecd9-4097-bce2-941d0f6abbb9,candidatos,candidatos-1960,tribunal-superior-eleitoral-tse,https://dados.gov.br/dados/conjuntos-dados/candidatos-1960,CATALOGADO_API,candidatos
+d2cb0419-a1af-4116-befe-3ab2d093124d,candidatos,candidatos-1962,tribunal-superior-eleitoral-tse,https://dados.gov.br/dados/conjuntos-dados/candidatos-1962,CATALOGADO_API,candidatos
+369794e1-1056-4ec4-aecd-1b8c9642d602,candidatos,candidatos-1965,tribunal-superior-eleitoral-tse,https://dados.gov.br/dados/conjuntos-dados/candidatos-1965,CATALOGADO_API,candidatos
+667d926f-5e74-468c-8e9a-7b9aaaec417b,candidatos,candidatos-1966,tribunal-superior-eleitoral-tse,https://dados.gov.br/dados/conjuntos-dados/candidatos-1966,CATALOGADO_API,candidatos
+3d096f59-0294-4f6d-8a17-7b67fd546a34,candidatos,candidatos-1970,tribunal-superior-eleitoral-tse,https://dados.gov.br/dados/conjuntos-dados/candidatos-1970,CATALOGADO_API,candidatos
+b77f10ed-c842-4ac4-9c9b-a05b486a1b56,candidatos,candidatos-1974,tribunal-superior-eleitoral-tse,https://dados.gov.br/dados/conjuntos-dados/candidatos-1974,CATALOGADO_API,candidatos
+4ff17450-f4c7-4d14-b731-629f8184992d,candidatos,candidatos-1978,tribunal-superior-eleitoral-tse,https://dados.gov.br/dados/conjuntos-dados/candidatos-1978,CATALOGADO_API,candidatos
+25127d0f-0490-42b4-b688-f3a4b958d8e0,candidatos,candidatos-1982,tribunal-superior-eleitoral-tse,https://dados.gov.br/dados/conjuntos-dados/candidatos-1982,CATALOGADO_API,candidatos
+0bc38031-943a-41ef-bab4-d944abcec22d,candidatos,candidatos-1986,tribunal-superior-eleitoral-tse,https://dados.gov.br/dados/conjuntos-dados/candidatos-1986,CATALOGADO_API,candidatos
+635df930-94c4-4c98-b643-ce5cab299ea7,candidatos,candidatos-1989,tribunal-superior-eleitoral-tse,https://dados.gov.br/dados/conjuntos-dados/candidatos-1989,CATALOGADO_API,candidatos
+f91b1b38-9e8c-4215-963e-a1ef4d8edb37,candidatos,candidatos-1990,tribunal-superior-eleitoral-tse,https://dados.gov.br/dados/conjuntos-dados/candidatos-1990,CATALOGADO_API,candidatos
+eec0dfc0-c6a4-463c-85f0-967c5a6e5bb1,candidatos,candidatos-1994,tribunal-superior-eleitoral-tse,https://dados.gov.br/dados/conjuntos-dados/candidatos-1994,CATALOGADO_API,candidatos
+0b5e627c-6e57-4a9c-804b-1ed170f9bf3c,candidatos,candidatos-1996,tribunal-superior-eleitoral-tse,https://dados.gov.br/dados/conjuntos-dados/candidatos-1996,CATALOGADO_API,candidatos
+3c9bcf13-765d-4fc0-b432-e2a587da0a65,candidatos,candidatos-1998,tribunal-superior-eleitoral-tse,https://dados.gov.br/dados/conjuntos-dados/candidatos-1998,CATALOGADO_API,candidatos
+81bcd512-08fd-4075-afef-1a0b2e4d9e90,candidatos,candidatos-2000,tribunal-superior-eleitoral-tse,https://dados.gov.br/dados/conjuntos-dados/candidatos-2000,CATALOGADO_API,candidatos
+96626b4f-4eb6-496c-94ea-62a7f4ce48c4,candidatos,candidatos-2002,tribunal-superior-eleitoral-tse,https://dados.gov.br/dados/conjuntos-dados/candidatos-2002,CATALOGADO_API,candidatos
+8c53e0f7-b598-4e8b-b094-ce1e74f99952,candidatos,candidatos-2004,tribunal-superior-eleitoral-tse,https://dados.gov.br/dados/conjuntos-dados/candidatos-2004,CATALOGADO_API,candidatos
+b80599ae-3fbd-4ee8-9f92-9e4ce0d65730,candidatos,candidatos-2006,tribunal-superior-eleitoral-tse,https://dados.gov.br/dados/conjuntos-dados/candidatos-2006,CATALOGADO_API,candidatos
+57b8170a-2d9f-40dc-91cc-7eec7ac987c4,candidatos,candidatos-2008,tribunal-superior-eleitoral-tse,https://dados.gov.br/dados/conjuntos-dados/candidatos-2008,CATALOGADO_API,candidatos
+fb9ef05e-9287-4204-a740-9a4f3414fa2d,candidatos,candidatos-2010,tribunal-superior-eleitoral-tse,https://dados.gov.br/dados/conjuntos-dados/candidatos-2010,CATALOGADO_API,candidatos
+47ef15e6-e576-47d3-9f26-2a9393ca2ef1,candidatos,candidatos-2012,tribunal-superior-eleitoral-tse,https://dados.gov.br/dados/conjuntos-dados/candidatos-2012,CATALOGADO_API,candidatos
+436459df-ed91-4de0-a107-9d50b23a803b,candidatos,candidatos-2014,tribunal-superior-eleitoral-tse,https://dados.gov.br/dados/conjuntos-dados/candidatos-2014,CATALOGADO_API,candidatos
+4682af28-05ae-4f91-b8d0-f3cad4971646,candidatos,candidatos-2016,tribunal-superior-eleitoral-tse,https://dados.gov.br/dados/conjuntos-dados/candidatos-2016,CATALOGADO_API,candidatos
+023a1c05-37e7-4d41-bae3-341f29a7771e,candidatos,candidatos-2018,tribunal-superior-eleitoral-tse,https://dados.gov.br/dados/conjuntos-dados/candidatos-2018,CATALOGADO_API,candidatos
+746a6b49-2a95-4fb7-9684-5499f2f07c31,candidatos,candidatos-2020-subtemas,tribunal-superior-eleitoral-tse,https://dados.gov.br/dados/conjuntos-dados/candidatos-2020-subtemas,CATALOGADO_API,candidatos
+8747bd50-e1f7-407a-8e24-2707126ccde6,candidatos,candidatos-2022,tribunal-superior-eleitoral-tse,https://dados.gov.br/dados/conjuntos-dados/candidatos-2022,CATALOGADO_API,candidatos
+0bf7ed12-148e-41df-be3f-5d377e63635e,candidatos,candidatos-2024,tribunal-superior-eleitoral-tse,https://dados.gov.br/dados/conjuntos-dados/candidatos-2024,CATALOGADO_API,candidatos
+ba2d7d69-5bf5-4379-8c91-664c11f75a2e,candidatos,candidatos-2026,tribunal-superior-eleitoral-tse,https://dados.gov.br/dados/conjuntos-dados/candidatos-2026,CATALOGADO_API,candidatos
+8e24ca57-6868-4f37-b268-0d297552bee9,candidatos,candidatos-e-vagas-nos-processos-seletivos-de-cursos-de-graduacao,instituto-federal-de-educacao-ciencia-e-tecnologia-de-minas-gerais-ifmg,https://dados.gov.br/dados/conjuntos-dados/candidatos-e-vagas-nos-processos-seletivos-de-cursos-de-graduacao,CATALOGADO_API,candidatos
+e68871bf-6b5b-4a82-b500-34affcdc704e,candidatos,candidatos-e-vagas-nos-processos-seletivos-de-cursos-tecnicos,instituto-federal-de-educacao-ciencia-e-tecnologia-de-minas-gerais-ifmg,https://dados.gov.br/dados/conjuntos-dados/candidatos-e-vagas-nos-processos-seletivos-de-cursos-tecnicos,CATALOGADO_API,candidatos
+565b6746-53e6-427c-bb20-1a0861b79a4b,candidatos,colocacao-geral-dos-candidatos-por-processo-seletivo-concurso-publico,fundacao-universidade-do-amazonas,https://dados.gov.br/dados/conjuntos-dados/colocacao-geral-dos-candidatos-por-processo-seletivo-concurso-publico,CATALOGADO_API,candidatos
+3c891030-22c8-417e-884e-4a10e05bf7ce,candidatos,concurso-publico-candidatos-e-vagas,instituto-federal-de-educacao-ciencia-e-tecnologia-de-santa-catarina-ifsc,https://dados.gov.br/dados/conjuntos-dados/concurso-publico-candidatos-e-vagas,CATALOGADO_API,candidatos
+120e02fb-3771-4d2c-904b-e68de91ddce5,candidatos,dados-de-candidatos-dos-processos-seletivos,instituto-federal-de-educacao-ciencia-e-tecnologia-de-goias-ifg,https://dados.gov.br/dados/conjuntos-dados/dados-de-candidatos-dos-processos-seletivos,CATALOGADO_API,candidatos
+bd0891a4-ec7c-4a37-b7e0-fc1e86339e4a,candidatos,https-www-ifnmg-edu-br-dados-abertos-ingresso-candidatos-por-vaga,instituto-federal-de-educacao-ciencia-e-tecnologia-do-norte-de-minas-gerais-ifnmg,https://dados.gov.br/dados/conjuntos-dados/https-www-ifnmg-edu-br-dados-abertos-ingresso-candidatos-por-vaga,CATALOGADO_API,candidatos
+6d02aa51-93f8-4cea-a15e-6230c6af1d02,candidatos,relacao-candidato-vaga,instituto-federal-de-educacao-ciencia-e-tecnologia-do-mato-grosso-do-sul-ifms,https://dados.gov.br/dados/conjuntos-dados/relacao-candidato-vaga,CATALOGADO_API,candidatos
+a8854861-db7f-46c5-a697-84bc0ef6ae07,candidatos,relacao-candidato-vaga-por-curso-graduacao,universidade-federal-do-ceara-ufc,https://dados.gov.br/dados/conjuntos-dados/relacao-candidato-vaga-por-curso-graduacao,CATALOGADO_API,candidatos
+793c9afa-7515-4370-bde7-fa9f6c384416,candidatos,relacao-candidato-vaga-por-curso-pos-graduacao,universidade-federal-do-ceara-ufc,https://dados.gov.br/dados/conjuntos-dados/relacao-candidato-vaga-por-curso-pos-graduacao,CATALOGADO_API,candidatos
+3ef6726b-bad3-4c74-a53b-d52febff43b4,candidatos,relacao-candidato-vaga-por-processo-seletivo-concurso-publico,fundacao-universidade-do-amazonas,https://dados.gov.br/dados/conjuntos-dados/relacao-candidato-vaga-por-processo-seletivo-concurso-publico,CATALOGADO_API,candidatos
+5bcd1133-eca2-43b8-959d-2a7642c5d456,candidatos,relao-de-candidatos-classificados---ufu,universidade-federal-de-uberlandia,https://dados.gov.br/dados/conjuntos-dados/relao-de-candidatos-classificados---ufu,CATALOGADO_API,candidatos
+49528a38-7b96-4dbd-8486-62a90481c84e,candidatos,sisu-cursos-vagas-e-candidatos,universidade-federal-fluminense,https://dados.gov.br/dados/conjuntos-dados/sisu-cursos-vagas-e-candidatos,CATALOGADO_API,candidatos
+828395ec-c2ef-45ad-81ab-34c307910778,censo demográfico,cd-censo-demografico,instituto-brasileiro-de-geografia-e-estatistica-ibge,https://dados.gov.br/dados/conjuntos-dados/cd-censo-demografico,CATALOGADO_API,censo demográfico
+33429c54-505d-4ed2-a5af-2022548dee08,eleitorado,dados-demais-informacoes,estado-de-alagoas-al,https://dados.gov.br/dados/conjuntos-dados/dados-demais-informacoes,CATALOGADO_API,eleitorado
+50805cdc-a983-49a1-b76e-2a89e0e61580,eleitorado,dadosabertos-tse-jus-br-dataset-prestacao-de-contas-eleitorais-2022,tribunal-superior-eleitoral-tse,https://dados.gov.br/dados/conjuntos-dados/dadosabertos-tse-jus-br-dataset-prestacao-de-contas-eleitorais-2022,CATALOGADO_API,eleitorado
+30ab739e-2a6b-4bfe-a423-b63b6e929f7d,eleitorado,denuncias-eleitorais,tribunal-superior-eleitoral-tse,https://dados.gov.br/dados/conjuntos-dados/denuncias-eleitorais,CATALOGADO_API,eleitorado
+d5b7c353-88d0-44d6-b83e-336d2d80ce15,eleitorado,denuncias-eleitorais-2014,tribunal-superior-eleitoral-tse,https://dados.gov.br/dados/conjuntos-dados/denuncias-eleitorais-2014,CATALOGADO_API,eleitorado
+5dd42e05-2654-47ad-af68-eb44c20dfba8,eleitorado,denuncias-eleitorais-2016,tribunal-superior-eleitoral-tse,https://dados.gov.br/dados/conjuntos-dados/denuncias-eleitorais-2016,CATALOGADO_API,eleitorado
+40d95dc8-9890-469b-bb31-4e7b092201e5,eleitorado,denuncias-eleitorais-2018,tribunal-superior-eleitoral-tse,https://dados.gov.br/dados/conjuntos-dados/denuncias-eleitorais-2018,CATALOGADO_API,eleitorado
+cf83b30d-7589-4c30-b481-e12b5b7368fe,eleitorado,denuncias-eleitorais-2020,tribunal-superior-eleitoral-tse,https://dados.gov.br/dados/conjuntos-dados/denuncias-eleitorais-2020,CATALOGADO_API,eleitorado
+dfa96821-c3b8-4672-9903-76f35551e3bb,eleitorado,denuncias-eleitorais-2022,tribunal-superior-eleitoral-tse,https://dados.gov.br/dados/conjuntos-dados/denuncias-eleitorais-2022,CATALOGADO_API,eleitorado
+02f13806-c5eb-4efc-ae40-fffb8861358e,eleitorado,denuncias-eleitorais-2024,tribunal-superior-eleitoral-tse,https://dados.gov.br/dados/conjuntos-dados/denuncias-eleitorais-2024,CATALOGADO_API,eleitorado
+cd7d2eb7-a379-4fee-a679-997771ba1db9,eleitorado,eleitorado-1994,tribunal-superior-eleitoral-tse,https://dados.gov.br/dados/conjuntos-dados/eleitorado-1994,CATALOGADO_API,eleitorado
+40a65be3-497f-4304-bfb4-be5b7cc41f7f,eleitorado,eleitorado-1996,tribunal-superior-eleitoral-tse,https://dados.gov.br/dados/conjuntos-dados/eleitorado-1996,CATALOGADO_API,eleitorado
+c7632b01-2cc2-4948-b5ff-fa0150d2667b,eleitorado,eleitorado-1998,tribunal-superior-eleitoral-tse,https://dados.gov.br/dados/conjuntos-dados/eleitorado-1998,CATALOGADO_API,eleitorado
+937c5713-a84a-4fde-98e6-023e487a079e,eleitorado,eleitorado-2000,tribunal-superior-eleitoral-tse,https://dados.gov.br/dados/conjuntos-dados/eleitorado-2000,CATALOGADO_API,eleitorado
+66116e2a-faa1-4ca0-ba12-e7ae580c73db,eleitorado,eleitorado-2002,tribunal-superior-eleitoral-tse,https://dados.gov.br/dados/conjuntos-dados/eleitorado-2002,CATALOGADO_API,eleitorado
+0173484f-1ec1-4183-a297-169345be148c,eleitorado,eleitorado-2004,tribunal-superior-eleitoral-tse,https://dados.gov.br/dados/conjuntos-dados/eleitorado-2004,CATALOGADO_API,eleitorado
+326f0af7-3026-4d8d-89c6-f0723f48b01e,eleitorado,eleitorado-2006,tribunal-superior-eleitoral-tse,https://dados.gov.br/dados/conjuntos-dados/eleitorado-2006,CATALOGADO_API,eleitorado
+8b37f910-1d9c-46f5-8026-428e5b7dedba,eleitorado,eleitorado-2008,tribunal-superior-eleitoral-tse,https://dados.gov.br/dados/conjuntos-dados/eleitorado-2008,CATALOGADO_API,eleitorado
+af8313b6-0a9b-4c7f-89ff-19458c6cf0e1,eleitorado,eleitorado-2010,tribunal-superior-eleitoral-tse,https://dados.gov.br/dados/conjuntos-dados/eleitorado-2010,CATALOGADO_API,eleitorado
+48f92771-bd2a-40de-959a-9827257deaa4,eleitorado,eleitorado-2012,tribunal-superior-eleitoral-tse,https://dados.gov.br/dados/conjuntos-dados/eleitorado-2012,CATALOGADO_API,eleitorado
+5809e43d-b791-4476-a56e-c2093a2aeb8b,eleitorado,eleitorado-2014,tribunal-superior-eleitoral-tse,https://dados.gov.br/dados/conjuntos-dados/eleitorado-2014,CATALOGADO_API,eleitorado
+ff7f82ef-9889-479f-a8c4-ebe9a9417adc,eleitorado,eleitorado-2016,tribunal-superior-eleitoral-tse,https://dados.gov.br/dados/conjuntos-dados/eleitorado-2016,CATALOGADO_API,eleitorado
+ad09e9da-90d9-4c85-b003-7b4b433d61ab,eleitorado,eleitorado-2018,tribunal-superior-eleitoral-tse,https://dados.gov.br/dados/conjuntos-dados/eleitorado-2018,CATALOGADO_API,eleitorado
+b9f3d4b9-c0fc-4851-81bb-ea2d1a2fad57,eleitorado,eleitorado-2020,tribunal-superior-eleitoral-tse,https://dados.gov.br/dados/conjuntos-dados/eleitorado-2020,CATALOGADO_API,eleitorado
+86b9130d-9de0-4516-8fb9-a3cee1ffc24d,eleitorado,eleitorado-2022,tribunal-superior-eleitoral-tse,https://dados.gov.br/dados/conjuntos-dados/eleitorado-2022,CATALOGADO_API,eleitorado
+22dc6e4e-1130-4699-ae93-dfd4b1370e85,eleitorado,eleitorado-2024,tribunal-superior-eleitoral-tse,https://dados.gov.br/dados/conjuntos-dados/eleitorado-2024,CATALOGADO_API,eleitorado
+b7ff5e07-8660-4c4d-a64b-ebf626e33f27,eleitorado,eleitorado-2026,tribunal-superior-eleitoral-tse,https://dados.gov.br/dados/conjuntos-dados/eleitorado-2026,CATALOGADO_API,eleitorado
+75d265fc-0224-47ca-abaf-95f7f3ac964a,eleitorado,eleitorado-atual,tribunal-superior-eleitoral-tse,https://dados.gov.br/dados/conjuntos-dados/eleitorado-atual,CATALOGADO_API,eleitorado
+e171b791-baaa-4168-b92f-51c2e253b1c8,eleitorado,pesquisas-eleitorais-2012,tribunal-superior-eleitoral-tse,https://dados.gov.br/dados/conjuntos-dados/pesquisas-eleitorais-2012,CATALOGADO_API,eleitorado
+3fc1b150-f1fc-4286-af24-edaaf0bb8224,eleitorado,pesquisas-eleitorais-2014,tribunal-superior-eleitoral-tse,https://dados.gov.br/dados/conjuntos-dados/pesquisas-eleitorais-2014,CATALOGADO_API,eleitorado
+646bf107-1f6c-46b1-9feb-99e5f0a46ff9,eleitorado,pesquisas-eleitorais-2016,tribunal-superior-eleitoral-tse,https://dados.gov.br/dados/conjuntos-dados/pesquisas-eleitorais-2016,CATALOGADO_API,eleitorado
+d7e8b663-6668-44ab-ad2b-8313061c508e,eleitorado,pesquisas-eleitorais-2018,tribunal-superior-eleitoral-tse,https://dados.gov.br/dados/conjuntos-dados/pesquisas-eleitorais-2018,CATALOGADO_API,eleitorado
+8a8c7c3b-fe9b-4202-835a-5146d2ea543c,eleitorado,pesquisas-eleitorais-2020,tribunal-superior-eleitoral-tse,https://dados.gov.br/dados/conjuntos-dados/pesquisas-eleitorais-2020,CATALOGADO_API,eleitorado
+ee709adb-9d10-4f96-b4c0-80ad53507655,eleitorado,pesquisas-eleitorais-2024,tribunal-superior-eleitoral-tse,https://dados.gov.br/dados/conjuntos-dados/pesquisas-eleitorais-2024,CATALOGADO_API,eleitorado
+6ee9ef02-b6da-4dd2-8fee-37afe4d2db6d,eleitorado,pesquisas-eleitorais-2026,tribunal-superior-eleitoral-tse,https://dados.gov.br/dados/conjuntos-dados/pesquisas-eleitorais-2026,CATALOGADO_API,eleitorado
+1502b237-f77b-48f6-84f4-2f4680b2224c,eleitorado,pesquisas-eleitorais-atual,tribunal-superior-eleitoral-tse,https://dados.gov.br/dados/conjuntos-dados/pesquisas-eleitorais-atual,CATALOGADO_API,eleitorado
+d3d1ec58-ea73-4250-ab78-896d7db32e80,eleitorado,prestacao-de-contas-eleitorais-2002,tribunal-superior-eleitoral-tse,https://dados.gov.br/dados/conjuntos-dados/prestacao-de-contas-eleitorais-2002,CATALOGADO_API,eleitorado
+4bccd0ad-e329-44a7-ad1f-b4c06e83ae66,eleitorado,prestacao-de-contas-eleitorais-2004,tribunal-superior-eleitoral-tse,https://dados.gov.br/dados/conjuntos-dados/prestacao-de-contas-eleitorais-2004,CATALOGADO_API,eleitorado
+883317fa-4344-482f-ba75-6a0a4ea5c45e,eleitorado,prestacao-de-contas-eleitorais-2006,tribunal-superior-eleitoral-tse,https://dados.gov.br/dados/conjuntos-dados/prestacao-de-contas-eleitorais-2006,CATALOGADO_API,eleitorado
+aedfdff0-c8a8-4d89-8a36-3131f2c04733,eleitorado,prestacao-de-contas-eleitorais-2008,tribunal-superior-eleitoral-tse,https://dados.gov.br/dados/conjuntos-dados/prestacao-de-contas-eleitorais-2008,CATALOGADO_API,eleitorado
+5bd31a27-d479-40bd-bc90-dab9c2f6f368,eleitorado,prestacao-de-contas-eleitorais-2010,tribunal-superior-eleitoral-tse,https://dados.gov.br/dados/conjuntos-dados/prestacao-de-contas-eleitorais-2010,CATALOGADO_API,eleitorado
+2990a063-33c0-4172-8917-8a4e1ebba307,eleitorado,prestacao-de-contas-eleitorais-2012,tribunal-superior-eleitoral-tse,https://dados.gov.br/dados/conjuntos-dados/prestacao-de-contas-eleitorais-2012,CATALOGADO_API,eleitorado
+9ac841e0-e032-4508-be00-a435d8c451c7,eleitorado,prestacao-de-contas-eleitorais-2014,tribunal-superior-eleitoral-tse,https://dados.gov.br/dados/conjuntos-dados/prestacao-de-contas-eleitorais-2014,CATALOGADO_API,eleitorado
+c78fb5d0-bf4d-4cdd-bf80-587019784e2b,eleitorado,prestacao-de-contas-eleitorais-2016,tribunal-superior-eleitoral-tse,https://dados.gov.br/dados/conjuntos-dados/prestacao-de-contas-eleitorais-2016,CATALOGADO_API,eleitorado
+d1cfa1e2-b4d0-4471-97d2-bfffa6b498d8,eleitorado,prestacao-de-contas-eleitorais-2018,tribunal-superior-eleitoral-tse,https://dados.gov.br/dados/conjuntos-dados/prestacao-de-contas-eleitorais-2018,CATALOGADO_API,eleitorado
+75841dbc-7279-4550-9569-6d7c12164a7b,eleitorado,prestacao-de-contas-eleitorais-2020,tribunal-superior-eleitoral-tse,https://dados.gov.br/dados/conjuntos-dados/prestacao-de-contas-eleitorais-2020,CATALOGADO_API,eleitorado
+380e5337-a918-4013-a987-b92920527087,eleitorado,prestacao-de-contas-eleitorais-2024,tribunal-superior-eleitoral-tse,https://dados.gov.br/dados/conjuntos-dados/prestacao-de-contas-eleitorais-2024,CATALOGADO_API,eleitorado
+012a4151-3bb1-4e88-bddc-9e2bc923ecdd,eleitorado,prestacao-de-contas-eleitorais-2026,tribunal-superior-eleitoral-tse,https://dados.gov.br/dados/conjuntos-dados/prestacao-de-contas-eleitorais-2026,CATALOGADO_API,eleitorado
+97747848-d002-43f9-b280-9193bf4b8f05,eleitorado,transferencia-do-eleitorado,tribunal-superior-eleitoral-tse,https://dados.gov.br/dados/conjuntos-dados/transferencia-do-eleitorado,CATALOGADO_API,eleitorado
+913b04c5-8cac-4867-b038-c78d5334ed8c,orçamento público,base-de-dados-do-oramento-pblico--,conselho-administrativo-de-defesa-economica-cade,https://dados.gov.br/dados/conjuntos-dados/base-de-dados-do-oramento-pblico--,CATALOGADO_API,orçamento público
+a6992d78-150f-4dc6-9a4d-2b915bc60911,orçamento público,dotacao-orcamentaria-e-credito-empenhado-da-divida-publica-federal-por-fonte-de-recursos,ministerio-da-fazenda,https://dados.gov.br/dados/conjuntos-dados/dotacao-orcamentaria-e-credito-empenhado-da-divida-publica-federal-por-fonte-de-recursos,CATALOGADO_API,orçamento público
+d48d8395-ed66-40ef-a3de-130563b9e841,orçamento público,execucao-orcamentaria-e-financeira-da-divida-publica-federal-por-fonte,ministerio-da-fazenda,https://dados.gov.br/dados/conjuntos-dados/execucao-orcamentaria-e-financeira-da-divida-publica-federal-por-fonte,CATALOGADO_API,orçamento público
+a95da98c-a4ab-46d5-aadb-3bb270377b85,orçamento público,execucao-orcamentaria-e-financeira-da-divida-publica-federal-por-nd,ministerio-da-fazenda,https://dados.gov.br/dados/conjuntos-dados/execucao-orcamentaria-e-financeira-da-divida-publica-federal-por-nd,CATALOGADO_API,orçamento público
+a7258215-66d3-4411-ba78-014fce6f06d9,orçamento público,orcamento-publico,controladoria-geral-da-uniao,https://dados.gov.br/dados/conjuntos-dados/orcamento-publico,CATALOGADO_API,orçamento público
+936cf2c3-3574-4521-aa49-d911f32394c9,orçamento público,orcamento_da_despesa_publica,instituto-federal-de-educacao-ciencia-e-tecnologia-catarinense-ifc,https://dados.gov.br/dados/conjuntos-dados/orcamento_da_despesa_publica,CATALOGADO_API,orçamento público
+b3de387d-15e1-47a8-ada2-7fb9d7af5799,orçamento público,orcamento_da_receita_publica,instituto-federal-de-educacao-ciencia-e-tecnologia-catarinense-ifc,https://dados.gov.br/dados/conjuntos-dados/orcamento_da_receita_publica,CATALOGADO_API,orçamento público
+32c24023-97d8-47be-a23c-88344dffd26b,orçamento público,orcamentos-publicos-em-educacao,governo-do-estado-de-santa-catarina,https://dados.gov.br/dados/conjuntos-dados/orcamentos-publicos-em-educacao,CATALOGADO_API,orçamento público
+0cf2388e-110d-41e4-83bc-908ed6d1c4c8,orçamento público,orcamentos-publicos-em-saude,governo-do-estado-de-santa-catarina,https://dados.gov.br/dados/conjuntos-dados/orcamentos-publicos-em-saude,CATALOGADO_API,orçamento público
+9c5fbe6a-dcbd-4ed1-a625-8d87ccb2e2ff,orçamento público,siops,ministerio-da-saude,https://dados.gov.br/dados/conjuntos-dados/siops,CATALOGADO_API,orçamento público
+760c1910-68da-4016-96b4-eaace61c58b7,orçamento público,sistema-de-informacoes-sobre-orcamentos-publicos-em-educacao-siope,fundo-nacional-de-desenvolvimento-da-educacao,https://dados.gov.br/dados/conjuntos-dados/sistema-de-informacoes-sobre-orcamentos-publicos-em-educacao-siope,CATALOGADO_API,orçamento público
+2bd95703-2852-457a-a07f-0e8338e92194,população,1347352619,ipea,https://dados.gov.br/dados/conjuntos-dados/1347352619,CATALOGADO_API,população
+ddd8b666-8f04-402d-b95e-1dc3d12ddd87,população,1678536198,ipea,https://dados.gov.br/dados/conjuntos-dados/1678536198,CATALOGADO_API,população
+124223e4-e39f-4cf6-85d6-2aec8b32780c,população,1776285356,ipea,https://dados.gov.br/dados/conjuntos-dados/1776285356,CATALOGADO_API,população
+92f64122-cd86-4973-a50e-4192b62bf24e,população,1776289095,ipea,https://dados.gov.br/dados/conjuntos-dados/1776289095,CATALOGADO_API,população
+d2589683-9ca0-40bd-9669-373312f1e40f,população,1783494515,ipea,https://dados.gov.br/dados/conjuntos-dados/1783494515,CATALOGADO_API,população
+24a07feb-f12c-4e3b-bb9d-fdafbc758f6a,população,1783494517,ipea,https://dados.gov.br/dados/conjuntos-dados/1783494517,CATALOGADO_API,população
+7a5fd3e6-ce74-4f77-bde5-b5ea09ba747d,população,1856503571,ipea,https://dados.gov.br/dados/conjuntos-dados/1856503571,CATALOGADO_API,população
+dea4cbc8-2592-4cf0-be74-9b0d020d9952,população,1856503572,ipea,https://dados.gov.br/dados/conjuntos-dados/1856503572,CATALOGADO_API,população
+72e0a6db-9d6e-423a-82bf-07ec804c5344,população,1856503573,ipea,https://dados.gov.br/dados/conjuntos-dados/1856503573,CATALOGADO_API,população
+0d0006ca-c561-4789-85f2-5398eb7e640e,população,1856503574,ipea,https://dados.gov.br/dados/conjuntos-dados/1856503574,CATALOGADO_API,população
+a9f9028f-f36e-45ed-9e92-d6e5a16cb607,população,1856503575,ipea,https://dados.gov.br/dados/conjuntos-dados/1856503575,CATALOGADO_API,população
+2cc3e6ff-d32c-4647-b3e6-6163f283b8b6,população,1856503576,ipea,https://dados.gov.br/dados/conjuntos-dados/1856503576,CATALOGADO_API,população
+848050b2-ef4e-4727-b63b-986578e47979,população,1856503577,ipea,https://dados.gov.br/dados/conjuntos-dados/1856503577,CATALOGADO_API,população
+3223b9d0-a316-46cb-9ab5-1f9445689fb4,população,1856503578,ipea,https://dados.gov.br/dados/conjuntos-dados/1856503578,CATALOGADO_API,população
+31171873-1402-4a8e-baac-324f6d474da0,população,1856503579,ipea,https://dados.gov.br/dados/conjuntos-dados/1856503579,CATALOGADO_API,população
+32ff7a2d-b6a4-46a0-b459-b54765053825,população,1856503580,ipea,https://dados.gov.br/dados/conjuntos-dados/1856503580,CATALOGADO_API,população
+c07a813b-29eb-4d03-a0b7-5d1650a1ce88,população,1856503581,ipea,https://dados.gov.br/dados/conjuntos-dados/1856503581,CATALOGADO_API,população
+91198bb8-0342-4618-be28-3ee148647c44,população,1856503582,ipea,https://dados.gov.br/dados/conjuntos-dados/1856503582,CATALOGADO_API,população
+4a5e4484-a44c-4e1e-808c-e30b34a3245d,população,1856503583,ipea,https://dados.gov.br/dados/conjuntos-dados/1856503583,CATALOGADO_API,população
+6d9afde8-eb56-487a-936f-5ffe2febc1a0,população,1856503584,ipea,https://dados.gov.br/dados/conjuntos-dados/1856503584,CATALOGADO_API,população
+6af7268c-f30b-4aef-a8a1-249e48371618,população,1856503585,ipea,https://dados.gov.br/dados/conjuntos-dados/1856503585,CATALOGADO_API,população
+1e28fbf1-87fe-4e4a-99de-4223e03607d0,população,1856503586,ipea,https://dados.gov.br/dados/conjuntos-dados/1856503586,CATALOGADO_API,população
+7ed1137b-a3ae-4c22-87c7-3bd2cb411d46,população,1856503587,ipea,https://dados.gov.br/dados/conjuntos-dados/1856503587,CATALOGADO_API,população
+e93c1fff-38a7-458c-89aa-585effb980d2,população,1856503588,ipea,https://dados.gov.br/dados/conjuntos-dados/1856503588,CATALOGADO_API,população
+a92e58f6-c4ea-4596-8523-8f3596128f89,população,1856503589,ipea,https://dados.gov.br/dados/conjuntos-dados/1856503589,CATALOGADO_API,população
+e94a4f52-f7a1-48ef-bc77-e77cb2d98c28,população,1856503590,ipea,https://dados.gov.br/dados/conjuntos-dados/1856503590,CATALOGADO_API,população
+1feb7b35-6a97-4721-980e-04e2d16af498,população,1856503591,ipea,https://dados.gov.br/dados/conjuntos-dados/1856503591,CATALOGADO_API,população
+e993ff1d-b811-4161-82d8-c2323cb78795,população,1856503592,ipea,https://dados.gov.br/dados/conjuntos-dados/1856503592,CATALOGADO_API,população
+3b08683c-7df2-41b1-99a7-b59728b65b49,população,1856503595,ipea,https://dados.gov.br/dados/conjuntos-dados/1856503595,CATALOGADO_API,população
+2374b8a3-d3e8-40fa-b31d-1ec1025e7156,população,1856503596,ipea,https://dados.gov.br/dados/conjuntos-dados/1856503596,CATALOGADO_API,população
+4dd28364-720a-46f5-ae4f-825882845acc,população,1859948818,ipea,https://dados.gov.br/dados/conjuntos-dados/1859948818,CATALOGADO_API,população
+5ae3b856-e636-429a-bacc-baa9964cc7eb,população,1867438025,ipea,https://dados.gov.br/dados/conjuntos-dados/1867438025,CATALOGADO_API,população
+bfc65862-b980-45a5-b703-b73a79b9f01c,população,1867438028,ipea,https://dados.gov.br/dados/conjuntos-dados/1867438028,CATALOGADO_API,população
+37132152-6e81-411b-8cac-6153f4be1469,população,2096726066,ipea,https://dados.gov.br/dados/conjuntos-dados/2096726066,CATALOGADO_API,população
+3299fe5c-0e32-4c34-8091-86a740af68db,população,2096726067,ipea,https://dados.gov.br/dados/conjuntos-dados/2096726067,CATALOGADO_API,população
+afb3eb05-7929-4395-86bc-b305452747d1,população,2096726068,ipea,https://dados.gov.br/dados/conjuntos-dados/2096726068,CATALOGADO_API,população
+8333fc4f-8537-4d30-ad5f-6a0a7effca00,população,2096726069,ipea,https://dados.gov.br/dados/conjuntos-dados/2096726069,CATALOGADO_API,população
+9ae8b6f5-4295-474f-9c27-8bc4ec866809,população,2096726070,ipea,https://dados.gov.br/dados/conjuntos-dados/2096726070,CATALOGADO_API,população
+80e7fa07-20c9-44ac-8f1c-57d4f8ff838d,população,2096726073,ipea,https://dados.gov.br/dados/conjuntos-dados/2096726073,CATALOGADO_API,população
+b77d47df-1224-47f9-980f-f2b2e5c52b74,população,2096726074,ipea,https://dados.gov.br/dados/conjuntos-dados/2096726074,CATALOGADO_API,população
+0fe8a030-e36c-4567-9e06-4af59b354ff9,população,2096726075,ipea,https://dados.gov.br/dados/conjuntos-dados/2096726075,CATALOGADO_API,população
+ead46fad-4991-41e0-8489-5042e8c4dd98,população,2096726076,ipea,https://dados.gov.br/dados/conjuntos-dados/2096726076,CATALOGADO_API,população
+743c4cb1-a7a5-4f05-a941-2c41bd6a4517,população,2096726077,ipea,https://dados.gov.br/dados/conjuntos-dados/2096726077,CATALOGADO_API,população
+1071f61b-c808-44b4-8214-44e5fd35dea8,população,2096726121,ipea,https://dados.gov.br/dados/conjuntos-dados/2096726121,CATALOGADO_API,população
+d239e2e0-38c7-48d2-8b1e-b6a2e3ed4d08,população,2096726122,ipea,https://dados.gov.br/dados/conjuntos-dados/2096726122,CATALOGADO_API,população
+6d8ab4a6-e9cd-4850-93f8-7cc941205a15,população,2096726123,ipea,https://dados.gov.br/dados/conjuntos-dados/2096726123,CATALOGADO_API,população
+bbf2005c-846c-4de0-b382-4358d04fb86e,população,2096726124,ipea,https://dados.gov.br/dados/conjuntos-dados/2096726124,CATALOGADO_API,população
+d37ccf76-ff02-4733-af69-50bffad09e25,população,2096726125,ipea,https://dados.gov.br/dados/conjuntos-dados/2096726125,CATALOGADO_API,população
+7107bb1b-4b3a-4db2-9ec0-3ac2db79ddab,população,2096726126,ipea,https://dados.gov.br/dados/conjuntos-dados/2096726126,CATALOGADO_API,população
+fa82b212-7620-4c06-93fa-fc4e4ac71114,população,2096726127,ipea,https://dados.gov.br/dados/conjuntos-dados/2096726127,CATALOGADO_API,população
+6b0583c9-adb3-4088-9c16-d3cf741a1f42,população,2096726128,ipea,https://dados.gov.br/dados/conjuntos-dados/2096726128,CATALOGADO_API,população
+df65dd36-1212-4996-86aa-032d567e16ed,população,2096726129,ipea,https://dados.gov.br/dados/conjuntos-dados/2096726129,CATALOGADO_API,população
+45d17360-a26a-4901-a8d0-801f1a82c122,população,2096726133,ipea,https://dados.gov.br/dados/conjuntos-dados/2096726133,CATALOGADO_API,população
+046aa7d9-2da0-4d32-9b19-11d16a6c6674,população,2096726134,ipea,https://dados.gov.br/dados/conjuntos-dados/2096726134,CATALOGADO_API,população
+a5eb88d8-a3ff-4518-a33f-3fb1dc88a372,população,2096726135,ipea,https://dados.gov.br/dados/conjuntos-dados/2096726135,CATALOGADO_API,população
+3a921eb6-b6f2-4b8a-b38a-0755ca2c4bb5,população,2096726136,ipea,https://dados.gov.br/dados/conjuntos-dados/2096726136,CATALOGADO_API,população
+c0a63f00-4d0b-4c38-978e-6c60dbe838c8,população,2096726137,ipea,https://dados.gov.br/dados/conjuntos-dados/2096726137,CATALOGADO_API,população
+661bf020-b1cd-471e-ae42-1545133305de,população,2096726138,ipea,https://dados.gov.br/dados/conjuntos-dados/2096726138,CATALOGADO_API,população
+25c31fae-5362-4304-82cd-9e4f49a94fe6,população,2096726139,ipea,https://dados.gov.br/dados/conjuntos-dados/2096726139,CATALOGADO_API,população
+88a00e67-846b-4a50-bdfe-41981c9ef307,população,2096726140,ipea,https://dados.gov.br/dados/conjuntos-dados/2096726140,CATALOGADO_API,população
+0678b8a1-79fb-4c12-899e-d47a196aa6d7,população,2096726141,ipea,https://dados.gov.br/dados/conjuntos-dados/2096726141,CATALOGADO_API,população
+64da6b29-2483-460c-9a7c-c4a684f41de5,população,2096726144,ipea,https://dados.gov.br/dados/conjuntos-dados/2096726144,CATALOGADO_API,população
+32847aa9-a620-49d9-915e-1f2a6dd920d5,população,2096726145,ipea,https://dados.gov.br/dados/conjuntos-dados/2096726145,CATALOGADO_API,população
+79a1d21e-a010-43e9-8a50-3fe8649eb815,população,2096726146,ipea,https://dados.gov.br/dados/conjuntos-dados/2096726146,CATALOGADO_API,população
+862102f6-559e-40be-9bef-c07ce6ff8012,população,2096726147,ipea,https://dados.gov.br/dados/conjuntos-dados/2096726147,CATALOGADO_API,população
+8dae5a84-71dd-4573-bb41-7b82e83124c1,população,2096726148,ipea,https://dados.gov.br/dados/conjuntos-dados/2096726148,CATALOGADO_API,população
+266c2c36-25d9-49d4-8a67-9dfe9752d9bc,população,2096726151,ipea,https://dados.gov.br/dados/conjuntos-dados/2096726151,CATALOGADO_API,população
+aab7c170-6fff-4b12-bec3-36b792e7e650,população,2096726152,ipea,https://dados.gov.br/dados/conjuntos-dados/2096726152,CATALOGADO_API,população
+b94072f3-0468-482d-b160-854862825c74,população,2096726153,ipea,https://dados.gov.br/dados/conjuntos-dados/2096726153,CATALOGADO_API,população
+15f81a0b-bd91-4aa7-9e4f-591703248bb0,população,2096726154,ipea,https://dados.gov.br/dados/conjuntos-dados/2096726154,CATALOGADO_API,população
+c525f3b0-67e1-41f7-8bc6-87107969d9f0,população,2096726155,ipea,https://dados.gov.br/dados/conjuntos-dados/2096726155,CATALOGADO_API,população
+93ba851c-5be4-4e69-89d3-1f58f7680a44,população,2096726158,ipea,https://dados.gov.br/dados/conjuntos-dados/2096726158,CATALOGADO_API,população
+bd9ef6b7-c3d7-46c7-9e44-75ed29d6ab99,população,2096726159,ipea,https://dados.gov.br/dados/conjuntos-dados/2096726159,CATALOGADO_API,população
+0e1ede5a-7579-46a8-be40-c57eb6a8553a,população,2096726160,ipea,https://dados.gov.br/dados/conjuntos-dados/2096726160,CATALOGADO_API,população
+756b1aac-d855-42b0-891e-a3a90da76f77,população,2096726161,ipea,https://dados.gov.br/dados/conjuntos-dados/2096726161,CATALOGADO_API,população
+27149c6c-dc09-4e3e-ab0b-da6d74859ac5,população,2096726162,ipea,https://dados.gov.br/dados/conjuntos-dados/2096726162,CATALOGADO_API,população
+af407cd1-ef8d-4efd-8114-2228571d7c91,população,2096726166,ipea,https://dados.gov.br/dados/conjuntos-dados/2096726166,CATALOGADO_API,população
+41e30dca-2db9-4992-9e0a-69583a5d31f9,população,2096726167,ipea,https://dados.gov.br/dados/conjuntos-dados/2096726167,CATALOGADO_API,população
+a983b0be-d084-4fe7-b693-a10c07344af2,população,2096726168,ipea,https://dados.gov.br/dados/conjuntos-dados/2096726168,CATALOGADO_API,população
+f4a32435-e468-418a-a665-1fe1b79c9427,população,2096726169,ipea,https://dados.gov.br/dados/conjuntos-dados/2096726169,CATALOGADO_API,população
+076490c2-14c8-4c46-a1c2-6a66e1d6a25b,população,2096726265,ipea,https://dados.gov.br/dados/conjuntos-dados/2096726265,CATALOGADO_API,população
+59c68331-8bf1-4ecd-ac24-5360e6f528dc,população,2096726266,ipea,https://dados.gov.br/dados/conjuntos-dados/2096726266,CATALOGADO_API,população
+e0f42682-f6f9-4532-8b44-efce7de39a84,população,2096726267,ipea,https://dados.gov.br/dados/conjuntos-dados/2096726267,CATALOGADO_API,população
+696a0dba-5d44-4ed2-ad49-dd2acb425dbc,população,2096726268,ipea,https://dados.gov.br/dados/conjuntos-dados/2096726268,CATALOGADO_API,população
+eaed16f5-9d86-403f-af3e-72e86da74596,população,2096726269,ipea,https://dados.gov.br/dados/conjuntos-dados/2096726269,CATALOGADO_API,população
+ec07eb3e-b873-4d6f-939a-6a826847b0e7,população,2096726272,ipea,https://dados.gov.br/dados/conjuntos-dados/2096726272,CATALOGADO_API,população
+e695697f-9862-45c9-8ac9-630c80dbf43c,população,2096726273,ipea,https://dados.gov.br/dados/conjuntos-dados/2096726273,CATALOGADO_API,população
+2a73c5a3-3545-4c3a-810a-d0d7df09f9ce,população,2096726274,ipea,https://dados.gov.br/dados/conjuntos-dados/2096726274,CATALOGADO_API,população
+571bdf3c-bdfd-4f5b-9820-e5e420b00383,população,2096726275,ipea,https://dados.gov.br/dados/conjuntos-dados/2096726275,CATALOGADO_API,população
+d5cb4fe5-a111-48b0-a378-36c0441ddfab,população,2096726276,ipea,https://dados.gov.br/dados/conjuntos-dados/2096726276,CATALOGADO_API,população
+fd7ff403-8677-4dc8-a0f0-da21824fe7a9,população,2096726279,ipea,https://dados.gov.br/dados/conjuntos-dados/2096726279,CATALOGADO_API,população
+05a9f3c5-f5a5-4558-ac3e-7c36aeab11ca,população,2096726280,ipea,https://dados.gov.br/dados/conjuntos-dados/2096726280,CATALOGADO_API,população
+7f619954-7641-415e-8b96-29c09b8df0ee,população,2096726281,ipea,https://dados.gov.br/dados/conjuntos-dados/2096726281,CATALOGADO_API,população
+0176c048-039b-4eeb-9c61-aabc5ee8e992,população,2096726282,ipea,https://dados.gov.br/dados/conjuntos-dados/2096726282,CATALOGADO_API,população
+a2255bf6-ad50-47c3-96dc-a2bf507e8b5b,população,2096726283,ipea,https://dados.gov.br/dados/conjuntos-dados/2096726283,CATALOGADO_API,população
+d00b6c9d-de02-4a7d-8136-2129318f728d,população,2096726314,ipea,https://dados.gov.br/dados/conjuntos-dados/2096726314,CATALOGADO_API,população
+18120867-62ca-43e2-88a1-4d6bac0e3383,população,2096726315,ipea,https://dados.gov.br/dados/conjuntos-dados/2096726315,CATALOGADO_API,população
+06319307-c2d3-4679-aa2d-61fc4f7d7d8e,população,2096726316,ipea,https://dados.gov.br/dados/conjuntos-dados/2096726316,CATALOGADO_API,população
+bc2f87e0-78e0-4f4c-8191-adc28a1cc76d,população,2096726317,ipea,https://dados.gov.br/dados/conjuntos-dados/2096726317,CATALOGADO_API,população
+4d197cb5-9e85-41d2-819e-42baac188de3,população,2096726318,ipea,https://dados.gov.br/dados/conjuntos-dados/2096726318,CATALOGADO_API,população
+3fa13d0f-26cd-40c5-a579-f2e6e516e9ee,população,2096726321,ipea,https://dados.gov.br/dados/conjuntos-dados/2096726321,CATALOGADO_API,população
+4267597e-f720-4ac5-b606-fa602420f8ef,população,2096726322,ipea,https://dados.gov.br/dados/conjuntos-dados/2096726322,CATALOGADO_API,população
+8c80e4a7-93d3-4e1a-b6ac-783a3a4385c9,população,2096726323,ipea,https://dados.gov.br/dados/conjuntos-dados/2096726323,CATALOGADO_API,população
+6755acdc-837b-4802-8850-73ea1d425525,população,2096726324,ipea,https://dados.gov.br/dados/conjuntos-dados/2096726324,CATALOGADO_API,população
+31d7ac2d-210a-48f0-b222-25065f870cd6,população,2096726325,ipea,https://dados.gov.br/dados/conjuntos-dados/2096726325,CATALOGADO_API,população
+da52a05d-4c11-4ce1-936a-beb08decfc75,população,2096726328,ipea,https://dados.gov.br/dados/conjuntos-dados/2096726328,CATALOGADO_API,população
+580192fb-90db-4233-8738-ed4396713cf4,população,2096726329,ipea,https://dados.gov.br/dados/conjuntos-dados/2096726329,CATALOGADO_API,população
+e54b628a-b60c-4a5b-a3a0-601c9213ecf1,população,2096726330,ipea,https://dados.gov.br/dados/conjuntos-dados/2096726330,CATALOGADO_API,população
+6aaf50e2-6ae5-4172-a145-8d73ae4db923,população,2096726331,ipea,https://dados.gov.br/dados/conjuntos-dados/2096726331,CATALOGADO_API,população
+b14d3d8f-b74e-48f3-945f-651f3f130b50,população,2096726332,ipea,https://dados.gov.br/dados/conjuntos-dados/2096726332,CATALOGADO_API,população
+b01feab6-63df-405e-ab2b-9dfe1d5da6f0,população,2096726335,ipea,https://dados.gov.br/dados/conjuntos-dados/2096726335,CATALOGADO_API,população
+51f228f4-f0e3-496e-831e-c5df4d524a9e,população,2096726336,ipea,https://dados.gov.br/dados/conjuntos-dados/2096726336,CATALOGADO_API,população
+45e75b93-8195-48a4-a1fa-7562b330590b,população,2096726337,ipea,https://dados.gov.br/dados/conjuntos-dados/2096726337,CATALOGADO_API,população
+0ba6e8ec-6939-43f9-8768-b4212c2e832d,população,2096726338,ipea,https://dados.gov.br/dados/conjuntos-dados/2096726338,CATALOGADO_API,população
+c3d9d944-2aae-4d58-93d2-2a373bbdae1c,população,2096726341,ipea,https://dados.gov.br/dados/conjuntos-dados/2096726341,CATALOGADO_API,população
+32b18ca0-699c-468d-8189-26be3115229c,população,2096726342,ipea,https://dados.gov.br/dados/conjuntos-dados/2096726342,CATALOGADO_API,população
+c9ffd5fd-e908-4775-9b0f-786c3f6be2ad,população,2096726343,ipea,https://dados.gov.br/dados/conjuntos-dados/2096726343,CATALOGADO_API,população
+6c885985-6941-4322-9a65-5234ab3542bb,população,2096726344,ipea,https://dados.gov.br/dados/conjuntos-dados/2096726344,CATALOGADO_API,população
+0fda7122-bde3-426d-adf9-9b5abffe6acd,população,2096726345,ipea,https://dados.gov.br/dados/conjuntos-dados/2096726345,CATALOGADO_API,população
+ae2cbc9b-37e2-4e1f-a744-d45e4ea26775,população,2096726437,ipea,https://dados.gov.br/dados/conjuntos-dados/2096726437,CATALOGADO_API,população
+1c9e2e40-3c5a-4872-86af-97befc96a9cb,população,2096726438,ipea,https://dados.gov.br/dados/conjuntos-dados/2096726438,CATALOGADO_API,população
+b347de95-d9b6-48b0-95b8-144ef22da8ce,população,2096726439,ipea,https://dados.gov.br/dados/conjuntos-dados/2096726439,CATALOGADO_API,população
+a0e4a974-0e1c-44a1-b391-4900bdf92a6b,população,2096726440,ipea,https://dados.gov.br/dados/conjuntos-dados/2096726440,CATALOGADO_API,população
+971e59a9-00af-4ba6-afff-c9d722bd2304,população,2096726441,ipea,https://dados.gov.br/dados/conjuntos-dados/2096726441,CATALOGADO_API,população
+4c3b8ab0-7c7b-4050-9a3b-636b77bf7661,população,2096726444,ipea,https://dados.gov.br/dados/conjuntos-dados/2096726444,CATALOGADO_API,população
+1ed40ae3-7495-4f53-bb2c-a5b87ab576fd,população,2096726445,ipea,https://dados.gov.br/dados/conjuntos-dados/2096726445,CATALOGADO_API,população
+6cd856a9-4e3a-4e88-8b96-b09f05465cd8,população,2096726446,ipea,https://dados.gov.br/dados/conjuntos-dados/2096726446,CATALOGADO_API,população
+8702205e-f515-4de8-8d28-a5df7ef4e0db,população,2096726447,ipea,https://dados.gov.br/dados/conjuntos-dados/2096726447,CATALOGADO_API,população
+baa8c2fa-8ecb-4bfd-b7ab-9a9a9594e04c,população,2096726448,ipea,https://dados.gov.br/dados/conjuntos-dados/2096726448,CATALOGADO_API,população
+e1dbe42d-86a7-4f3e-8be9-b2ff92524b90,população,2096726451,ipea,https://dados.gov.br/dados/conjuntos-dados/2096726451,CATALOGADO_API,população
+20be5618-3d65-42f8-bd77-3ef56d425cff,população,2096726452,ipea,https://dados.gov.br/dados/conjuntos-dados/2096726452,CATALOGADO_API,população
+2a3fb160-5910-498d-97e7-503461841dce,população,2096726453,ipea,https://dados.gov.br/dados/conjuntos-dados/2096726453,CATALOGADO_API,população
+590fa21b-a44c-4ee0-ac59-92b5e079a2d2,população,2096726454,ipea,https://dados.gov.br/dados/conjuntos-dados/2096726454,CATALOGADO_API,população
+96d33565-62a6-4d57-a900-4154652d8898,população,2096726455,ipea,https://dados.gov.br/dados/conjuntos-dados/2096726455,CATALOGADO_API,população
+47231afc-15c9-436d-aeb2-5fe336748759,população,2096726458,ipea,https://dados.gov.br/dados/conjuntos-dados/2096726458,CATALOGADO_API,população
+8b8e7477-e084-45d1-84e0-0bb8bf4d2cbe,população,2096726459,ipea,https://dados.gov.br/dados/conjuntos-dados/2096726459,CATALOGADO_API,população
+cc655e13-8e18-47a3-85ca-3f962e34ca03,população,2096726460,ipea,https://dados.gov.br/dados/conjuntos-dados/2096726460,CATALOGADO_API,população
+42621ec7-6ecb-43d8-b379-ea3ed9724388,população,2096726461,ipea,https://dados.gov.br/dados/conjuntos-dados/2096726461,CATALOGADO_API,população
+8b4f22c6-4996-48ce-a279-771fa341db51,população,2096726462,ipea,https://dados.gov.br/dados/conjuntos-dados/2096726462,CATALOGADO_API,população
+7d5950b1-7513-4ab1-90df-67b152313ed7,população,2096726463,ipea,https://dados.gov.br/dados/conjuntos-dados/2096726463,CATALOGADO_API,população
+40aebec5-523d-4376-afa7-b8595fe1e4e8,população,2096726466,ipea,https://dados.gov.br/dados/conjuntos-dados/2096726466,CATALOGADO_API,população
+7c5822b0-cd94-4f7e-b198-644607813027,população,2096726467,ipea,https://dados.gov.br/dados/conjuntos-dados/2096726467,CATALOGADO_API,população
+8142636e-9cd0-476f-a5cc-3b3437598399,população,2096726468,ipea,https://dados.gov.br/dados/conjuntos-dados/2096726468,CATALOGADO_API,população
+c3f4fa36-3a0f-43d6-aed2-b192e0c356a6,população,2096726469,ipea,https://dados.gov.br/dados/conjuntos-dados/2096726469,CATALOGADO_API,população
+b908ddfa-a34f-4589-a11c-fdbec04a7622,população,2096726470,ipea,https://dados.gov.br/dados/conjuntos-dados/2096726470,CATALOGADO_API,população
+f6348f35-884f-4968-b63e-3f9f365be9af,população,2096726473,ipea,https://dados.gov.br/dados/conjuntos-dados/2096726473,CATALOGADO_API,população
+16bd8ea2-7ab5-46b0-9e86-135b5ab343cf,população,2096726474,ipea,https://dados.gov.br/dados/conjuntos-dados/2096726474,CATALOGADO_API,população
+9e3e0e9e-8683-4807-b28d-d1c5877a94d9,população,2096726475,ipea,https://dados.gov.br/dados/conjuntos-dados/2096726475,CATALOGADO_API,população
+9e7debbd-7044-4187-acd6-b1c7933dfe2f,população,2096726476,ipea,https://dados.gov.br/dados/conjuntos-dados/2096726476,CATALOGADO_API,população
+83451925-99f6-4284-a531-31461dc00cc7,população,2096726477,ipea,https://dados.gov.br/dados/conjuntos-dados/2096726477,CATALOGADO_API,população
+ebbe1c78-61a2-4fab-960a-ecb9eaece293,população,2096726480,ipea,https://dados.gov.br/dados/conjuntos-dados/2096726480,CATALOGADO_API,população
+5b0b5ea7-408d-4c87-88ff-36fbe9b8dc8b,população,2096726481,ipea,https://dados.gov.br/dados/conjuntos-dados/2096726481,CATALOGADO_API,população
+089b4ed5-05d3-4fbe-afbb-213d80e63749,população,2096726482,ipea,https://dados.gov.br/dados/conjuntos-dados/2096726482,CATALOGADO_API,população
+88af9817-f254-445f-a1f1-a83ea85b51f9,população,2096726483,ipea,https://dados.gov.br/dados/conjuntos-dados/2096726483,CATALOGADO_API,população
+ddd02771-25a5-4351-9aa1-6b16b9f17e57,população,2096726484,ipea,https://dados.gov.br/dados/conjuntos-dados/2096726484,CATALOGADO_API,população
+248f2320-024c-46e8-8013-cae8140fedfb,população,2096726487,ipea,https://dados.gov.br/dados/conjuntos-dados/2096726487,CATALOGADO_API,população
+5b083101-d4e9-4d61-b4f5-981044963dad,população,2096726488,ipea,https://dados.gov.br/dados/conjuntos-dados/2096726488,CATALOGADO_API,população
+d5d8ee11-b072-42e5-90e1-90eb7208eab7,população,2096726496,ipea,https://dados.gov.br/dados/conjuntos-dados/2096726496,CATALOGADO_API,população
+f90d2c21-726e-421c-a314-f39eddabcd32,população,2096726497,ipea,https://dados.gov.br/dados/conjuntos-dados/2096726497,CATALOGADO_API,população
+b86d078d-3ed9-49a2-9cc0-f53b1839f7ee,população,2096726498,ipea,https://dados.gov.br/dados/conjuntos-dados/2096726498,CATALOGADO_API,população
+3ba26be1-3832-481f-9f5e-28c2de804f58,população,2096726501,ipea,https://dados.gov.br/dados/conjuntos-dados/2096726501,CATALOGADO_API,população
+091c85fb-14cf-41ab-83e5-2bc2dd233fdc,população,2096726502,ipea,https://dados.gov.br/dados/conjuntos-dados/2096726502,CATALOGADO_API,população
+cd54468d-055d-44df-b1fa-e0c6e927e968,população,2096726503,ipea,https://dados.gov.br/dados/conjuntos-dados/2096726503,CATALOGADO_API,população
+f073657d-60c4-4ed9-9d28-257eeef4cdf7,população,2096726504,ipea,https://dados.gov.br/dados/conjuntos-dados/2096726504,CATALOGADO_API,população
+17d7b784-04bd-4512-b2f8-236798f6583a,população,2096726505,ipea,https://dados.gov.br/dados/conjuntos-dados/2096726505,CATALOGADO_API,população
+8b43be0e-11d8-4be4-9b6b-370ce403eb5a,população,2096726508,ipea,https://dados.gov.br/dados/conjuntos-dados/2096726508,CATALOGADO_API,população
+faa8f89a-79a3-4a1c-81d3-22bdcefffa9c,população,2096726683,ipea,https://dados.gov.br/dados/conjuntos-dados/2096726683,CATALOGADO_API,população
+c0356144-f6ef-4d77-b2cc-3a26d1735c75,população,2096726684,ipea,https://dados.gov.br/dados/conjuntos-dados/2096726684,CATALOGADO_API,população
+870f5ce8-87ff-427a-aafb-132c90b7e5fb,população,2096726685,ipea,https://dados.gov.br/dados/conjuntos-dados/2096726685,CATALOGADO_API,população
+29d3cdd3-0b9a-4b0b-a57e-5be2b6207be3,população,2096726696,ipea,https://dados.gov.br/dados/conjuntos-dados/2096726696,CATALOGADO_API,população
+c4e7e82d-da98-4402-b1ec-d4281d717e65,população,2096726841,ipea,https://dados.gov.br/dados/conjuntos-dados/2096726841,CATALOGADO_API,população
+e2e13b65-d8b9-4227-9251-cb944a409969,população,2096726894,ipea,https://dados.gov.br/dados/conjuntos-dados/2096726894,CATALOGADO_API,população
+99ab69bc-6702-4ea9-9216-fa6afb96d944,população,2096726951,ipea,https://dados.gov.br/dados/conjuntos-dados/2096726951,CATALOGADO_API,população
+1042705d-1b93-4a26-b1c8-51e4619477c9,população,2096727048,ipea,https://dados.gov.br/dados/conjuntos-dados/2096727048,CATALOGADO_API,população
+76f7cd45-0be0-4375-aae5-b183ce8f0c06,população,2096727049,ipea,https://dados.gov.br/dados/conjuntos-dados/2096727049,CATALOGADO_API,população
+ff126da6-52dc-4b9e-91d3-145bd66c2357,população,2096727255,ipea,https://dados.gov.br/dados/conjuntos-dados/2096727255,CATALOGADO_API,população
+460c36f5-766f-46f7-82ac-8e3caacf0880,população,2096727256,ipea,https://dados.gov.br/dados/conjuntos-dados/2096727256,CATALOGADO_API,população
+15f999ea-5b5d-4e2a-a105-5cb990fd5765,população,2096727486,ipea,https://dados.gov.br/dados/conjuntos-dados/2096727486,CATALOGADO_API,população
+0a680d17-2eb7-4cfd-a98a-dfe46872d46c,população,2096727487,ipea,https://dados.gov.br/dados/conjuntos-dados/2096727487,CATALOGADO_API,população
+06cb679a-fc1b-4a59-a84a-1c9034d358e7,população,2096727499,ipea,https://dados.gov.br/dados/conjuntos-dados/2096727499,CATALOGADO_API,população
+c264d75b-c338-4f58-9e37-a2b9317457e6,população,2096727500,ipea,https://dados.gov.br/dados/conjuntos-dados/2096727500,CATALOGADO_API,população
+32621dbe-55b8-4759-8116-fe282b5ed7bf,população,2096727553,ipea,https://dados.gov.br/dados/conjuntos-dados/2096727553,CATALOGADO_API,população
+fc8e1e88-cac0-4203-8920-76534e3a84ea,população,2096727554,ipea,https://dados.gov.br/dados/conjuntos-dados/2096727554,CATALOGADO_API,população
+40d7a9a7-eced-4c32-b20b-f0468195aa90,população,2096727555,ipea,https://dados.gov.br/dados/conjuntos-dados/2096727555,CATALOGADO_API,população
+241ab7af-7ec4-47fe-8656-4b804fc8d33a,população,2096727556,ipea,https://dados.gov.br/dados/conjuntos-dados/2096727556,CATALOGADO_API,população
+5414f1a2-c227-481a-b544-4da07baddd88,população,2096727557,ipea,https://dados.gov.br/dados/conjuntos-dados/2096727557,CATALOGADO_API,população
+d64be5d6-3bec-4814-be64-25122390fa56,população,2096727558,ipea,https://dados.gov.br/dados/conjuntos-dados/2096727558,CATALOGADO_API,população
+259e420b-00fb-4a8e-89e8-e087a2fd209f,população,2096727559,ipea,https://dados.gov.br/dados/conjuntos-dados/2096727559,CATALOGADO_API,população
+559f8856-1900-4b5b-81f0-65a447ae9f19,população,2096727560,ipea,https://dados.gov.br/dados/conjuntos-dados/2096727560,CATALOGADO_API,população
+18d279ce-e5b9-4806-94c3-fea64d33c03e,população,2096727561,ipea,https://dados.gov.br/dados/conjuntos-dados/2096727561,CATALOGADO_API,população
+209ffb1f-c3f8-47a9-9e9f-574a7e03f90d,população,2096727586,ipea,https://dados.gov.br/dados/conjuntos-dados/2096727586,CATALOGADO_API,população
+001ff5d6-b0a8-48de-842f-7261acd69e85,população,36471,ipea,https://dados.gov.br/dados/conjuntos-dados/36471,CATALOGADO_API,população
+ef4f9397-cd49-42dc-aa95-71a7ef5490ea,população,367056197,ipea,https://dados.gov.br/dados/conjuntos-dados/367056197,CATALOGADO_API,população
+c84e3b5e-950b-4f3c-9dd6-9e637ba465ea,população,367056204,ipea,https://dados.gov.br/dados/conjuntos-dados/367056204,CATALOGADO_API,população
+4cd420fd-58fc-4fcb-8bb7-1615a12a361a,população,367056207,ipea,https://dados.gov.br/dados/conjuntos-dados/367056207,CATALOGADO_API,população
+c763c1a6-1827-4309-8f6e-0d7506120b52,população,367056210,ipea,https://dados.gov.br/dados/conjuntos-dados/367056210,CATALOGADO_API,população
+56e90861-627f-41d5-b8ca-f0be29ad0027,população,38437,ipea,https://dados.gov.br/dados/conjuntos-dados/38437,CATALOGADO_API,população
+a9805cae-c7f9-44b2-9325-92782f74eb3c,população,38447,ipea,https://dados.gov.br/dados/conjuntos-dados/38447,CATALOGADO_API,população
+29dca88a-8454-47fe-ba37-3d6645114700,população,38448,ipea,https://dados.gov.br/dados/conjuntos-dados/38448,CATALOGADO_API,população
+17a74ea9-6643-4699-bb60-9c80b14805d7,população,38449,ipea,https://dados.gov.br/dados/conjuntos-dados/38449,CATALOGADO_API,população
+16e9873e-c99c-4b07-809f-d9f8e55c263f,população,38450,ipea,https://dados.gov.br/dados/conjuntos-dados/38450,CATALOGADO_API,população
+612638da-43e2-46ce-a2e8-94a9f46f6f38,população,40298,ipea,https://dados.gov.br/dados/conjuntos-dados/40298,CATALOGADO_API,população
+9083fbe6-4538-4ed6-8406-83dc3354d0a1,população,40299,ipea,https://dados.gov.br/dados/conjuntos-dados/40299,CATALOGADO_API,população
+d06bda14-b81f-46df-840c-58f716e555d9,população,40300,ipea,https://dados.gov.br/dados/conjuntos-dados/40300,CATALOGADO_API,população
+ba67693b-b92b-42b6-8196-eb5aa0fcf8b7,população,40301,ipea,https://dados.gov.br/dados/conjuntos-dados/40301,CATALOGADO_API,população
+090c15b4-6e9c-42ed-b27e-161ba57f67be,população,40302,ipea,https://dados.gov.br/dados/conjuntos-dados/40302,CATALOGADO_API,população
+27e925ea-55cc-47e9-8585-73c2d3b30cd3,população,40303,ipea,https://dados.gov.br/dados/conjuntos-dados/40303,CATALOGADO_API,população
+af034548-e713-4d11-8362-04062f6f365f,população,40304,ipea,https://dados.gov.br/dados/conjuntos-dados/40304,CATALOGADO_API,população
+d357fdef-8edc-4aba-9cb2-90631f6c1d55,população,40305,ipea,https://dados.gov.br/dados/conjuntos-dados/40305,CATALOGADO_API,população
+4caffa76-c295-4ae3-92bc-36290c4951de,população,atlas_estado_210,ipea,https://dados.gov.br/dados/conjuntos-dados/atlas_estado_210,CATALOGADO_API,população
+d649eea4-28ec-40f1-a595-bebd4a333e78,população,atlas_estado_211,ipea,https://dados.gov.br/dados/conjuntos-dados/atlas_estado_211,CATALOGADO_API,população
+d890ccf6-d424-43bd-b513-b492306a0957,população,bairro-popular,prefeitura-de-belo-horizonte-pbh,https://dados.gov.br/dados/conjuntos-dados/bairro-popular,CATALOGADO_API,população
+6f118c9d-2ae5-4084-b7c7-017daab69189,população,cgeo_vw_per_pess_ate10anos_sem_registro,instituto-brasileiro-de-geografia-e-estatistica-ibge,https://dados.gov.br/dados/conjuntos-dados/cgeo_vw_per_pess_ate10anos_sem_registro,CATALOGADO_API,população
+7a66fe0c-6fa3-4069-9c25-4d34d4be846d,população,cgeo_vw_per_pess_menos1ano_semregistro,instituto-brasileiro-de-geografia-e-estatistica-ibge,https://dados.gov.br/dados/conjuntos-dados/cgeo_vw_per_pess_menos1ano_semregistro,CATALOGADO_API,população
+a6aa1918-353c-4534-a0a8-23ee41eab64f,população,cgeo_vw_per_pessate1ano,instituto-brasileiro-de-geografia-e-estatistica-ibge,https://dados.gov.br/dados/conjuntos-dados/cgeo_vw_per_pessate1ano,CATALOGADO_API,população
+e2fcf5a1-19a4-465b-b211-902d4e150283,população,cgeo_vw_perc_morad_red_14_a_12,instituto-brasileiro-de-geografia-e-estatistica-ibge,https://dados.gov.br/dados/conjuntos-dados/cgeo_vw_perc_morad_red_14_a_12,CATALOGADO_API,população | rendimento
+f502d521-78ca-45c3-9c71-5c68d41cc1a4,população,cgeo_vw_perc_morad_rend_12_a_1,instituto-brasileiro-de-geografia-e-estatistica-ibge,https://dados.gov.br/dados/conjuntos-dados/cgeo_vw_perc_morad_rend_12_a_1,CATALOGADO_API,população | rendimento
+65aa38d1-4aec-4dd8-be02-3764d9a64597,população,cgeo_vw_perc_morad_rend_14,instituto-brasileiro-de-geografia-e-estatistica-ibge,https://dados.gov.br/dados/conjuntos-dados/cgeo_vw_perc_morad_rend_14,CATALOGADO_API,população | rendimento
+ac94ac63-a835-4c23-8f0f-30990dd22abe,população,cgeo_vw_perc_morad_rend_1_a_2,instituto-brasileiro-de-geografia-e-estatistica-ibge,https://dados.gov.br/dados/conjuntos-dados/cgeo_vw_perc_morad_rend_1_a_2,CATALOGADO_API,população | rendimento
+66a0b28d-647c-4804-80c2-2639b9742463,população,cgeo_vw_perc_morad_rend_2_a_3,instituto-brasileiro-de-geografia-e-estatistica-ibge,https://dados.gov.br/dados/conjuntos-dados/cgeo_vw_perc_morad_rend_2_a_3,CATALOGADO_API,população | rendimento
+ae13599b-27bf-4086-871a-5e664e9aa507,população,cgeo_vw_perc_morad_rend_3_a_5,instituto-brasileiro-de-geografia-e-estatistica-ibge,https://dados.gov.br/dados/conjuntos-dados/cgeo_vw_perc_morad_rend_3_a_5,CATALOGADO_API,população | rendimento
+ada6dc6b-c7f1-40c6-9602-fdf44debe5a7,população,cgeo_vw_perc_morad_rend_mais5,instituto-brasileiro-de-geografia-e-estatistica-ibge,https://dados.gov.br/dados/conjuntos-dados/cgeo_vw_perc_morad_rend_mais5,CATALOGADO_API,população | rendimento
+34305494-b101-451f-bdfe-2a897f333740,população,cm-contagem-da-populacao,instituto-brasileiro-de-geografia-e-estatistica-ibge,https://dados.gov.br/dados/conjuntos-dados/cm-contagem-da-populacao,CATALOGADO_API,população
+7231482c-d76f-483a-9f4d-f53d9bdc42c5,população,comunidades-quilombolas-de-alagoas,estado-de-alagoas-al,https://dados.gov.br/dados/conjuntos-dados/comunidades-quilombolas-de-alagoas,CATALOGADO_API,população
+2810e60f-8e99-4eef-af6a-32616c3a8116,população,estatistica-de-beneficio-e-populacao-ebp-previc,superintendencia-nacional-de-previdencia-complementar-previc-,https://dados.gov.br/dados/conjuntos-dados/estatistica-de-beneficio-e-populacao-ebp-previc,CATALOGADO_API,população
+293638a3-7e44-4853-bf0c-e813975f8fe1,população,indicador-da-juventude-jovens-na-populacao,secretaria-de-governo-segovpr,https://dados.gov.br/dados/conjuntos-dados/indicador-da-juventude-jovens-na-populacao,CATALOGADO_API,população
+e43355f9-0920-476d-9d99-e1a0931aacf7,população,indicador-da-juventude-mulheres-na-populacao,secretaria-de-governo-segovpr,https://dados.gov.br/dados/conjuntos-dados/indicador-da-juventude-mulheres-na-populacao,CATALOGADO_API,população
+28b6fd36-ad7d-4de3-b73f-22dfc858a2ea,população,indicador-da-juventude-populacao,secretaria-de-governo-segovpr,https://dados.gov.br/dados/conjuntos-dados/indicador-da-juventude-populacao,CATALOGADO_API,população
+8e3d8036-d19e-4415-a832-70e151c08ea1,população,mapas-de-demografia,estado-de-alagoas-al,https://dados.gov.br/dados/conjuntos-dados/mapas-de-demografia,CATALOGADO_API,população
+b77c50bb-ddcc-44ad-98c9-53eda1154bdc,população,mgdi-atencao-a-saude-da-populacao-indigena,ministerio-da-saude,https://dados.gov.br/dados/conjuntos-dados/mgdi-atencao-a-saude-da-populacao-indigena,CATALOGADO_API,população
+9d1cc27e-f7db-4e8f-b171-468c6fbbc756,população,mgdi-programa-farmacia-popular-do-brasil,ministerio-da-saude,https://dados.gov.br/dados/conjuntos-dados/mgdi-programa-farmacia-popular-do-brasil,CATALOGADO_API,população
+c1a34d29-22fb-43a4-8f96-d21a96bf378a,população,mgdi-saude-da-populacao-negra,ministerio-da-saude,https://dados.gov.br/dados/conjuntos-dados/mgdi-saude-da-populacao-negra,CATALOGADO_API,população
+88e4cdc8-e9ea-40a1-901b-02d2c5ea6996,população,mgdi-saude-da-populacao-quilombola,ministerio-da-saude,https://dados.gov.br/dados/conjuntos-dados/mgdi-saude-da-populacao-quilombola,CATALOGADO_API,população
+df7e1f18-0396-446e-8810-a6fd60cfc0cd,população,panorama-do-censo-2022-populacao-por-cor-e-raca,estado-de-alagoas-al,https://dados.gov.br/dados/conjuntos-dados/panorama-do-censo-2022-populacao-por-cor-e-raca,CATALOGADO_API,população
+4799b396-0439-4252-a540-8e42eb289d99,população,poltica-nacional-para-a-populao-em-situao-de-rua,ministerio-dos-direitos-humanos-e-da-cidadania,https://dados.gov.br/dados/conjuntos-dados/poltica-nacional-para-a-populao-em-situao-de-rua,CATALOGADO_API,população
+3af69206-8e44-4bfb-a8d2-fcea14c3f914,população,populacao,instituto-brasileiro-de-geografia-e-estatistica-ibge,https://dados.gov.br/dados/conjuntos-dados/populacao,CATALOGADO_API,população
+1f868d62-d7c3-4121-8ffa-9ed66d71d3e2,população,populacao-de-rua,prefeitura-de-belo-horizonte-pbh,https://dados.gov.br/dados/conjuntos-dados/populacao-de-rua,CATALOGADO_API,população
+333060e4-5c4b-4402-8479-997c6c90cce5,população,populacao-jovem-por-faixa-etaria,secretaria-de-governo-segovpr,https://dados.gov.br/dados/conjuntos-dados/populacao-jovem-por-faixa-etaria,CATALOGADO_API,população
+53a5aecc-38a1-4f13-89ef-1020f30565ec,população,populacao-residente-no-estado-no-rio-de-janeiro-e-seus-municipios,estado-do-rio-de-janeiro,https://dados.gov.br/dados/conjuntos-dados/populacao-residente-no-estado-no-rio-de-janeiro-e-seus-municipios,CATALOGADO_API,população
+48ac2fff-08b4-485b-be6c-b49c90fb798f,população,populacao-residente-no-estado-no-rio-de-janeiro-e-seus-municipios-por-faixa-etaria,estado-do-rio-de-janeiro,https://dados.gov.br/dados/conjuntos-dados/populacao-residente-no-estado-no-rio-de-janeiro-e-seus-municipios-por-faixa-etaria,CATALOGADO_API,população
+34cf66e7-74e5-4de8-b3cf-213ca837009b,população,populacao-residente-no-estado-no-rio-de-janeiro-e-seus-municipios-por-raca-ou-cor,estado-do-rio-de-janeiro,https://dados.gov.br/dados/conjuntos-dados/populacao-residente-no-estado-no-rio-de-janeiro-e-seus-municipios-por-raca-ou-cor,CATALOGADO_API,população
+d5e3998d-477b-4f00-b8bc-1b703385580e,população,populacao-residente-no-estado-no-rio-de-janeiro-e-seus-municipios-por-sexo,estado-do-rio-de-janeiro,https://dados.gov.br/dados/conjuntos-dados/populacao-residente-no-estado-no-rio-de-janeiro-e-seus-municipios-por-sexo,CATALOGADO_API,população
+319423a7-1aa4-430a-9405-49d09c0c9839,população,projecao-da-populacao-dos-municipios-alagoanos1,estado-de-alagoas-al,https://dados.gov.br/dados/conjuntos-dados/projecao-da-populacao-dos-municipios-alagoanos1,CATALOGADO_API,população
+2db6537b-1e3f-4dc7-b7f5-61fe71ea90b2,população,proporcao-da-populacao-coberta-por-rede-movel,agencia-nacional-de-telecomunicacoes,https://dados.gov.br/dados/conjuntos-dados/proporcao-da-populacao-coberta-por-rede-movel,CATALOGADO_API,população
+c274f820-041c-4865-ad2b-68c865055d05,população,ripsa-demografico-dimensao-1-populacao,ministerio-da-saude,https://dados.gov.br/dados/conjuntos-dados/ripsa-demografico-dimensao-1-populacao,CATALOGADO_API,população
+acbf244f-1068-4b8d-b78c-51a7a4047e90,população,sisagua-cadastro-carro-pipa-populacao,ministerio-da-saude,https://dados.gov.br/dados/conjuntos-dados/sisagua-cadastro-carro-pipa-populacao,CATALOGADO_API,população
+0ec060ab-e85e-4e43-8cee-a27624d30dc3,população,sisagua-populacao-abastecida,ministerio-da-saude,https://dados.gov.br/dados/conjuntos-dados/sisagua-populacao-abastecida,CATALOGADO_API,população
+e2aa2101-0271-4948-b389-682ffac0e1c4,população,sistema-de-monitoramento-da-logistica-de-entrega-de-agua-por-carros-pipa-gpipa,ministerio-da-integracao-e-do-desenvolvimento-regional,https://dados.gov.br/dados/conjuntos-dados/sistema-de-monitoramento-da-logistica-de-entrega-de-agua-por-carros-pipa-gpipa,CATALOGADO_API,população
+31468492-78fb-418b-83bf-9ede58867e02,população,xf-estimativas-de-populacao,instituto-brasileiro-de-geografia-e-estatistica-ibge,https://dados.gov.br/dados/conjuntos-dados/xf-estimativas-de-populacao,CATALOGADO_API,população
+847401ca-eae2-4d5e-be70-5d8486706bc2,rendimento,1184389710,ipea,https://dados.gov.br/dados/conjuntos-dados/1184389710,CATALOGADO_API,rendimento
+f0beed87-8aca-4a34-a166-f8bb4b3fb955,rendimento,1347352646,ipea,https://dados.gov.br/dados/conjuntos-dados/1347352646,CATALOGADO_API,rendimento
+7b4fba5d-b993-4346-94df-d813c1b57dc8,rendimento,1347352648,ipea,https://dados.gov.br/dados/conjuntos-dados/1347352648,CATALOGADO_API,rendimento
+98273e2c-00ee-448c-8d34-c99fde133221,rendimento,1347352649,ipea,https://dados.gov.br/dados/conjuntos-dados/1347352649,CATALOGADO_API,rendimento
+4fc989b8-4adf-4253-ab7c-74243ae4c094,rendimento,1347352650,ipea,https://dados.gov.br/dados/conjuntos-dados/1347352650,CATALOGADO_API,rendimento
+e091377e-2807-47fc-a69e-768daf6a6d39,rendimento,1347352652,ipea,https://dados.gov.br/dados/conjuntos-dados/1347352652,CATALOGADO_API,rendimento
+6fac8eca-5cb7-4b14-858d-7db9964046b4,rendimento,1347352654,ipea,https://dados.gov.br/dados/conjuntos-dados/1347352654,CATALOGADO_API,rendimento
+cdf87e22-4ee2-4d1d-a663-cbfa58b4dbae,rendimento,1347352658,ipea,https://dados.gov.br/dados/conjuntos-dados/1347352658,CATALOGADO_API,rendimento
+c2b756ed-2c03-4b29-8f0d-799190ba3083,rendimento,1347352662,ipea,https://dados.gov.br/dados/conjuntos-dados/1347352662,CATALOGADO_API,rendimento
+aa79f4b9-3ac1-41e5-8cf3-27cd5eb32eb1,rendimento,1347352672,ipea,https://dados.gov.br/dados/conjuntos-dados/1347352672,CATALOGADO_API,rendimento
+b44f88c3-6562-46e1-898a-31b35cd86b1f,rendimento,1347352673,ipea,https://dados.gov.br/dados/conjuntos-dados/1347352673,CATALOGADO_API,rendimento
+7ed1cfc8-7998-4794-9858-d5fe81b5d434,rendimento,1347352674,ipea,https://dados.gov.br/dados/conjuntos-dados/1347352674,CATALOGADO_API,rendimento
+d1c7f3ee-3538-4ce2-b2b2-5ac77b61737e,rendimento,1347352675,ipea,https://dados.gov.br/dados/conjuntos-dados/1347352675,CATALOGADO_API,rendimento
+299f56eb-d5b2-4fcb-8cc1-cf7066288515,rendimento,1347352683,ipea,https://dados.gov.br/dados/conjuntos-dados/1347352683,CATALOGADO_API,rendimento
+b50ed8a1-0ffa-442a-a257-7ff7a6cdbb18,rendimento,1347352685,ipea,https://dados.gov.br/dados/conjuntos-dados/1347352685,CATALOGADO_API,rendimento
+ab4c04a0-f288-4ee7-90b0-142a10104f3c,rendimento,1347352687,ipea,https://dados.gov.br/dados/conjuntos-dados/1347352687,CATALOGADO_API,rendimento
+3c32dbcb-6990-4889-b087-21e4d2d80159,rendimento,1347352689,ipea,https://dados.gov.br/dados/conjuntos-dados/1347352689,CATALOGADO_API,rendimento
+f9f9b535-72a2-40b7-b19a-2e606b9b6a9d,rendimento,1347352696,ipea,https://dados.gov.br/dados/conjuntos-dados/1347352696,CATALOGADO_API,rendimento
+924b1f2d-cdf4-4505-addb-8489a4ac7833,rendimento,1361124587,ipea,https://dados.gov.br/dados/conjuntos-dados/1361124587,CATALOGADO_API,rendimento
+60cefad2-2113-4674-a325-3ff21faac27c,rendimento,1847514630,ipea,https://dados.gov.br/dados/conjuntos-dados/1847514630,CATALOGADO_API,rendimento
+d9602d97-5f52-40cb-88b0-3930653914bf,rendimento,1847514631,ipea,https://dados.gov.br/dados/conjuntos-dados/1847514631,CATALOGADO_API,rendimento
+be1d4bdd-c69f-46d2-8ea5-086a004c758b,rendimento,1847514632,ipea,https://dados.gov.br/dados/conjuntos-dados/1847514632,CATALOGADO_API,rendimento
+ffb88f89-5f0c-4e12-96e6-fba39a9f8755,rendimento,2096726286,ipea,https://dados.gov.br/dados/conjuntos-dados/2096726286,CATALOGADO_API,rendimento
+051a9ccd-5a47-4014-888d-5e181a06103d,rendimento,2096726287,ipea,https://dados.gov.br/dados/conjuntos-dados/2096726287,CATALOGADO_API,rendimento
+007aefc5-77b5-4300-822a-0c7d226ecf79,rendimento,2096726288,ipea,https://dados.gov.br/dados/conjuntos-dados/2096726288,CATALOGADO_API,rendimento
+3a88c603-26ed-4388-8969-6c54357d2b23,rendimento,2096726289,ipea,https://dados.gov.br/dados/conjuntos-dados/2096726289,CATALOGADO_API,rendimento
+26e02e79-6997-451c-881f-afe876a13677,rendimento,2096726290,ipea,https://dados.gov.br/dados/conjuntos-dados/2096726290,CATALOGADO_API,rendimento
+1886c752-8813-4bff-a84c-d3527f754c6b,rendimento,2096726713,ipea,https://dados.gov.br/dados/conjuntos-dados/2096726713,CATALOGADO_API,rendimento
+331a8980-2f0e-4cb5-8062-1864dd5ffd8c,rendimento,2096726714,ipea,https://dados.gov.br/dados/conjuntos-dados/2096726714,CATALOGADO_API,rendimento
+eee139e4-b105-4b0e-99c9-383105bc71bc,rendimento,2096726822,ipea,https://dados.gov.br/dados/conjuntos-dados/2096726822,CATALOGADO_API,rendimento
+fad758bf-30df-43cc-935a-bbab946f7573,rendimento,2096726823,ipea,https://dados.gov.br/dados/conjuntos-dados/2096726823,CATALOGADO_API,rendimento
+fb7fc99a-ccd1-42de-a941-6424d2272f54,rendimento,2096726842,ipea,https://dados.gov.br/dados/conjuntos-dados/2096726842,CATALOGADO_API,rendimento
+005cacf0-34b6-4ba8-8312-2d7c5f68e735,rendimento,2096726843,ipea,https://dados.gov.br/dados/conjuntos-dados/2096726843,CATALOGADO_API,rendimento
+8905585c-3ab7-4e2c-9d69-8ee0fae4b3b2,rendimento,2096726875,ipea,https://dados.gov.br/dados/conjuntos-dados/2096726875,CATALOGADO_API,rendimento
+98b59cd4-adee-4ba3-a20d-63bb553b82e1,rendimento,2096726876,ipea,https://dados.gov.br/dados/conjuntos-dados/2096726876,CATALOGADO_API,rendimento
+943a38e3-bcb1-4cc6-8f73-1d28238a750a,rendimento,2096726895,ipea,https://dados.gov.br/dados/conjuntos-dados/2096726895,CATALOGADO_API,rendimento
+48685398-7d94-409f-9f9f-883edf153828,rendimento,2096726896,ipea,https://dados.gov.br/dados/conjuntos-dados/2096726896,CATALOGADO_API,rendimento
+ece2a2f2-869b-4706-9d48-e2911db520bc,rendimento,2096726908,ipea,https://dados.gov.br/dados/conjuntos-dados/2096726908,CATALOGADO_API,rendimento
+96e7ca28-2555-4455-9807-2be7c4ae71d4,rendimento,2096726913,ipea,https://dados.gov.br/dados/conjuntos-dados/2096726913,CATALOGADO_API,rendimento
+a215b8d1-98c3-40b3-bd7f-4f841faf1e00,rendimento,2096726914,ipea,https://dados.gov.br/dados/conjuntos-dados/2096726914,CATALOGADO_API,rendimento
+4472901b-9759-4c55-9edf-52151a5139b4,rendimento,2096726915,ipea,https://dados.gov.br/dados/conjuntos-dados/2096726915,CATALOGADO_API,rendimento
+5540f991-a834-4ef7-9cb2-6c5884fa7b11,rendimento,2096726916,ipea,https://dados.gov.br/dados/conjuntos-dados/2096726916,CATALOGADO_API,rendimento
+1f220462-685f-476a-971b-4526129e4ae9,rendimento,2096726917,ipea,https://dados.gov.br/dados/conjuntos-dados/2096726917,CATALOGADO_API,rendimento
+3dae5691-1901-428d-baea-e35fcf77d93d,rendimento,2096726918,ipea,https://dados.gov.br/dados/conjuntos-dados/2096726918,CATALOGADO_API,rendimento
+788de8f2-bffc-48b3-a10d-43d49f86620d,rendimento,2096726919,ipea,https://dados.gov.br/dados/conjuntos-dados/2096726919,CATALOGADO_API,rendimento
+a67c543d-dbf8-404f-b680-88f138e6ed7e,rendimento,2096726936,ipea,https://dados.gov.br/dados/conjuntos-dados/2096726936,CATALOGADO_API,rendimento
+b0ed39e2-03f9-4074-928e-45f0fc7c6d44,rendimento,2096726937,ipea,https://dados.gov.br/dados/conjuntos-dados/2096726937,CATALOGADO_API,rendimento
+c9a3abe8-fcef-403e-bd05-e775efc151ab,rendimento,2096726938,ipea,https://dados.gov.br/dados/conjuntos-dados/2096726938,CATALOGADO_API,rendimento
+80a602eb-d0d0-42b9-8cbe-95883409aff6,rendimento,2096726939,ipea,https://dados.gov.br/dados/conjuntos-dados/2096726939,CATALOGADO_API,rendimento
+dc906630-4a0a-4e1f-aaaa-a58df1e437a7,rendimento,2096727002,ipea,https://dados.gov.br/dados/conjuntos-dados/2096727002,CATALOGADO_API,rendimento
+ced1d51c-f86c-4daf-b12c-b6187c452269,rendimento,2096727003,ipea,https://dados.gov.br/dados/conjuntos-dados/2096727003,CATALOGADO_API,rendimento
+0012a8c3-62c0-47b8-87de-1c28a5cdac13,rendimento,2096727004,ipea,https://dados.gov.br/dados/conjuntos-dados/2096727004,CATALOGADO_API,rendimento
+d3bc9b57-13c2-4b46-876c-f70f0fabe720,rendimento,2096727005,ipea,https://dados.gov.br/dados/conjuntos-dados/2096727005,CATALOGADO_API,rendimento
+411e7cab-4f73-4590-8083-af87421ddf97,rendimento,2096727006,ipea,https://dados.gov.br/dados/conjuntos-dados/2096727006,CATALOGADO_API,rendimento
+01728403-453a-44b2-876f-7e8c1de4b067,rendimento,2096727007,ipea,https://dados.gov.br/dados/conjuntos-dados/2096727007,CATALOGADO_API,rendimento
+cb6f9204-4af6-4185-bcc9-2c8160f3077d,rendimento,2096727008,ipea,https://dados.gov.br/dados/conjuntos-dados/2096727008,CATALOGADO_API,rendimento
+4c86d97b-b92d-469c-ad77-bcaab8fe1ad8,rendimento,2096727009,ipea,https://dados.gov.br/dados/conjuntos-dados/2096727009,CATALOGADO_API,rendimento
+60a685a5-25ce-454f-ad88-b376436b06b4,rendimento,2096727084,ipea,https://dados.gov.br/dados/conjuntos-dados/2096727084,CATALOGADO_API,rendimento
+25e6529e-eaec-4fb6-9982-4ff72ff871e9,rendimento,2096727085,ipea,https://dados.gov.br/dados/conjuntos-dados/2096727085,CATALOGADO_API,rendimento
+04d0301b-280a-4b1c-a815-4785a39f4e95,rendimento,2096727086,ipea,https://dados.gov.br/dados/conjuntos-dados/2096727086,CATALOGADO_API,rendimento
+09d87fd5-f8ac-404b-94e2-c9028ad4cda0,rendimento,2096727087,ipea,https://dados.gov.br/dados/conjuntos-dados/2096727087,CATALOGADO_API,rendimento
+f23732c4-e325-4bb8-8756-6b2e96d8e231,rendimento,2096727088,ipea,https://dados.gov.br/dados/conjuntos-dados/2096727088,CATALOGADO_API,rendimento
+2a19418c-f156-4975-8247-1274357b354b,rendimento,2096727089,ipea,https://dados.gov.br/dados/conjuntos-dados/2096727089,CATALOGADO_API,rendimento
+35add705-afb3-49c4-a637-10ecb89d8926,rendimento,2096727090,ipea,https://dados.gov.br/dados/conjuntos-dados/2096727090,CATALOGADO_API,rendimento
+a0112e98-7d32-4765-b761-8c41f92eac9b,rendimento,2096727091,ipea,https://dados.gov.br/dados/conjuntos-dados/2096727091,CATALOGADO_API,rendimento
+5c32c347-a356-4bc4-9232-b92e698d0268,rendimento,2096727092,ipea,https://dados.gov.br/dados/conjuntos-dados/2096727092,CATALOGADO_API,rendimento
+cddf74d9-89a0-4cdb-b23b-2d058680d11a,rendimento,2096727093,ipea,https://dados.gov.br/dados/conjuntos-dados/2096727093,CATALOGADO_API,rendimento
+612af871-3676-4cef-a4f7-9d36afbfc03f,rendimento,2096727094,ipea,https://dados.gov.br/dados/conjuntos-dados/2096727094,CATALOGADO_API,rendimento
+69740633-38e2-4007-bad2-4c509acacc30,rendimento,2096727095,ipea,https://dados.gov.br/dados/conjuntos-dados/2096727095,CATALOGADO_API,rendimento
+116b52e3-74af-4ade-b8f9-2e70ce346ef2,rendimento,2096727108,ipea,https://dados.gov.br/dados/conjuntos-dados/2096727108,CATALOGADO_API,rendimento
+6fa1ccf8-a58c-4f7a-a943-0768f2bb3ff3,rendimento,2096727109,ipea,https://dados.gov.br/dados/conjuntos-dados/2096727109,CATALOGADO_API,rendimento
+9166cc0a-c9d8-4329-8e16-05c79c443d7f,rendimento,2096727110,ipea,https://dados.gov.br/dados/conjuntos-dados/2096727110,CATALOGADO_API,rendimento
+912bb4a8-d4a8-4686-81dd-bfabe3fc759e,rendimento,2096727111,ipea,https://dados.gov.br/dados/conjuntos-dados/2096727111,CATALOGADO_API,rendimento
+46b5ddb9-61f0-462f-ae22-6190a9c5207f,rendimento,2096727112,ipea,https://dados.gov.br/dados/conjuntos-dados/2096727112,CATALOGADO_API,rendimento
+e770783b-ebbd-4913-9638-96941013ac1e,rendimento,2096727113,ipea,https://dados.gov.br/dados/conjuntos-dados/2096727113,CATALOGADO_API,rendimento
+fa14a705-2480-4e44-882e-82775063f350,rendimento,2096727114,ipea,https://dados.gov.br/dados/conjuntos-dados/2096727114,CATALOGADO_API,rendimento
+ddba1a3f-0e4c-4052-a950-ef1137be8179,rendimento,2096727115,ipea,https://dados.gov.br/dados/conjuntos-dados/2096727115,CATALOGADO_API,rendimento
+7ef2ea20-7bc3-44e0-93df-fb489132ebbf,rendimento,2096727116,ipea,https://dados.gov.br/dados/conjuntos-dados/2096727116,CATALOGADO_API,rendimento
+ff1c7af7-edc8-4c4c-a369-ae501a831724,rendimento,2096727117,ipea,https://dados.gov.br/dados/conjuntos-dados/2096727117,CATALOGADO_API,rendimento
+5957fb83-8a5f-48b6-81b4-1363122ca8ee,rendimento,2096727118,ipea,https://dados.gov.br/dados/conjuntos-dados/2096727118,CATALOGADO_API,rendimento
+e418a679-f4d0-449d-bb3d-00797de72189,rendimento,2096727119,ipea,https://dados.gov.br/dados/conjuntos-dados/2096727119,CATALOGADO_API,rendimento
+a666eede-6f1c-4c88-bff3-a2608f8dea4f,rendimento,2096727120,ipea,https://dados.gov.br/dados/conjuntos-dados/2096727120,CATALOGADO_API,rendimento
+7327eb6a-ab9b-4bdb-817e-e82ae878e30f,rendimento,2096727121,ipea,https://dados.gov.br/dados/conjuntos-dados/2096727121,CATALOGADO_API,rendimento
+c9e572d8-ac66-40cb-a49d-ab9dee2bed08,rendimento,2096727122,ipea,https://dados.gov.br/dados/conjuntos-dados/2096727122,CATALOGADO_API,rendimento
+e42a209c-2977-4906-b77c-0264b04771c0,rendimento,2096727123,ipea,https://dados.gov.br/dados/conjuntos-dados/2096727123,CATALOGADO_API,rendimento
+5f3591fb-5393-4a16-94df-4386059b0f27,rendimento,2096727124,ipea,https://dados.gov.br/dados/conjuntos-dados/2096727124,CATALOGADO_API,rendimento
+e91a2fa6-23d8-4962-af42-0d74928692a2,rendimento,2096727125,ipea,https://dados.gov.br/dados/conjuntos-dados/2096727125,CATALOGADO_API,rendimento
+80411e66-57d5-486b-be63-ccbd3b873299,rendimento,2096727126,ipea,https://dados.gov.br/dados/conjuntos-dados/2096727126,CATALOGADO_API,rendimento
+f2231783-1949-4bc3-ab12-ca7d479411ab,rendimento,2096727127,ipea,https://dados.gov.br/dados/conjuntos-dados/2096727127,CATALOGADO_API,rendimento
+58e13fef-10b6-4fd6-9545-7ccf54a5e030,rendimento,2096727163,ipea,https://dados.gov.br/dados/conjuntos-dados/2096727163,CATALOGADO_API,rendimento
+70119657-213a-4cb4-8277-bb76d1c9bd54,rendimento,2096727164,ipea,https://dados.gov.br/dados/conjuntos-dados/2096727164,CATALOGADO_API,rendimento
+81c594cc-dc51-4c86-a8c5-103b9747b574,rendimento,2096727165,ipea,https://dados.gov.br/dados/conjuntos-dados/2096727165,CATALOGADO_API,rendimento
+ec5d79f4-2d75-4f76-815c-0037d9061394,rendimento,2096727166,ipea,https://dados.gov.br/dados/conjuntos-dados/2096727166,CATALOGADO_API,rendimento
+b96e237f-99ec-448c-9242-f3efb40df3e4,rendimento,2096727167,ipea,https://dados.gov.br/dados/conjuntos-dados/2096727167,CATALOGADO_API,rendimento
+cf5d07ed-ef17-4513-a914-06abd4fd7191,rendimento,2096727168,ipea,https://dados.gov.br/dados/conjuntos-dados/2096727168,CATALOGADO_API,rendimento
+ecc59f7d-4319-41b0-8db9-425a15894711,rendimento,2096727169,ipea,https://dados.gov.br/dados/conjuntos-dados/2096727169,CATALOGADO_API,rendimento
+1a9aaf49-5c59-4a01-8f8f-d18584bd7fa0,rendimento,2096727170,ipea,https://dados.gov.br/dados/conjuntos-dados/2096727170,CATALOGADO_API,rendimento
+79b70d45-246c-44c8-8ebf-a4af2d2deecf,rendimento,2096727171,ipea,https://dados.gov.br/dados/conjuntos-dados/2096727171,CATALOGADO_API,rendimento
+ec688995-486e-4ec5-aa01-297817d453ed,rendimento,2096727172,ipea,https://dados.gov.br/dados/conjuntos-dados/2096727172,CATALOGADO_API,rendimento
+893a2e03-bdef-47a9-bbdc-db0bd2599227,rendimento,2096727173,ipea,https://dados.gov.br/dados/conjuntos-dados/2096727173,CATALOGADO_API,rendimento
+22696629-9fda-4050-9aef-23b7d150a19c,rendimento,2096727174,ipea,https://dados.gov.br/dados/conjuntos-dados/2096727174,CATALOGADO_API,rendimento
+c6530c3d-50f7-4b8f-8228-d25ce8387b85,rendimento,2096727175,ipea,https://dados.gov.br/dados/conjuntos-dados/2096727175,CATALOGADO_API,rendimento
+6185a81a-8b12-4cca-b82b-aca617fd9cea,rendimento,2096727176,ipea,https://dados.gov.br/dados/conjuntos-dados/2096727176,CATALOGADO_API,rendimento
+a71c25c5-340b-4401-9c5d-f2d20a5e5199,rendimento,2096727177,ipea,https://dados.gov.br/dados/conjuntos-dados/2096727177,CATALOGADO_API,rendimento
+5a51581f-166e-43ed-9f8e-6dc2a57eb325,rendimento,2096727178,ipea,https://dados.gov.br/dados/conjuntos-dados/2096727178,CATALOGADO_API,rendimento
+18cc8650-68de-435c-8b06-ae52f8699963,rendimento,2096727179,ipea,https://dados.gov.br/dados/conjuntos-dados/2096727179,CATALOGADO_API,rendimento
+bdc8fc3f-3292-455e-a3ec-ac1b1e026add,rendimento,2096727180,ipea,https://dados.gov.br/dados/conjuntos-dados/2096727180,CATALOGADO_API,rendimento
+4ac3036f-8761-4c54-b423-9858c388dd6c,rendimento,2096727181,ipea,https://dados.gov.br/dados/conjuntos-dados/2096727181,CATALOGADO_API,rendimento
+c2a494e7-1e87-42a4-9b6b-77185b6ed58b,rendimento,2096727182,ipea,https://dados.gov.br/dados/conjuntos-dados/2096727182,CATALOGADO_API,rendimento
+270968f2-6763-408e-98a8-b52c1cd67dbb,rendimento,2096727183,ipea,https://dados.gov.br/dados/conjuntos-dados/2096727183,CATALOGADO_API,rendimento
+7fd2a7ce-3d68-42a7-8ca4-c5bf2ae99dbd,rendimento,2096727184,ipea,https://dados.gov.br/dados/conjuntos-dados/2096727184,CATALOGADO_API,rendimento
+154e45c0-dd6e-4e3b-b23f-f744d3fc2227,rendimento,2096727185,ipea,https://dados.gov.br/dados/conjuntos-dados/2096727185,CATALOGADO_API,rendimento
+0571f27e-e962-495f-8ba9-3c5933a2f7c1,rendimento,2096727186,ipea,https://dados.gov.br/dados/conjuntos-dados/2096727186,CATALOGADO_API,rendimento
+2fce057f-d171-462d-b8b7-a518568cb24d,rendimento,2096727187,ipea,https://dados.gov.br/dados/conjuntos-dados/2096727187,CATALOGADO_API,rendimento
+ffaa1189-0d47-402f-b1f6-b55b566c4534,rendimento,2096727188,ipea,https://dados.gov.br/dados/conjuntos-dados/2096727188,CATALOGADO_API,rendimento
+5d790155-9e69-4379-8cc6-c682199b96f9,rendimento,2096727189,ipea,https://dados.gov.br/dados/conjuntos-dados/2096727189,CATALOGADO_API,rendimento
+3cf31a33-c72a-4a31-8688-a0d31d6b5e6d,rendimento,2096727190,ipea,https://dados.gov.br/dados/conjuntos-dados/2096727190,CATALOGADO_API,rendimento
+307ee1f9-4a84-48b3-b45b-135653b33d96,rendimento,26942-saldo-de-credito-do-mei-pessoa-fisica-por-faixa-de-renda-sem-rendimento,banco-central-do-brasil-bcb,https://dados.gov.br/dados/conjuntos-dados/26942-saldo-de-credito-do-mei-pessoa-fisica-por-faixa-de-renda-sem-rendimento,CATALOGADO_API,rendimento
+860a232a-f28d-4d4b-bd2a-92208b523a03,rendimento,26951-quantidade-de-operacoes-de-credito-do-mei-pessoa-fisica-por-faixa-de-renda-sem-rendimento,banco-central-do-brasil-bcb,https://dados.gov.br/dados/conjuntos-dados/26951-quantidade-de-operacoes-de-credito-do-mei-pessoa-fisica-por-faixa-de-renda-sem-rendimento,CATALOGADO_API,rendimento
+b93909bd-ab00-4d7a-b0a9-9917051520bb,rendimento,26960-quantidade-de-tomadores-de-credito-mei-na-pessoa-fisica-por-faixa-de-renda-sem-rendimento,banco-central-do-brasil-bcb,https://dados.gov.br/dados/conjuntos-dados/26960-quantidade-de-tomadores-de-credito-mei-na-pessoa-fisica-por-faixa-de-renda-sem-rendimento,CATALOGADO_API,rendimento
+8ba4bd3c-1907-475d-85e4-9721779709a1,rendimento,27068-taxa-de-inadimplencia-do-mei-pessoa-fisica-por-faixa-de-renda-sem-rendimento,banco-central-do-brasil-bcb,https://dados.gov.br/dados/conjuntos-dados/27068-taxa-de-inadimplencia-do-mei-pessoa-fisica-por-faixa-de-renda-sem-rendimento,CATALOGADO_API,rendimento
+c52023c0-258c-4362-8d1f-8690072c7a87,rendimento,27110-taxa-de-juros-do-mei-pessoa-fisica-por-faixa-de-renda-sem-rendimento,banco-central-do-brasil-bcb,https://dados.gov.br/dados/conjuntos-dados/27110-taxa-de-juros-do-mei-pessoa-fisica-por-faixa-de-renda-sem-rendimento,CATALOGADO_API,rendimento
+1d12ddfe-289e-42ec-a800-aebc56311103,rendimento,37654,ipea,https://dados.gov.br/dados/conjuntos-dados/37654,CATALOGADO_API,rendimento
+a61b6ffc-89fc-41ce-92a6-5b7c0a9d3e2b,rendimento,675485477,ipea,https://dados.gov.br/dados/conjuntos-dados/675485477,CATALOGADO_API,rendimento
+2df9f343-9ee5-40f9-b660-c1dfcc7504c7,rendimento,comprovante-de-rendimentos-pessoas-fisicas-e-juridicas,governo-do-estado-de-santa-catarina,https://dados.gov.br/dados/conjuntos-dados/comprovante-de-rendimentos-pessoas-fisicas-e-juridicas,CATALOGADO_API,rendimento
+e51aa914-4049-4ed2-bc58-61eb7a1f888b,rendimento,demonstrativos-de-rendimentos,empresa-mato-grossense-de-tecnologia-da-informacao,https://dados.gov.br/dados/conjuntos-dados/demonstrativos-de-rendimentos,CATALOGADO_API,rendimento
+8c2dccd8-8129-4945-9162-f8dca45cf14f,rendimento,ir-17354911000110,banco-central-do-brasil-bcb,https://dados.gov.br/dados/conjuntos-dados/ir-17354911000110,CATALOGADO_API,rendimento
+70a54715-7e65-4778-b650-3fe147a712db,rendimento,ir-68900810000138,banco-central-do-brasil-bcb,https://dados.gov.br/dados/conjuntos-dados/ir-68900810000138,CATALOGADO_API,rendimento
+b2b1c040-9bc8-4aba-8659-c7e48b31b825,rendimento,media-de-coeficiente-de-rendimento,universidade-federal-do-maranhao-ufma,https://dados.gov.br/dados/conjuntos-dados/media-de-coeficiente-de-rendimento,CATALOGADO_API,rendimento
+d158a7b8-9537-43ea-bfc6-79c923e9c841,rendimento,painel-do-trabalho-e-rendimento-censo-2022,estado-de-alagoas-al,https://dados.gov.br/dados/conjuntos-dados/painel-do-trabalho-e-rendimento-censo-2022,CATALOGADO_API,rendimento
+cd2ae6b1-3544-4ec5-bdea-dae8feb886ce,rendimento,programa-atletas-de-alto-rendimento---paar-,ministerio-da-defesa,https://dados.gov.br/dados/conjuntos-dados/programa-atletas-de-alto-rendimento---paar-,CATALOGADO_API,rendimento
+10cbebb3-674e-4b0f-b443-d6d658826c52,rendimento,rendimentos-e-domicilios-fortaleza,prefeitura-municipal-de-fortaleza,https://dados.gov.br/dados/conjuntos-dados/rendimentos-e-domicilios-fortaleza,CATALOGADO_API,rendimento
+aae4143c-bf46-4dcb-80c6-f77ecea88db5,rendimento,ufrgs-graduacao-rendimento-academico,universidade-federal-do-rio-grande-do-sul,https://dados.gov.br/dados/conjuntos-dados/ufrgs-graduacao-rendimento-academico,CATALOGADO_API,rendimento
+f9fa51cb-eaaa-448f-b406-8e601ed6998f,resultados -,1505384329,ipea,https://dados.gov.br/dados/conjuntos-dados/1505384329,CATALOGADO_API,resultados -
+08f824cd-193d-4964-ac4a-1feb90bcb5b7,resultados -,1505384332,ipea,https://dados.gov.br/dados/conjuntos-dados/1505384332,CATALOGADO_API,resultados -
+fab59f45-766a-4568-9f62-13c8acd0548f,resultados -,1505384344,ipea,https://dados.gov.br/dados/conjuntos-dados/1505384344,CATALOGADO_API,resultados -
+94e919f1-926f-40fd-8454-19d5a9ae9add,resultados -,1505384350,ipea,https://dados.gov.br/dados/conjuntos-dados/1505384350,CATALOGADO_API,resultados -
+659b4f24-0bf6-4763-b47f-ff4de2ad655e,resultados -,1505384362,ipea,https://dados.gov.br/dados/conjuntos-dados/1505384362,CATALOGADO_API,resultados -
+6efde1af-82b5-4d38-82ce-8f80e8b1210f,resultados -,2096725034,ipea,https://dados.gov.br/dados/conjuntos-dados/2096725034,CATALOGADO_API,resultados -
+ab020ec1-76ad-485c-bfb8-63dc71ae3e60,resultados -,4573-nfsp-sem-desvalorizacao-cambial-fluxo-mensal-corrente-resultado-nominal-total-governo-,banco-central-do-brasil-bcb,https://dados.gov.br/dados/conjuntos-dados/4573-nfsp-sem-desvalorizacao-cambial-fluxo-mensal-corrente-resultado-nominal-total-governo-,CATALOGADO_API,resultados -
+0e626389-a5d0-4bb9-9aab-1a582dc307a9,resultados -,4574-nfsp-sem-desvalorizacao-cambial-fluxo-mensal-corrente-resultado-nominal-total-governo-,banco-central-do-brasil-bcb,https://dados.gov.br/dados/conjuntos-dados/4574-nfsp-sem-desvalorizacao-cambial-fluxo-mensal-corrente-resultado-nominal-total-governo-,CATALOGADO_API,resultados -
+68d812aa-1237-4931-a2c9-7c5db1cc9114,resultados -,4575-nfsp-sem-desvalorizacao-cambial-fluxo-mensal-corrente-resultado-nominal-total-banco-ce,banco-central-do-brasil-bcb,https://dados.gov.br/dados/conjuntos-dados/4575-nfsp-sem-desvalorizacao-cambial-fluxo-mensal-corrente-resultado-nominal-total-banco-ce,CATALOGADO_API,resultados -
+8b4dfa0f-578d-4050-9716-55cdc427dc74,resultados -,4576-nfsp-sem-desvalorizacao-cambial-fluxo-mensal-corrente-resultado-nominal-total-governos,banco-central-do-brasil-bcb,https://dados.gov.br/dados/conjuntos-dados/4576-nfsp-sem-desvalorizacao-cambial-fluxo-mensal-corrente-resultado-nominal-total-governos,CATALOGADO_API,resultados -
+eb17b011-4334-4106-ab36-dbb6a484e173,resultados -,4577-nfsp-sem-desvalorizacao-cambial-fluxo-mensal-corrente-resultado-nominal-total-governos,banco-central-do-brasil-bcb,https://dados.gov.br/dados/conjuntos-dados/4577-nfsp-sem-desvalorizacao-cambial-fluxo-mensal-corrente-resultado-nominal-total-governos,CATALOGADO_API,resultados -
+e57c40bd-a3e1-44ac-9aef-a73ccfcedeac,resultados -,4578-nfsp-sem-desvalorizacao-cambial-fluxo-mensal-corrente-resultado-nominal-total-governos,banco-central-do-brasil-bcb,https://dados.gov.br/dados/conjuntos-dados/4578-nfsp-sem-desvalorizacao-cambial-fluxo-mensal-corrente-resultado-nominal-total-governos,CATALOGADO_API,resultados -
+fd207b6c-edd1-494c-8a9d-e641fef660cd,resultados -,4579-nfsp-sem-desvalorizacao-cambial-fluxo-mensal-corrente-resultado-nominal-total-empresas,banco-central-do-brasil-bcb,https://dados.gov.br/dados/conjuntos-dados/4579-nfsp-sem-desvalorizacao-cambial-fluxo-mensal-corrente-resultado-nominal-total-empresas,CATALOGADO_API,resultados -
+7bcf00f2-1987-43fb-9e76-5838ec28d0ae,resultados -,4580-nfsp-sem-desvalorizacao-cambial-fluxo-mensal-corrente-resultado-nominal-total-empresas,banco-central-do-brasil-bcb,https://dados.gov.br/dados/conjuntos-dados/4580-nfsp-sem-desvalorizacao-cambial-fluxo-mensal-corrente-resultado-nominal-total-empresas,CATALOGADO_API,resultados -
+e25e44d1-2f65-4472-a969-d69ffd52ad5f,resultados -,4581-nfsp-sem-desvalorizacao-cambial-fluxo-mensal-corrente-resultado-nominal-total-empresas,banco-central-do-brasil-bcb,https://dados.gov.br/dados/conjuntos-dados/4581-nfsp-sem-desvalorizacao-cambial-fluxo-mensal-corrente-resultado-nominal-total-empresas,CATALOGADO_API,resultados -
+c449d834-3c84-498f-bf99-4f390db2538b,resultados -,4582-nfsp-sem-desvalorizacao-cambial-fluxo-mensal-corrente-resultado-nominal-total-empresas,banco-central-do-brasil-bcb,https://dados.gov.br/dados/conjuntos-dados/4582-nfsp-sem-desvalorizacao-cambial-fluxo-mensal-corrente-resultado-nominal-total-empresas,CATALOGADO_API,resultados -
+32540ff9-7aa0-4e84-b38f-fd6e0de912e9,resultados -,4583-nfsp-sem-desvalorizacao-cambial-fluxo-mensal-corrente-resultado-nominal-total-setor-pu,banco-central-do-brasil-bcb,https://dados.gov.br/dados/conjuntos-dados/4583-nfsp-sem-desvalorizacao-cambial-fluxo-mensal-corrente-resultado-nominal-total-setor-pu,CATALOGADO_API,resultados -
+e97a9258-4db8-45e1-80de-69b2fb11d521,resultados -,4639-nfsp-sem-desvalorizacao-cambial-fluxo-mensal-corrente-resultado-primario-total-governo,banco-central-do-brasil-bcb,https://dados.gov.br/dados/conjuntos-dados/4639-nfsp-sem-desvalorizacao-cambial-fluxo-mensal-corrente-resultado-primario-total-governo,CATALOGADO_API,resultados -
+4f970810-bdd7-4511-bb19-6f723854bdbc,resultados -,4640-nfsp-sem-desvalorizacao-cambial-fluxo-mensal-corrente-resultado-primario-total-governo,banco-central-do-brasil-bcb,https://dados.gov.br/dados/conjuntos-dados/4640-nfsp-sem-desvalorizacao-cambial-fluxo-mensal-corrente-resultado-primario-total-governo,CATALOGADO_API,resultados -
+a52b652a-c18a-49c1-ae46-4b70cad01683,resultados -,4641-nfsp-sem-desvalorizacao-cambial-fluxo-mensal-corrente-resultado-primario-total-banco-c,banco-central-do-brasil-bcb,https://dados.gov.br/dados/conjuntos-dados/4641-nfsp-sem-desvalorizacao-cambial-fluxo-mensal-corrente-resultado-primario-total-banco-c,CATALOGADO_API,resultados -
+c16b42a0-c1ff-4c77-b469-eda968baaa87,resultados -,4642-nfsp-sem-desvalorizacao-cambial-fluxo-mensal-corrente-resultado-primario-total-governo,banco-central-do-brasil-bcb,https://dados.gov.br/dados/conjuntos-dados/4642-nfsp-sem-desvalorizacao-cambial-fluxo-mensal-corrente-resultado-primario-total-governo,CATALOGADO_API,resultados -
+4fcca8e5-07ca-4c8c-8d8a-a16f507eac25,resultados -,4643-nfsp-sem-desvalorizacao-cambial-fluxo-mensal-corrente-resultado-primario-total-governo,banco-central-do-brasil-bcb,https://dados.gov.br/dados/conjuntos-dados/4643-nfsp-sem-desvalorizacao-cambial-fluxo-mensal-corrente-resultado-primario-total-governo,CATALOGADO_API,resultados -
+71e07335-54c6-4615-8f69-4c56ddbbe932,resultados -,4644-nfsp-sem-desvalorizacao-cambial-fluxo-mensal-corrente-resultado-primario-total-governo,banco-central-do-brasil-bcb,https://dados.gov.br/dados/conjuntos-dados/4644-nfsp-sem-desvalorizacao-cambial-fluxo-mensal-corrente-resultado-primario-total-governo,CATALOGADO_API,resultados -
+28a639c1-2039-4a99-b8da-59a8e231b74b,resultados -,4645-nfsp-sem-desvalorizacao-cambial-fluxo-mensal-corrente-resultado-primario-total-empresa,banco-central-do-brasil-bcb,https://dados.gov.br/dados/conjuntos-dados/4645-nfsp-sem-desvalorizacao-cambial-fluxo-mensal-corrente-resultado-primario-total-empresa,CATALOGADO_API,resultados -
+ddd4da8e-40a6-4f57-9bcc-956c02db0967,resultados -,4646-nfsp-sem-desvalorizacao-cambial-fluxo-mensal-corrente-resultado-primario-total-empresa,banco-central-do-brasil-bcb,https://dados.gov.br/dados/conjuntos-dados/4646-nfsp-sem-desvalorizacao-cambial-fluxo-mensal-corrente-resultado-primario-total-empresa,CATALOGADO_API,resultados -
+2f86971a-a02c-4e30-ae13-d070cb98bc0d,resultados -,4647-nfsp-sem-desvalorizacao-cambial-fluxo-mensal-corrente-resultado-primario-total-empresa,banco-central-do-brasil-bcb,https://dados.gov.br/dados/conjuntos-dados/4647-nfsp-sem-desvalorizacao-cambial-fluxo-mensal-corrente-resultado-primario-total-empresa,CATALOGADO_API,resultados -
+42f52011-bced-4b12-ba4b-c22b182d5a15,resultados -,4648-nfsp-sem-desvalorizacao-cambial-fluxo-mensal-corrente-resultado-primario-total-empresa,banco-central-do-brasil-bcb,https://dados.gov.br/dados/conjuntos-dados/4648-nfsp-sem-desvalorizacao-cambial-fluxo-mensal-corrente-resultado-primario-total-empresa,CATALOGADO_API,resultados -
+f94c4d39-4acf-47f8-920d-0b16c0e148e0,resultados -,4649-nfsp-sem-desvalorizacao-cambial-fluxo-mensal-corrente-resultado-primario-total-setor-p,banco-central-do-brasil-bcb,https://dados.gov.br/dados/conjuntos-dados/4649-nfsp-sem-desvalorizacao-cambial-fluxo-mensal-corrente-resultado-primario-total-setor-p,CATALOGADO_API,resultados -
+807162e8-89d0-4cbb-bccd-2ad7b303ccfc,resultados -,5717-nfsp-sem-desvalorizacao-cambial-pib-fluxo-acumulado-em-12-meses-resultado-nominal-total,banco-central-do-brasil-bcb,https://dados.gov.br/dados/conjuntos-dados/5717-nfsp-sem-desvalorizacao-cambial-pib-fluxo-acumulado-em-12-meses-resultado-nominal-total,CATALOGADO_API,resultados -
+6532f162-a9d5-4d1c-b44b-3a448aad7b90,resultados -,5718-nfsp-sem-desvalorizacao-cambial-pib-fluxo-acumulado-em-12-meses-resultado-nominal-total,banco-central-do-brasil-bcb,https://dados.gov.br/dados/conjuntos-dados/5718-nfsp-sem-desvalorizacao-cambial-pib-fluxo-acumulado-em-12-meses-resultado-nominal-total,CATALOGADO_API,resultados -
+73bfed85-018f-451f-9044-9268271ce442,resultados -,5719-nfsp-sem-desvalorizacao-cambial-pib-fluxo-acumulado-em-12-meses-resultado-nominal-total,banco-central-do-brasil-bcb,https://dados.gov.br/dados/conjuntos-dados/5719-nfsp-sem-desvalorizacao-cambial-pib-fluxo-acumulado-em-12-meses-resultado-nominal-total,CATALOGADO_API,resultados -
+fe060d4c-deaf-4c0c-9858-820461140a01,resultados -,5720-nfsp-sem-desvalorizacao-cambial-pib-fluxo-acumulado-em-12-meses-resultado-nominal-total,banco-central-do-brasil-bcb,https://dados.gov.br/dados/conjuntos-dados/5720-nfsp-sem-desvalorizacao-cambial-pib-fluxo-acumulado-em-12-meses-resultado-nominal-total,CATALOGADO_API,resultados -
+ff548282-9daf-44ce-aaf8-fa1099e50ce3,resultados -,5721-nfsp-sem-desvalorizacao-cambial-pib-fluxo-acumulado-em-12-meses-resultado-nominal-total,banco-central-do-brasil-bcb,https://dados.gov.br/dados/conjuntos-dados/5721-nfsp-sem-desvalorizacao-cambial-pib-fluxo-acumulado-em-12-meses-resultado-nominal-total,CATALOGADO_API,resultados -
+350fa1c4-a2f0-4201-b3ad-747141cc255e,resultados -,5722-nfsp-sem-desvalorizacao-cambial-pib-fluxo-acumulado-em-12-meses-resultado-nominal-total,banco-central-do-brasil-bcb,https://dados.gov.br/dados/conjuntos-dados/5722-nfsp-sem-desvalorizacao-cambial-pib-fluxo-acumulado-em-12-meses-resultado-nominal-total,CATALOGADO_API,resultados -
+186652ce-1678-450f-8df1-4470c5e827a2,resultados -,5723-nfsp-sem-desvalorizacao-cambial-pib-fluxo-acumulado-em-12-meses-resultado-nominal-total,banco-central-do-brasil-bcb,https://dados.gov.br/dados/conjuntos-dados/5723-nfsp-sem-desvalorizacao-cambial-pib-fluxo-acumulado-em-12-meses-resultado-nominal-total,CATALOGADO_API,resultados -
+a6561cde-3ece-4e87-b04e-58eb0825d86f,resultados -,5724-nfsp-sem-desvalorizacao-cambial-pib-fluxo-acumulado-em-12-meses-resultado-nominal-total,banco-central-do-brasil-bcb,https://dados.gov.br/dados/conjuntos-dados/5724-nfsp-sem-desvalorizacao-cambial-pib-fluxo-acumulado-em-12-meses-resultado-nominal-total,CATALOGADO_API,resultados -
+460538f6-e1d9-4935-8f85-6b0172ed0c26,resultados -,5725-nfsp-sem-desvalorizacao-cambial-pib-fluxo-acumulado-em-12-meses-resultado-nominal-total,banco-central-do-brasil-bcb,https://dados.gov.br/dados/conjuntos-dados/5725-nfsp-sem-desvalorizacao-cambial-pib-fluxo-acumulado-em-12-meses-resultado-nominal-total,CATALOGADO_API,resultados -
+59e37d96-cdda-4abf-bbea-d2b4461863e4,resultados -,5726-nfsp-sem-desvalorizacao-cambial-pib-fluxo-acumulado-em-12-meses-resultado-nominal-total,banco-central-do-brasil-bcb,https://dados.gov.br/dados/conjuntos-dados/5726-nfsp-sem-desvalorizacao-cambial-pib-fluxo-acumulado-em-12-meses-resultado-nominal-total,CATALOGADO_API,resultados -
+471aef25-3fd0-4eec-b6c3-ed8bfff15d68,resultados -,5727-nfsp-sem-desvalorizacao-cambial-pib-fluxo-acumulado-em-12-meses-resultado-nominal-total,banco-central-do-brasil-bcb,https://dados.gov.br/dados/conjuntos-dados/5727-nfsp-sem-desvalorizacao-cambial-pib-fluxo-acumulado-em-12-meses-resultado-nominal-total,CATALOGADO_API,resultados -
+c71b4656-d55c-4038-acbb-8ddd940a1786,resultados -,5783-nfsp-sem-desvalorizacao-cambial-pib-fluxo-acumulado-em-12-meses-resultado-primario-tota,banco-central-do-brasil-bcb,https://dados.gov.br/dados/conjuntos-dados/5783-nfsp-sem-desvalorizacao-cambial-pib-fluxo-acumulado-em-12-meses-resultado-primario-tota,CATALOGADO_API,resultados -
+0372c913-50bb-4b20-91cd-97875a08b75b,resultados -,5784-nfsp-sem-desvalorizacao-cambial-pib-fluxo-acumulado-em-12-meses-resultado-primario-tota,banco-central-do-brasil-bcb,https://dados.gov.br/dados/conjuntos-dados/5784-nfsp-sem-desvalorizacao-cambial-pib-fluxo-acumulado-em-12-meses-resultado-primario-tota,CATALOGADO_API,resultados -
+4e08d394-7415-49b1-b9c0-98c79c9b575d,resultados -,5785-nfsp-sem-desvalorizacao-cambial-pib-fluxo-acumulado-em-12-meses-resultado-primario-tota,banco-central-do-brasil-bcb,https://dados.gov.br/dados/conjuntos-dados/5785-nfsp-sem-desvalorizacao-cambial-pib-fluxo-acumulado-em-12-meses-resultado-primario-tota,CATALOGADO_API,resultados -
+4cd9dffe-3254-43cd-9de8-8e0e45122416,resultados -,5786-nfsp-sem-desvalorizacao-cambial-pib-fluxo-acumulado-em-12-meses-resultado-primario-tota,banco-central-do-brasil-bcb,https://dados.gov.br/dados/conjuntos-dados/5786-nfsp-sem-desvalorizacao-cambial-pib-fluxo-acumulado-em-12-meses-resultado-primario-tota,CATALOGADO_API,resultados -
+c3159f3c-c734-491a-a7d9-db72b2d1e1f0,resultados -,5787-nfsp-sem-desvalorizacao-cambial-pib-fluxo-acumulado-em-12-meses-resultado-primario-tota,banco-central-do-brasil-bcb,https://dados.gov.br/dados/conjuntos-dados/5787-nfsp-sem-desvalorizacao-cambial-pib-fluxo-acumulado-em-12-meses-resultado-primario-tota,CATALOGADO_API,resultados -
+8e5e4ad2-4799-4325-b6f1-f330b72473d9,resultados -,5788-nfsp-sem-desvalorizacao-cambial-pib-fluxo-acumulado-em-12-meses-resultado-primario-tota,banco-central-do-brasil-bcb,https://dados.gov.br/dados/conjuntos-dados/5788-nfsp-sem-desvalorizacao-cambial-pib-fluxo-acumulado-em-12-meses-resultado-primario-tota,CATALOGADO_API,resultados -
+fc807bc0-868c-4007-a92c-17c734302cf8,resultados -,5789-nfsp-sem-desvalorizacao-cambial-pib-fluxo-acumulado-em-12-meses-resultado-primario-tota,banco-central-do-brasil-bcb,https://dados.gov.br/dados/conjuntos-dados/5789-nfsp-sem-desvalorizacao-cambial-pib-fluxo-acumulado-em-12-meses-resultado-primario-tota,CATALOGADO_API,resultados -
+e9525839-ba8a-4210-b512-d210dcb2c3d7,resultados -,5790-nfsp-sem-desvalorizacao-cambial-pib-fluxo-acumulado-em-12-meses-resultado-primario-tota,banco-central-do-brasil-bcb,https://dados.gov.br/dados/conjuntos-dados/5790-nfsp-sem-desvalorizacao-cambial-pib-fluxo-acumulado-em-12-meses-resultado-primario-tota,CATALOGADO_API,resultados -
+d8300ace-38a8-4a49-91ec-34d69d4394be,resultados -,5791-nfsp-sem-desvalorizacao-cambial-pib-fluxo-acumulado-em-12-meses-resultado-primario-tota,banco-central-do-brasil-bcb,https://dados.gov.br/dados/conjuntos-dados/5791-nfsp-sem-desvalorizacao-cambial-pib-fluxo-acumulado-em-12-meses-resultado-primario-tota,CATALOGADO_API,resultados -
+e124fdc5-11e7-41a5-bbbf-5eeaf939bffc,resultados -,5792-nfsp-sem-desvalorizacao-cambial-pib-fluxo-acumulado-em-12-meses-resultado-primario-tota,banco-central-do-brasil-bcb,https://dados.gov.br/dados/conjuntos-dados/5792-nfsp-sem-desvalorizacao-cambial-pib-fluxo-acumulado-em-12-meses-resultado-primario-tota,CATALOGADO_API,resultados -
+a106a2ce-a1b8-4100-8e65-7a0a65c06b33,resultados -,5793-nfsp-sem-desvalorizacao-cambial-pib-fluxo-acumulado-em-12-meses-resultado-primario-tota,banco-central-do-brasil-bcb,https://dados.gov.br/dados/conjuntos-dados/5793-nfsp-sem-desvalorizacao-cambial-pib-fluxo-acumulado-em-12-meses-resultado-primario-tota,CATALOGADO_API,resultados -
+b204d764-a6f9-4fde-8f05-52e915da2f3f,resultados -,7853-nfsp-fluxo-mensal-corrente-resultado-primario-total-governo-federal-sem-inss,banco-central-do-brasil-bcb,https://dados.gov.br/dados/conjuntos-dados/7853-nfsp-fluxo-mensal-corrente-resultado-primario-total-governo-federal-sem-inss,CATALOGADO_API,resultados -
+3781a3f0-7cb6-4107-827f-3f864a72edb9,resultados -,7854-nfsp-fluxo-mensal-corrente-resultado-primario-total-inss,banco-central-do-brasil-bcb,https://dados.gov.br/dados/conjuntos-dados/7854-nfsp-fluxo-mensal-corrente-resultado-primario-total-inss,CATALOGADO_API,resultados -
+f5440a80-63dd-459b-ba8d-ef075771cbc4,resultados -,7869-nfsp-pib-fluxo-acumulado-em-12-meses-resultado-primario-total-governo-federal-sem-ins,banco-central-do-brasil-bcb,https://dados.gov.br/dados/conjuntos-dados/7869-nfsp-pib-fluxo-acumulado-em-12-meses-resultado-primario-total-governo-federal-sem-ins,CATALOGADO_API,resultados -
+bdbacbdb-ec2c-4632-975c-8baa2fe4383d,resultados -,7870-nfsp-pib-fluxo-acumulado-em-12-meses-resultado-primario-total-inss,banco-central-do-brasil-bcb,https://dados.gov.br/dados/conjuntos-dados/7870-nfsp-pib-fluxo-acumulado-em-12-meses-resultado-primario-total-inss,CATALOGADO_API,resultados -
+3e87bf06-1110-4b41-9227-b952e0d8c21e,resultados -,ata-do-resultado-final-lote-03,estado-do-rio-de-janeiro,https://dados.gov.br/dados/conjuntos-dados/ata-do-resultado-final-lote-03,CATALOGADO_API,resultados -
+33f51c1b-3fe9-430a-bec7-4deb7c976e92,resultados -,ata-resultado-final-rj-lote-02,estado-do-rio-de-janeiro,https://dados.gov.br/dados/conjuntos-dados/ata-resultado-final-rj-lote-02,CATALOGADO_API,resultados -
+240644fb-ea64-47f4-89f9-621b54d0d89a,resultados -,avaliacao-institucional-cpa--resultados-,instituto-federal-de-educacao-ciencia-e-tecnologia-de-pernambuco-ifpe,https://dados.gov.br/dados/conjuntos-dados/avaliacao-institucional-cpa--resultados-,CATALOGADO_API,resultados -
+7946465e-590e-4664-a18f-3f4f29f02ff5,resultados -,certificados-e-declaracoes-parciais-com-base-nos-resultados-do-encceja,instituto-federal-de-educacao-ciencia-e-tecnologia-de-minas-gerais-ifmg,https://dados.gov.br/dados/conjuntos-dados/certificados-e-declaracoes-parciais-com-base-nos-resultados-do-encceja,CATALOGADO_API,resultados -
+44d024b4-e148-43a2-a5b6-0d30bf8e9b3b,resultados -,clfor,prefeitura-municipal-de-fortaleza,https://dados.gov.br/dados/conjuntos-dados/clfor,CATALOGADO_API,resultados -
+0c6c94a6-c60d-4551-b859-60a1c8621d07,resultados -,concursos-com-editais-vigencias-vagas-e-resultados,instituto-federal-de-alagoas-ifal,https://dados.gov.br/dados/conjuntos-dados/concursos-com-editais-vigencias-vagas-e-resultados,CATALOGADO_API,resultados -
+776bbc94-5000-436b-a5ae-e63de98ceda5,resultados -,concursos-realizados-e-resultados,estado-do-rio-de-janeiro,https://dados.gov.br/dados/conjuntos-dados/concursos-realizados-e-resultados,CATALOGADO_API,resultados -
+289a3f9b-6296-4af4-9e4e-0b2cc779dbba,resultados -,dadosnov2023,prefeitura-municipal-de-fortaleza,https://dados.gov.br/dados/conjuntos-dados/dadosnov2023,CATALOGADO_API,resultados -
+6c5d2a05-4ae6-4a72-8504-71fd5e303a0e,resultados -,demonstracao-de-resultados1,banco-nacional-de-desenvolvimento-economico-e-social,https://dados.gov.br/dados/conjuntos-dados/demonstracao-de-resultados1,CATALOGADO_API,resultados -
+1878c081-de64-4a7c-bad5-8ec3e524a7af,resultados -,demonstrativo-de-resultados-da-avaliacao-atuarial-draa,estado-do-rio-de-janeiro,https://dados.gov.br/dados/conjuntos-dados/demonstrativo-de-resultados-da-avaliacao-atuarial-draa,CATALOGADO_API,resultados -
+5f9a1253-04f0-4ee1-9a61-93fe614113ac,resultados -,demonstrativos-e-resultados-investimentos,estado-do-rio-de-janeiro,https://dados.gov.br/dados/conjuntos-dados/demonstrativos-e-resultados-investimentos,CATALOGADO_API,resultados -
+eaddb414-8f12-4060-b35e-0098dc3b6661,resultados -,demosntrativo-consolidado-dos-resultados-previdenciarios,distrito-federal,https://dados.gov.br/dados/conjuntos-dados/demosntrativo-consolidado-dos-resultados-previdenciarios,CATALOGADO_API,resultados -
+a8f30caf-635b-4a74-a97b-69c166486c7c,resultados -,documentacaotecnicaredd,ministerio-do-meio-ambiente-e-mudanca-do-clima,https://dados.gov.br/dados/conjuntos-dados/documentacaotecnicaredd,CATALOGADO_API,resultados -
+0996a646-1434-4846-92d7-18104b5abf42,resultados -,draa-demonstrativo-de-resultado-da-avaliacao-atuarial,distrito-federal,https://dados.gov.br/dados/conjuntos-dados/draa-demonstrativo-de-resultado-da-avaliacao-atuarial,CATALOGADO_API,resultados -
+402f46f7-51a2-474f-be54-ec0f258c83f6,resultados -,ds013,ministerio-da-fazenda,https://dados.gov.br/dados/conjuntos-dados/ds013,CATALOGADO_API,resultados -
+e6fe5068-5d96-4449-bb70-dfc56318e23a,resultados -,emissoes-atmosfericas-veiculos-automotores,ministerio-do-meio-ambiente-e-mudanca-do-clima,https://dados.gov.br/dados/conjuntos-dados/emissoes-atmosfericas-veiculos-automotores,CATALOGADO_API,resultados -
+614f2c4a-2b0b-49d2-8d17-3a3559955dc7,resultados -,homologacao-de-resultado-final,estado-do-rio-de-janeiro,https://dados.gov.br/dados/conjuntos-dados/homologacao-de-resultado-final,CATALOGADO_API,resultados -
+e1f059ab-89d8-430e-83d1-79f66a34b7db,resultados -,homologacao-de-resultado-projeto-esporte-ativo-d-o,estado-do-rio-de-janeiro,https://dados.gov.br/dados/conjuntos-dados/homologacao-de-resultado-projeto-esporte-ativo-d-o,CATALOGADO_API,resultados -
+f50c5419-9417-4c43-b28b-d1bc84b658ee,resultados -,indicadores-estratgicos-plano-estratgico-da-anatel,agencia-nacional-de-telecomunicacoes,https://dados.gov.br/dados/conjuntos-dados/indicadores-estratgicos-plano-estratgico-da-anatel,CATALOGADO_API,resultados -
+8a198783-6b4a-4be3-9068-a2e1890db329,resultados -,indicadores-sobre-planejamento-estrategico-participativo-e-a-politica-de-governanca,ministerio-de-minas-e-energia,https://dados.gov.br/dados/conjuntos-dados/indicadores-sobre-planejamento-estrategico-participativo-e-a-politica-de-governanca,CATALOGADO_API,resultados -
+4d358d97-ba0d-494c-b79d-3f7d1577e129,resultados -,informacoes-e-resultados-de-concursos-publicos,marinha-do-brasil,https://dados.gov.br/dados/conjuntos-dados/informacoes-e-resultados-de-concursos-publicos,CATALOGADO_API,resultados -
+b10bf1ef-ab90-4c50-afd4-374ecbadf4c0,resultados -,licitacoes5,prefeitura-municipal-de-fortaleza,https://dados.gov.br/dados/conjuntos-dados/licitacoes5,CATALOGADO_API,resultados -
+5b69e840-87c2-4a56-851f-ae4842469fb0,resultados -,licitao---editais-e-resultados,centro-de-tecnologia-mineral,https://dados.gov.br/dados/conjuntos-dados/licitao---editais-e-resultados,CATALOGADO_API,resultados -
+09ef4058-f452-43f1-bdc4-28e4e8479fb7,resultados -,metas-de-resultados,estado-do-rio-de-janeiro,https://dados.gov.br/dados/conjuntos-dados/metas-de-resultados,CATALOGADO_API,resultados -
+d7bf787e-1c25-4a13-bb5b-c2a59c34b7a5,resultados -,metas-fisicas-e-indicadores-de-resultados-ppa-2025,estado-do-rio-de-janeiro,https://dados.gov.br/dados/conjuntos-dados/metas-fisicas-e-indicadores-de-resultados-ppa-2025,CATALOGADO_API,resultados -
+51e59bdd-9857-4c2d-9ca8-9d93786d56b6,resultados -,monitoramento-indicadores-de-resultado-do-ppa,estado-do-rio-de-janeiro,https://dados.gov.br/dados/conjuntos-dados/monitoramento-indicadores-de-resultado-do-ppa,CATALOGADO_API,resultados -
+dc6a2378-3d47-4d31-bd7e-c473595c10af,resultados -,pagamentosredd,ministerio-do-meio-ambiente-e-mudanca-do-clima,https://dados.gov.br/dados/conjuntos-dados/pagamentosredd,CATALOGADO_API,resultados -
+d67670e0-232f-4715-89dc-7374ab4933d7,resultados -,pda-clfor_082023,prefeitura-municipal-de-fortaleza,https://dados.gov.br/dados/conjuntos-dados/pda-clfor_082023,CATALOGADO_API,resultados -
+1aa0bbee-c86f-4d0b-9763-4125323f415c,resultados -,resultado-concurso-pbh-ativos-001-2018,prefeitura-de-belo-horizonte-pbh,https://dados.gov.br/dados/conjuntos-dados/resultado-concurso-pbh-ativos-001-2018,CATALOGADO_API,resultados -
+34088f80-a6f9-4df8-b356-c9022aabba36,resultados -,resultado-curso-de-formacao-ace,fundacao-escola-nacional-de-administracao-publica,https://dados.gov.br/dados/conjuntos-dados/resultado-curso-de-formacao-ace,CATALOGADO_API,resultados -
+f3606a5e-fc82-48f3-9e10-ffd958eb4f84,resultados -,resultado-curso-de-formacao-aie,fundacao-escola-nacional-de-administracao-publica,https://dados.gov.br/dados/conjuntos-dados/resultado-curso-de-formacao-aie,CATALOGADO_API,resultados -
+5f560441-c921-46d4-9ce8-6dc1c5b761b2,resultados -,resultado-curso-de-formacao-apo,fundacao-escola-nacional-de-administracao-publica,https://dados.gov.br/dados/conjuntos-dados/resultado-curso-de-formacao-apo,CATALOGADO_API,resultados -
+4e723189-afce-4b8d-837d-4ae0705f6b5c,resultados -,resultado-curso-de-formacao-ati,fundacao-escola-nacional-de-administracao-publica,https://dados.gov.br/dados/conjuntos-dados/resultado-curso-de-formacao-ati,CATALOGADO_API,resultados -
+2d88d96b-ca10-4b79-90eb-40e1a476c3c7,resultados -,resultado-curso-de-formacao-atps,fundacao-escola-nacional-de-administracao-publica,https://dados.gov.br/dados/conjuntos-dados/resultado-curso-de-formacao-atps,CATALOGADO_API,resultados -
+e0120a60-bfe7-42f0-aeeb-bc81e936d85f,resultados -,resultado-curso-de-formacao-eppgg,fundacao-escola-nacional-de-administracao-publica,https://dados.gov.br/dados/conjuntos-dados/resultado-curso-de-formacao-eppgg,CATALOGADO_API,resultados -
+3380e0b5-595b-440c-bc1b-050e8e0ddb64,resultados -,resultado-da-arrecadacao,ministerio-da-fazenda,https://dados.gov.br/dados/conjuntos-dados/resultado-da-arrecadacao,CATALOGADO_API,resultados -
+ac12e921-27ce-4891-af01-5a81cc77ab5b,resultados -,resultado-da-fiscalizacao,ministerio-da-fazenda,https://dados.gov.br/dados/conjuntos-dados/resultado-da-fiscalizacao,CATALOGADO_API,resultados -
+bec44062-7ada-46ca-9920-53761f2b1fd6,resultados -,resultado-da-seleo-de-discente-para-monitoria-junto--comisso-de-organizao,hospital-universitario-julio-maria-bandeira-de-mello-hujbufcg,https://dados.gov.br/dados/conjuntos-dados/resultado-da-seleo-de-discente-para-monitoria-junto--comisso-de-organizao,CATALOGADO_API,resultados -
+593537c6-9e0e-4ed9-817a-2c5d5de05147,resultados -,resultado-de-leiloes,agencia-nacional-de-energia-eletrica,https://dados.gov.br/dados/conjuntos-dados/resultado-de-leiloes,CATALOGADO_API,resultados -
+e2b7347a-e94a-4d9a-9639-aa383ef2fe50,resultados -,resultado-de-poco,agencia-nacional-do-petroleo-gas-natural-e-biocombustiveis,https://dados.gov.br/dados/conjuntos-dados/resultado-de-poco,CATALOGADO_API,resultados -
+208c8abc-4490-4a78-bc62-0993356c5e36,resultados -,resultado-de-primeira-instancia-dos-julgamentos-dos-processos-sancionadores,superintendencia-de-seguros-privados-susep,https://dados.gov.br/dados/conjuntos-dados/resultado-de-primeira-instancia-dos-julgamentos-dos-processos-sancionadores,CATALOGADO_API,resultados -
+ab56485b-9c40-4efb-8563-9ce3e1973c4b,resultados -,resultado-do-tesouro-nacional,ministerio-da-fazenda,https://dados.gov.br/dados/conjuntos-dados/resultado-do-tesouro-nacional,CATALOGADO_API,resultados -
+30b934cc-3435-45fb-bf54-dbed4a827725,resultados -,resultado-dos-processos-seletivos-de-graduacao,universidade-federal-do-triangulo-mineiro-uftm,https://dados.gov.br/dados/conjuntos-dados/resultado-dos-processos-seletivos-de-graduacao,CATALOGADO_API,resultados -
+d6eb4a58-216b-4258-96a7-a296e2da529b,resultados -,resultado-dos-processos-seletivos-dos-cursos-do-cefores,universidade-federal-do-triangulo-mineiro-uftm,https://dados.gov.br/dados/conjuntos-dados/resultado-dos-processos-seletivos-dos-cursos-do-cefores,CATALOGADO_API,resultados -
+ff10d749-0443-40e8-9d07-f2ed6d942a88,resultados -,resultado-preliminar-bolsa-atleta-2023,estado-do-rio-de-janeiro,https://dados.gov.br/dados/conjuntos-dados/resultado-preliminar-bolsa-atleta-2023,CATALOGADO_API,resultados -
+bffa1aa0-6e3c-474a-9dff-39bea88ed852,resultados -,resultados,prefeitura-municipal-de-fortaleza,https://dados.gov.br/dados/conjuntos-dados/resultados,CATALOGADO_API,resultados -
+a6213099-1de1-40d3-95b6-d9c066bdaaa5,resultados -,resultados-1933,tribunal-superior-eleitoral-tse,https://dados.gov.br/dados/conjuntos-dados/resultados-1933,CATALOGADO_API,resultados -
+b783b484-883c-4d92-a20a-da4688f1d4f0,resultados -,resultados-1934,tribunal-superior-eleitoral-tse,https://dados.gov.br/dados/conjuntos-dados/resultados-1934,CATALOGADO_API,resultados -
+c6872886-e383-430b-b612-da5c8f8ff12a,resultados -,resultados-1945,tribunal-superior-eleitoral-tse,https://dados.gov.br/dados/conjuntos-dados/resultados-1945,CATALOGADO_API,resultados -
+a61797db-674f-4bd2-b9e9-de1db09ee529,resultados -,resultados-1947,tribunal-superior-eleitoral-tse,https://dados.gov.br/dados/conjuntos-dados/resultados-1947,CATALOGADO_API,resultados -
+cfdedf82-bec9-4f2e-9c2b-b0b62d482a59,resultados -,resultados-1950,tribunal-superior-eleitoral-tse,https://dados.gov.br/dados/conjuntos-dados/resultados-1950,CATALOGADO_API,resultados -
+70153fe4-f746-40e3-9fed-68efeca18092,resultados -,resultados-1954,tribunal-superior-eleitoral-tse,https://dados.gov.br/dados/conjuntos-dados/resultados-1954,CATALOGADO_API,resultados -
+b998edbb-1fe8-4f4d-b6dc-888e9dc74a67,resultados -,resultados-1955,tribunal-superior-eleitoral-tse,https://dados.gov.br/dados/conjuntos-dados/resultados-1955,CATALOGADO_API,resultados -
+499d1f42-a5b6-4e7c-aa5e-cd3aebf394cb,resultados -,resultados-1958,tribunal-superior-eleitoral-tse,https://dados.gov.br/dados/conjuntos-dados/resultados-1958,CATALOGADO_API,resultados -
+a853e7d1-a308-4a44-8582-81c4cfe45170,resultados -,resultados-1960,tribunal-superior-eleitoral-tse,https://dados.gov.br/dados/conjuntos-dados/resultados-1960,CATALOGADO_API,resultados -
+dec7f3ad-f18b-4e1e-ae45-370393658d57,resultados -,resultados-1962,tribunal-superior-eleitoral-tse,https://dados.gov.br/dados/conjuntos-dados/resultados-1962,CATALOGADO_API,resultados -
+900b10b2-0314-465e-a5b8-7b3dfe3a27af,resultados -,resultados-1965,tribunal-superior-eleitoral-tse,https://dados.gov.br/dados/conjuntos-dados/resultados-1965,CATALOGADO_API,resultados -
+b0ac3db9-87c4-4c29-9806-457971814766,resultados -,resultados-1966,tribunal-superior-eleitoral-tse,https://dados.gov.br/dados/conjuntos-dados/resultados-1966,CATALOGADO_API,resultados -
+5c9b117d-baff-4eb4-9e3f-2aeaf19672e1,resultados -,resultados-1970,tribunal-superior-eleitoral-tse,https://dados.gov.br/dados/conjuntos-dados/resultados-1970,CATALOGADO_API,resultados -
+6b2b7e46-13e2-45f5-b171-cb08eb4274cd,resultados -,resultados-1974,tribunal-superior-eleitoral-tse,https://dados.gov.br/dados/conjuntos-dados/resultados-1974,CATALOGADO_API,resultados -
+0ca95812-da35-43c8-931b-111966348e76,resultados -,resultados-1978,tribunal-superior-eleitoral-tse,https://dados.gov.br/dados/conjuntos-dados/resultados-1978,CATALOGADO_API,resultados -
+49af4b14-7eda-4605-bb8c-91ce26e97c8b,resultados -,resultados-1982,tribunal-superior-eleitoral-tse,https://dados.gov.br/dados/conjuntos-dados/resultados-1982,CATALOGADO_API,resultados -
+8a69eb60-ef3f-4085-85f5-cf7d1f8fc406,resultados -,resultados-1986,tribunal-superior-eleitoral-tse,https://dados.gov.br/dados/conjuntos-dados/resultados-1986,CATALOGADO_API,resultados -
+ebaac7a8-0bae-491e-a763-2ab9afedb175,resultados -,resultados-1989,tribunal-superior-eleitoral-tse,https://dados.gov.br/dados/conjuntos-dados/resultados-1989,CATALOGADO_API,resultados -
+cfdb3f6e-7173-4240-9186-b859058d06aa,resultados -,resultados-1990,tribunal-superior-eleitoral-tse,https://dados.gov.br/dados/conjuntos-dados/resultados-1990,CATALOGADO_API,resultados -
+ab26799d-6163-4344-8e69-302e61c53849,resultados -,resultados-1994,tribunal-superior-eleitoral-tse,https://dados.gov.br/dados/conjuntos-dados/resultados-1994,CATALOGADO_API,resultados -
+7885a4eb-6e37-4951-9d44-52362296ce19,resultados -,resultados-1996,tribunal-superior-eleitoral-tse,https://dados.gov.br/dados/conjuntos-dados/resultados-1996,CATALOGADO_API,resultados -
+fc3c2692-abbd-4ec5-9ef3-ca4dffc0f161,resultados -,resultados-1998,tribunal-superior-eleitoral-tse,https://dados.gov.br/dados/conjuntos-dados/resultados-1998,CATALOGADO_API,resultados -
+053f23c3-73fd-4df8-8f54-56c961f8e554,resultados -,resultados-2000,tribunal-superior-eleitoral-tse,https://dados.gov.br/dados/conjuntos-dados/resultados-2000,CATALOGADO_API,resultados -
+151f380c-1f7f-47fe-9e67-191f6cde564c,resultados -,resultados-2002,tribunal-superior-eleitoral-tse,https://dados.gov.br/dados/conjuntos-dados/resultados-2002,CATALOGADO_API,resultados -
+c710016f-9913-4f74-9b2e-8002fd3c2a85,resultados -,resultados-2004,tribunal-superior-eleitoral-tse,https://dados.gov.br/dados/conjuntos-dados/resultados-2004,CATALOGADO_API,resultados -
+0ba74cc8-383b-4c32-b4c3-92021ebb0419,resultados -,resultados-2006,tribunal-superior-eleitoral-tse,https://dados.gov.br/dados/conjuntos-dados/resultados-2006,CATALOGADO_API,resultados -
+5f8c60d2-e7d3-4b21-9c87-d4155b09c308,resultados -,resultados-2008,tribunal-superior-eleitoral-tse,https://dados.gov.br/dados/conjuntos-dados/resultados-2008,CATALOGADO_API,resultados -
+44ac31a3-287f-43dc-9395-308974aee32f,resultados -,resultados-2010,tribunal-superior-eleitoral-tse,https://dados.gov.br/dados/conjuntos-dados/resultados-2010,CATALOGADO_API,resultados -
+35f23b7c-299b-47d7-9d3f-05c0d3b97ec8,resultados -,resultados-2012,tribunal-superior-eleitoral-tse,https://dados.gov.br/dados/conjuntos-dados/resultados-2012,CATALOGADO_API,resultados -
+fd6afa55-f7c2-43d1-b41e-5dcb801deb5b,resultados -,resultados-2012-boletim-de-urna-1-turno,tribunal-superior-eleitoral-tse,https://dados.gov.br/dados/conjuntos-dados/resultados-2012-boletim-de-urna-1-turno,CATALOGADO_API,resultados -
+7c98d26d-eaf8-416d-b5a8-550f4a0f8045,resultados -,resultados-2012-correspondencias-esperadas-e-efetivadas-2-turno,tribunal-superior-eleitoral-tse,https://dados.gov.br/dados/conjuntos-dados/resultados-2012-correspondencias-esperadas-e-efetivadas-2-turno,CATALOGADO_API,resultados -
+44bd4018-f6ce-4a35-ae3b-bafef06e6b05,resultados -,resultados-2012-correspondencias-esperadas-efetivadas-1-turno,tribunal-superior-eleitoral-tse,https://dados.gov.br/dados/conjuntos-dados/resultados-2012-correspondencias-esperadas-efetivadas-1-turno,CATALOGADO_API,resultados -
+05b7d86e-d784-4b9c-8ba5-4428d64e4ec2,resultados -,resultados-2014,tribunal-superior-eleitoral-tse,https://dados.gov.br/dados/conjuntos-dados/resultados-2014,CATALOGADO_API,resultados -
+ba0c89d6-6b4a-4d7e-86fb-873ee0233176,resultados -,resultados-2014-boletim-de-urna,tribunal-superior-eleitoral-tse,https://dados.gov.br/dados/conjuntos-dados/resultados-2014-boletim-de-urna,CATALOGADO_API,resultados -
+4504b3f5-a304-4fc9-882c-deb9eea48ff8,resultados -,resultados-2014-correspondencias-esperadas-e-efetivadas-1-turno,tribunal-superior-eleitoral-tse,https://dados.gov.br/dados/conjuntos-dados/resultados-2014-correspondencias-esperadas-e-efetivadas-1-turno,CATALOGADO_API,resultados -
+51c0ece2-d2d4-444b-b148-7e4755e396f5,resultados -,resultados-2014-correspondencias-esperadas-e-efetivadas-2-turno,tribunal-superior-eleitoral-tse,https://dados.gov.br/dados/conjuntos-dados/resultados-2014-correspondencias-esperadas-e-efetivadas-2-turno,CATALOGADO_API,resultados -
+a5fa4737-01d7-4164-bb5a-43afb43e0308,resultados -,resultados-2016,tribunal-superior-eleitoral-tse,https://dados.gov.br/dados/conjuntos-dados/resultados-2016,CATALOGADO_API,resultados -
+f3972d88-6bb3-4275-b735-08e289839696,resultados -,resultados-2016-boletim-de-urna,tribunal-superior-eleitoral-tse,https://dados.gov.br/dados/conjuntos-dados/resultados-2016-boletim-de-urna,CATALOGADO_API,resultados -
+33aeab84-2d30-4248-81fe-1c33d532a5ae,resultados -,resultados-2016-correspondencias-esperadas-e-efetivadas-1-turno,tribunal-superior-eleitoral-tse,https://dados.gov.br/dados/conjuntos-dados/resultados-2016-correspondencias-esperadas-e-efetivadas-1-turno,CATALOGADO_API,resultados -
+c65ecce1-ad76-4254-af50-8cc2e6bcce2c,resultados -,resultados-2016-correspondencias-esperadas-e-efetivadas-2-turno,tribunal-superior-eleitoral-tse,https://dados.gov.br/dados/conjuntos-dados/resultados-2016-correspondencias-esperadas-e-efetivadas-2-turno,CATALOGADO_API,resultados -
+76d7bbbb-14c6-4b9a-beec-9ed87c2ad8b6,resultados -,resultados-2018,tribunal-superior-eleitoral-tse,https://dados.gov.br/dados/conjuntos-dados/resultados-2018,CATALOGADO_API,resultados -
+bb493ae4-22ca-4e75-a5ba-2f567161fc20,resultados -,resultados-2018-boletim-de-urna,tribunal-superior-eleitoral-tse,https://dados.gov.br/dados/conjuntos-dados/resultados-2018-boletim-de-urna,CATALOGADO_API,resultados -
+85a92c92-6343-4236-8689-ac25220e6891,resultados -,resultados-2018-correspondencias-esperadas-e-efetivadas-1-turno,tribunal-superior-eleitoral-tse,https://dados.gov.br/dados/conjuntos-dados/resultados-2018-correspondencias-esperadas-e-efetivadas-1-turno,CATALOGADO_API,resultados -
+8722e0e0-4bef-4442-ba28-3a394297382d,resultados -,resultados-2018-correspondencias-esperadas-e-efetivadas-2-turno,tribunal-superior-eleitoral-tse,https://dados.gov.br/dados/conjuntos-dados/resultados-2018-correspondencias-esperadas-e-efetivadas-2-turno,CATALOGADO_API,resultados -
+0282c571-4727-49fe-b4af-919630029f54,resultados -,resultados-2020,tribunal-superior-eleitoral-tse,https://dados.gov.br/dados/conjuntos-dados/resultados-2020,CATALOGADO_API,resultados -
+8812de1e-79ff-4656-b225-cba8c2eeac5f,resultados -,resultados-2020-boletim-de-urna,tribunal-superior-eleitoral-tse,https://dados.gov.br/dados/conjuntos-dados/resultados-2020-boletim-de-urna,CATALOGADO_API,resultados -
+5ee65291-5022-469f-85a2-963670d28b16,resultados -,resultados-2020-correspondencias-esperadas-e-efetivadas-1-turno,tribunal-superior-eleitoral-tse,https://dados.gov.br/dados/conjuntos-dados/resultados-2020-correspondencias-esperadas-e-efetivadas-1-turno,CATALOGADO_API,resultados -
+914d1f45-7bdf-48c9-83e0-c85be9a0c932,resultados -,resultados-2020-correspondencias-esperadas-e-efetivadas-2-turno,tribunal-superior-eleitoral-tse,https://dados.gov.br/dados/conjuntos-dados/resultados-2020-correspondencias-esperadas-e-efetivadas-2-turno,CATALOGADO_API,resultados -
+67ed33ec-0ff5-40c2-ab5d-1812a375085a,resultados -,resultados-2020-suplementares,tribunal-superior-eleitoral-tse,https://dados.gov.br/dados/conjuntos-dados/resultados-2020-suplementares,CATALOGADO_API,resultados -
+5db2c9ef-a63b-4c0c-a2ec-d08002f49897,resultados -,resultados-2022,tribunal-superior-eleitoral-tse,https://dados.gov.br/dados/conjuntos-dados/resultados-2022,CATALOGADO_API,resultados -
+acda49f7-0018-4a6d-be5f-33199f19b698,resultados -,resultados-2022-arquivos-transmitidos-para-totalizacao,tribunal-superior-eleitoral-tse,https://dados.gov.br/dados/conjuntos-dados/resultados-2022-arquivos-transmitidos-para-totalizacao,CATALOGADO_API,resultados -
+d4f9edaa-c4a7-43b2-bca5-165b7e03c897,resultados -,resultados-2022-boletim-de-urna,tribunal-superior-eleitoral-tse,https://dados.gov.br/dados/conjuntos-dados/resultados-2022-boletim-de-urna,CATALOGADO_API,resultados -
+68156f41-c8b5-4492-ad1d-590e96ae8819,resultados -,resultados-2022-correspondencias-esperadas-e-efetivadas-1-turno,tribunal-superior-eleitoral-tse,https://dados.gov.br/dados/conjuntos-dados/resultados-2022-correspondencias-esperadas-e-efetivadas-1-turno,CATALOGADO_API,resultados -
+2636b14d-77bf-4f72-b094-4a135a6ba04d,resultados -,resultados-2022-correspondencias-esperadas-e-efetivadas-2-turno,tribunal-superior-eleitoral-tse,https://dados.gov.br/dados/conjuntos-dados/resultados-2022-correspondencias-esperadas-e-efetivadas-2-turno,CATALOGADO_API,resultados -
+0d672aac-5b5c-4f58-a95f-12078b567703,resultados -,resultados-2024,tribunal-superior-eleitoral-tse,https://dados.gov.br/dados/conjuntos-dados/resultados-2024,CATALOGADO_API,resultados -
+9326d40f-1a66-40ff-bef7-fe0c5659750c,resultados -,resultados-2024-arquivos-transmitidos-para-totalizacao,tribunal-superior-eleitoral-tse,https://dados.gov.br/dados/conjuntos-dados/resultados-2024-arquivos-transmitidos-para-totalizacao,CATALOGADO_API,resultados -
+a0cb2ea0-804c-4be9-b41d-ee45464dd42a,resultados -,resultados-2024-boletim-de-urna,tribunal-superior-eleitoral-tse,https://dados.gov.br/dados/conjuntos-dados/resultados-2024-boletim-de-urna,CATALOGADO_API,resultados -
+ef9a8906-e632-420a-98b2-9020e9acf72a,resultados -,resultados-2024-correspondencias-esperadas-e-efetivadas-1-turno,tribunal-superior-eleitoral-tse,https://dados.gov.br/dados/conjuntos-dados/resultados-2024-correspondencias-esperadas-e-efetivadas-1-turno,CATALOGADO_API,resultados -
+c7393a71-7c5c-4fc7-8a6f-0f60355b8fb5,resultados -,resultados-2024-correspondencias-esperadas-e-efetivadas-2-turno,tribunal-superior-eleitoral-tse,https://dados.gov.br/dados/conjuntos-dados/resultados-2024-correspondencias-esperadas-e-efetivadas-2-turno,CATALOGADO_API,resultados -
+1f9203dd-8ac7-452d-87dd-7189edbf9356,resultados -,resultados-2024-logs-do-sistema-de-preparacao-das-urnas-eletronicas-gedai-1-turno,tribunal-superior-eleitoral-tse,https://dados.gov.br/dados/conjuntos-dados/resultados-2024-logs-do-sistema-de-preparacao-das-urnas-eletronicas-gedai-1-turno,CATALOGADO_API,resultados -
+ef1f9dde-e4fc-4d4a-943d-ab398c68c89c,resultados -,resultados-2024-logs-do-sistema-de-preparacao-das-urnas-eletronicas-gedai-2-turno,tribunal-superior-eleitoral-tse,https://dados.gov.br/dados/conjuntos-dados/resultados-2024-logs-do-sistema-de-preparacao-das-urnas-eletronicas-gedai-2-turno,CATALOGADO_API,resultados -
+6be30029-c6af-494b-a53c-ab070536302b,resultados -,resultados-2026,tribunal-superior-eleitoral-tse,https://dados.gov.br/dados/conjuntos-dados/resultados-2026,CATALOGADO_API,resultados -
+4128554a-0530-424d-bc1f-8edc1986c09d,resultados -,resultados-2026-arquivos-transmitidos-para-totalizacao,tribunal-superior-eleitoral-tse,https://dados.gov.br/dados/conjuntos-dados/resultados-2026-arquivos-transmitidos-para-totalizacao,CATALOGADO_API,resultados -
+23fbc7b4-798f-4981-941a-82c77d27cb43,resultados -,resultados-2026-boletim-de-urna,tribunal-superior-eleitoral-tse,https://dados.gov.br/dados/conjuntos-dados/resultados-2026-boletim-de-urna,CATALOGADO_API,resultados -
+2923c734-9469-44a8-90b9-858d74ff4f3a,resultados -,resultados-2026-correspondencias-esperadas-e-efetivadas-1-turno,tribunal-superior-eleitoral-tse,https://dados.gov.br/dados/conjuntos-dados/resultados-2026-correspondencias-esperadas-e-efetivadas-1-turno,CATALOGADO_API,resultados -
+53ffb230-4108-43fb-b811-a163446e4178,resultados -,resultados-2026-correspondencias-esperadas-e-efetivadas-2-turno,tribunal-superior-eleitoral-tse,https://dados.gov.br/dados/conjuntos-dados/resultados-2026-correspondencias-esperadas-e-efetivadas-2-turno,CATALOGADO_API,resultados -
+59d2126b-ff01-4587-9788-d310e2e4880b,resultados -,resultados-2026-logs-do-sistema-de-preparacao-das-urnas-eletronicas-gedai-1-turno,tribunal-superior-eleitoral-tse,https://dados.gov.br/dados/conjuntos-dados/resultados-2026-logs-do-sistema-de-preparacao-das-urnas-eletronicas-gedai-1-turno,CATALOGADO_API,resultados -
+294026c1-912e-4018-8994-69d0d09164a6,resultados -,resultados-2026-logs-do-sistema-de-preparacao-das-urnas-eletronicas-gedai-2-turno,tribunal-superior-eleitoral-tse,https://dados.gov.br/dados/conjuntos-dados/resultados-2026-logs-do-sistema-de-preparacao-das-urnas-eletronicas-gedai-2-turno,CATALOGADO_API,resultados -
+c8064a2e-2a4d-480e-ac4f-d8fa8a9f59ea,resultados -,resultados-de-processos-seletivos-para-programas-formato-bootcamp,fundacao-escola-nacional-de-administracao-publica,https://dados.gov.br/dados/conjuntos-dados/resultados-de-processos-seletivos-para-programas-formato-bootcamp,CATALOGADO_API,resultados -
+38426b3d-6244-45aa-b274-e8de2518b61c,resultados -,resultados-do-planejamento-estrategico-anual,fundacao-universidade-federal-de-sergipe-ufs,https://dados.gov.br/dados/conjuntos-dados/resultados-do-planejamento-estrategico-anual,CATALOGADO_API,resultados -
+2dd0037c-30a7-4672-8a84-e9fb7cadddb5,resultados -,resultados-dos-processos-administrativos,fundacao-universidade-do-amazonas,https://dados.gov.br/dados/conjuntos-dados/resultados-dos-processos-administrativos,CATALOGADO_API,resultados -
+2e0e5c6d-bf28-4dc3-94ee-e2fbe217b0de,resultados -,resultados-dos-relatorios-de-pesquisa-aprovados---fomento-cnpq---dados-quantitativos-da-producao,conselho-nacional-de-desenvolvimento-cientifico-e-tecnologico,https://dados.gov.br/dados/conjuntos-dados/resultados-dos-relatorios-de-pesquisa-aprovados---fomento-cnpq---dados-quantitativos-da-producao,CATALOGADO_API,resultados -
+a1c1f622-353f-4e65-9391-9f5dc6c1e437,resultados -,resultados-eleicoes-suplementares-2022,tribunal-superior-eleitoral-tse,https://dados.gov.br/dados/conjuntos-dados/resultados-eleicoes-suplementares-2022,CATALOGADO_API,resultados -
+3491a00c-a661-43d7-b5be-b8952a5d80d7,resultados -,resultados-eleicoes-suplementares-2024,tribunal-superior-eleitoral-tse,https://dados.gov.br/dados/conjuntos-dados/resultados-eleicoes-suplementares-2024,CATALOGADO_API,resultados -
+0984edf5-9d8d-49f0-9a81-f05c65d3abaf,resultados -,resultados-investigacoes-de-origem-nao-preferencial,ministerio-do-desenvolvimento-industria-comercio-e-servicos,https://dados.gov.br/dados/conjuntos-dados/resultados-investigacoes-de-origem-nao-preferencial,CATALOGADO_API,resultados -
+b6c02eae-ac9d-41c8-b665-0b434fdeb81f,resultados -,resultados-orcamentario-financeiro-e-patrimonial,governo-do-estado-de-santa-catarina,https://dados.gov.br/dados/conjuntos-dados/resultados-orcamentario-financeiro-e-patrimonial,CATALOGADO_API,resultados -
+ab7ac1d3-e631-47af-833c-9e60c3b8d258,resultados -,resultados01_03_2025,prefeitura-municipal-de-fortaleza,https://dados.gov.br/dados/conjuntos-dados/resultados01_03_2025,CATALOGADO_API,resultados -
+2e252134-cb7a-4cac-845f-5ac59b3ec56c,resultados -,resultados032024,prefeitura-municipal-de-fortaleza,https://dados.gov.br/dados/conjuntos-dados/resultados032024,CATALOGADO_API,resultados -
+aa90d190-eeeb-4516-a54f-cce35e4ed810,resultados -,resultados042024,prefeitura-municipal-de-fortaleza,https://dados.gov.br/dados/conjuntos-dados/resultados042024,CATALOGADO_API,resultados -
+47c2aba2-e4b7-453a-aea9-dcef87e97986,resultados -,resultados04a082025,prefeitura-municipal-de-fortaleza,https://dados.gov.br/dados/conjuntos-dados/resultados04a082025,CATALOGADO_API,resultados -
+79eb0c18-c320-462b-ba7d-b8aabadda128,resultados -,resultados052024,prefeitura-municipal-de-fortaleza,https://dados.gov.br/dados/conjuntos-dados/resultados052024,CATALOGADO_API,resultados -
+41c159b5-3cda-4279-8673-86e21214c368,resultados -,resultados07a12_2024,prefeitura-municipal-de-fortaleza,https://dados.gov.br/dados/conjuntos-dados/resultados07a12_2024,CATALOGADO_API,resultados -
+e2384ac6-6812-4a36-bf11-3ed2fa20faa7,resultados -,resultados09_12_2025,prefeitura-municipal-de-fortaleza,https://dados.gov.br/dados/conjuntos-dados/resultados09_12_2025,CATALOGADO_API,resultados -
+0d4b00bd-abc5-44f8-b2be-2772cda09cec,resultados -,resultados122023,prefeitura-municipal-de-fortaleza,https://dados.gov.br/dados/conjuntos-dados/resultados122023,CATALOGADO_API,resultados -
+6c0497ee-f5b5-457d-a9db-bc0a9188cdf1,resultados -,resultados2024,prefeitura-municipal-de-fortaleza,https://dados.gov.br/dados/conjuntos-dados/resultados2024,CATALOGADO_API,resultados -
+b5a51381-67dd-477e-a4b2-d974c198a2f4,resultados -,resultados_01_a_05_2026,prefeitura-municipal-de-fortaleza,https://dados.gov.br/dados/conjuntos-dados/resultados_01_a_05_2026,CATALOGADO_API,resultados -
+b68084d6-e3db-468e-98de-ab0a5e746433,resultados -,resultadosgerais,prefeitura-municipal-de-fortaleza,https://dados.gov.br/dados/conjuntos-dados/resultadosgerais,CATALOGADO_API,resultados -
+a8ad5049-b310-45d6-9a33-041b6045e8c2,resultados -,rgp-jun-2018-pepp-avaliacao-resultados,instituto-nacional-da-propriedade-industrial,https://dados.gov.br/dados/conjuntos-dados/rgp-jun-2018-pepp-avaliacao-resultados,CATALOGADO_API,resultados -
+3d8ce9f0-75c1-44fa-b95d-7e847d5ac5c4,resultados -,rj-em-movimento-resultado-final-das-proposta-lote-01,estado-do-rio-de-janeiro,https://dados.gov.br/dados/conjuntos-dados/rj-em-movimento-resultado-final-das-proposta-lote-01,CATALOGADO_API,resultados -
+8ac6617a-ab7c-4230-8930-afda66ac9702,segurança pública,40135,ipea,https://dados.gov.br/dados/conjuntos-dados/40135,CATALOGADO_API,segurança pública
+77bbcc80-5b14-4806-8136-56261042395e,segurança pública,40136,ipea,https://dados.gov.br/dados/conjuntos-dados/40136,CATALOGADO_API,segurança pública
+691ade8b-bc47-4fd7-b5f6-19025a5f7755,segurança pública,centro-integrado-de-seguranca-publica-cisp,estado-de-alagoas-al,https://dados.gov.br/dados/conjuntos-dados/centro-integrado-de-seguranca-publica-cisp,CATALOGADO_API,segurança pública
+14907f4d-6a10-403e-a81f-fda9298f0bd5,segurança pública,equipamentos-publicos-de-seguranca-alimentar-e-nutricional---2019,ministerio-do-desenvolvimento-e-assistencia-social-familia-e-combate-a-fome,https://dados.gov.br/dados/conjuntos-dados/equipamentos-publicos-de-seguranca-alimentar-e-nutricional---2019,CATALOGADO_API,segurança pública
+e2d42b18-8a6c-40f1-aba5-885f565eaf89,segurança pública,isp-divisao-territorial,estado-do-rio-de-janeiro,https://dados.gov.br/dados/conjuntos-dados/isp-divisao-territorial,CATALOGADO_API,segurança pública
+d2e8501c-4ad4-45f8-a297-3dc71861b4c9,segurança pública,isp-estatisticas-de-seguranca-publica,estado-do-rio-de-janeiro,https://dados.gov.br/dados/conjuntos-dados/isp-estatisticas-de-seguranca-publica,CATALOGADO_API,segurança pública
+021ec02f-0893-48d7-9534-287f84340004,segurança pública,isp-informacoes-institucionais,estado-do-rio-de-janeiro,https://dados.gov.br/dados/conjuntos-dados/isp-informacoes-institucionais,CATALOGADO_API,segurança pública
+88e4299a-f353-4227-b731-5828b522d3e1,segurança pública,mpog_seguranca_publica,ministerio-da-economia-me,https://dados.gov.br/dados/conjuntos-dados/mpog_seguranca_publica,CATALOGADO_API,segurança pública
+2601cb85-572b-4fad-b8a1-76181105716b,segurança pública,oppublica,gsi,https://dados.gov.br/dados/conjuntos-dados/oppublica,CATALOGADO_API,segurança pública
+86757cc4-4468-40de-9b9b-368f3356f982,segurança pública,pesquisa-justica-seguranca-publica-e-povos-indigenas-03-2017,secretaria-especial-de-comunicacao-social-secom,https://dados.gov.br/dados/conjuntos-dados/pesquisa-justica-seguranca-publica-e-povos-indigenas-03-2017,CATALOGADO_API,segurança pública
+568125dd-2530-42b0-882e-447251bffb4b,segurança pública,pesquisa-seguranca-publica-no-rio-de-janeiro-08-2017,secretaria-especial-de-comunicacao-social-secom,https://dados.gov.br/dados/conjuntos-dados/pesquisa-seguranca-publica-no-rio-de-janeiro-08-2017,CATALOGADO_API,segurança pública
+e53fd4b1-7fae-4130-af7f-c5706d2fc566,segurança pública,regioes-integradas-de-seguranca-publica1,estado-de-alagoas-al,https://dados.gov.br/dados/conjuntos-dados/regioes-integradas-de-seguranca-publica1,CATALOGADO_API,segurança pública
+70984a80-5ac8-427f-81cc-c5ddc6b6f9be,segurança pública,seguranca-publica-e-imigracao-02-2018,secretaria-especial-de-comunicacao-social-secom,https://dados.gov.br/dados/conjuntos-dados/seguranca-publica-e-imigracao-02-2018,CATALOGADO_API,segurança pública
+0f52b7df-a569-4802-ab3b-a189de6351be,segurança pública,unidades-de-seguranca,prefeitura-municipal-de-fortaleza,https://dados.gov.br/dados/conjuntos-dados/unidades-de-seguranca,CATALOGADO_API,segurança pública
+29c4ddcc-17e2-475a-aec7-dd27ec45328e,votação,pesquisa-votacao-impeachment-i-04-2016,secretaria-especial-de-comunicacao-social-secom,https://dados.gov.br/dados/conjuntos-dados/pesquisa-votacao-impeachment-i-04-2016,CATALOGADO_API,votação
+9ec94ed6-0e2a-4dbd-a5bc-abfaeb3b2d91,votação,pesquisavotacao-impeachment-2-05-2016,secretaria-especial-de-comunicacao-social-secom,https://dados.gov.br/dados/conjuntos-dados/pesquisavotacao-impeachment-2-05-2016,CATALOGADO_API,votação
