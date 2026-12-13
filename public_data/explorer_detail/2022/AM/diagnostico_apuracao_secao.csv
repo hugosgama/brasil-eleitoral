@@ -1,0 +1,8 @@
+ano,eleicao,turno,cargo_id,uf,codigo_tse,zona,secao,municipio,cargo,aptos,comparecimento,abstencoes,brancos,nulos_brutos,nominais_brutos,legenda_bruta,nominais_validos,legenda_validos,nulos,diferenca
+2022,546,1,6,AM,2550,68,797,MANAUS,Deputado Federal,81,0,0,0,0,0,0,,,,81
+2022,544,1,1,AM,2550,68,797,MANAUS,Presidente,84,0,0,0,0,0,0,,,,84
+2022,545,2,1,AM,2550,68,797,MANAUS,Presidente,84,0,0,0,0,0,0,,,,84
+2022,547,2,3,AM,2550,68,797,MANAUS,Governador,81,0,0,0,0,0,0,,,,81
+2022,546,1,5,AM,2550,68,797,MANAUS,Senador,81,0,0,0,0,0,0,,,,81
+2022,546,1,3,AM,2550,68,797,MANAUS,Governador,81,0,0,0,0,0,0,,,,81
+2022,546,1,7,AM,2550,68,797,MANAUS,Deputado Estadual,81,0,0,0,0,0,0,,,,81
