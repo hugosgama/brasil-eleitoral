@@ -4,7 +4,7 @@ import duckdb
 from audit_section_candidate import audit
 
 class SectionCandidateAuditTest(unittest.TestCase):
-    def run_case(self,extra_section=None,extra_registry=None,expected_total=13,second_candidate=False,technical=0):
+    def run_case(self,extra_section=None,extra_registry=None,expected_total=13,second_candidate=False,technical=0,year=2024,null_total=0):
         with tempfile.TemporaryDirectory() as tmp,duckdb.connect() as c:
             c.execute("CREATE TABLE registry(ano VARCHAR,eleicao VARCHAR,cargo_id VARCHAR,uf VARCHAR,unidade_eleitoral VARCHAR,candidato_id VARCHAR,numero VARCHAR,numero_partido VARCHAR)")
             c.execute("INSERT INTO registry VALUES ('2024','619','13','RJ','60011','100','12345','12')")
@@ -13,15 +13,15 @@ class SectionCandidateAuditTest(unittest.TestCase):
             common="ano BIGINT,eleicao BIGINT,turno BIGINT,cargo BIGINT,uf VARCHAR,municipio BIGINT,zona BIGINT"
             c.execute(f"CREATE TABLE vz({common},numero BIGINT,candidato_id BIGINT,brutos BIGINT,validos BIGINT)")
             c.execute("INSERT INTO vz VALUES (2024,619,1,13,'RJ',60011,1,12345,100,10,10)")
-            c.execute(f"CREATE TABLE dz({common},nominais BIGINT,total_votos BIGINT,nulos_tecnicos BIGINT,anulados BIGINT,subjudice BIGINT)")
-            c.execute("INSERT INTO dz VALUES (2024,619,1,13,'RJ',60011,1,10,?,?,0,0)",[expected_total,technical])
+            c.execute(f"CREATE TABLE dz({common},nominais BIGINT,total_votos BIGINT,nulos_tecnicos BIGINT,anulados BIGINT,subjudice BIGINT,nulos_total BIGINT,secoes_principais BIGINT)")
+            c.execute("INSERT INTO dz VALUES (2024,619,1,13,'RJ',60011,1,10,?,?,0,0,?,1)",[expected_total,technical,null_total])
             c.execute(f"CREATE TABLE sv({common},secao BIGINT,numero BIGINT,sec_candidato_id BIGINT,nome_votavel VARCHAR,votos BIGINT)")
             c.execute("INSERT INTO sv VALUES (2024,619,1,13,'RJ',60011,1,1,12345,100,'CANDIDATO A',10),(2024,619,1,13,'RJ',60011,1,1,95,-1,'Voto em branco',1),(2024,619,1,13,'RJ',60011,1,1,12,-1,'PARTIDO',2)")
             if extra_section:c.execute("INSERT INTO sv VALUES (2024,619,1,13,'RJ',60011,1,1,?,?,?,?)",extra_section)
             if second_candidate:
                 c.execute("INSERT INTO vz VALUES (2024,619,1,13,'RJ',60011,1,12345,200,0,0)")
                 c.execute("INSERT INTO registry VALUES ('2024','619','13','RJ','60011','200','12345','12')")
-            return audit(c,2024,'RJ',Path(tmp))
+            return audit(c,year,'RJ',Path(tmp))
     def test_nominal_special_and_party_conservation(self):
         m=self.run_case()
         self.assertEqual(m['status'],'OK_COMPARACOES')
@@ -58,3 +58,12 @@ class SectionCandidateAuditTest(unittest.TestCase):
         self.assertEqual(m['status'],'DIVERGENTE')
         self.assertEqual(m['chaves_nulos_tecnicos_conciliados'],0)
         self.assertEqual(m['pendencias_nulos_tecnicos_zona'],1)
+    def test_historical_null_balance_is_not_technical_identity(self):
+        args=((54321,200,'OUTRO CANDIDATO',4),('2024','619','13','RJ','60011','200','54321','54'))
+        m=self.run_case(*args,expected_total=17,technical=0,year=2020,null_total=4)
+        self.assertEqual(m['status'],'OK_AGREGADO_HISTORICO')
+        self.assertEqual(m['chaves_nulos_agregados_historicos'],1)
+        self.assertEqual(m['pendencias_nulos_nao_explicados'],0)
+        self.assertEqual(m['pendencias_nulos_tecnicos_zona'],1)
+        m=self.run_case(*args,expected_total=17,technical=0,year=2020,null_total=3)
+        self.assertEqual(m['status'],'DIVERGENTE')

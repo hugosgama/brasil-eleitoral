@@ -271,6 +271,7 @@ else:
         m=json.loads(gm.read_text())
         st.caption('Última tentativa da API: '+str(m.get('consultado_em','—'))+' | '+str(m.get('status','—')))
         if m.get('motivo'):st.warning(m['motivo'])
+        if m.get('status')=='AUTENTICACAO_OU_ACESSO_RESTRITO':st.info('A API exige chave de acesso. O catálogo original do TSE permanece disponível em Acervo histórico; nenhuma fonte foi substituída.')
     else:st.info('Primeira sincronização automática do catálogo ainda não publicada.')
     gc=load('govbr/catalogo_api')
     if not gc.empty:

@@ -8,3 +8,14 @@ class GovbrTest(unittest.TestCase):
     def test_invalid_schema(self):
         with self.assertRaises(ValueError):page_rows({'error':'403'})
         with self.assertRaises(ValueError):normalize({'id':'123'},'eleitorado')
+
+    def test_auth_header(self):
+        from unittest.mock import patch,MagicMock
+        from catalog_govbr import get
+        import io
+        with patch('catalog_govbr.urlopen') as call:
+            call.return_value.__enter__.return_value=io.BytesIO(b'[]')
+            self.assertEqual(get('https://dados.gov.br/test','fixture-key'),[])
+            req=call.call_args.args[0]
+            self.assertEqual(req.get_header('Chave-api-dados-abertos'),'fixture-key')
+            self.assertIsNone(req.get_header('Authorization'))

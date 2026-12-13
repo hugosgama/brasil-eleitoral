@@ -108,6 +108,26 @@ def audit(con,year,uf,out):
         FROM technical_check t WHERE {' AND '.join('c.'+x+'=t.'+x for x in KEY)}
         AND c.status='CADASTRADO_SEM_TOTALIZACAO' AND t.chaves=t.elegiveis
         AND t.observado=t.referencia AND t.referencia>0""")
+    # Older releases can report only an aggregate null-vote balance. Never rename
+    # that balance to technical nulls or infer individual judicial destinations.
+    con.execute(f"""CREATE TABLE historical_null_check AS
+        WITH n AS (SELECT {k},SUM(observado)::BIGINT direto FROM checks
+          WHERE status='NAO_NOMINAL' AND numero=96 AND nome_votavel LIKE '%NUL%' GROUP BY {k}),
+        d AS (SELECT {k},CASE WHEN COUNT(nulos_total)=COUNT(*) AND MIN(nulos_total)>=0 THEN SUM(nulos_total)::BIGINT END nulos_total
+          FROM dz GROUP BY {k})
+        SELECT {','.join('COALESCE(t.'+x+',d.'+x+') AS '+x for x in KEY)},
+          COALESCE(n.direto,0) nulos_diretos,t.observado sem_totalizacao,t.referencia nulos_tecnicos,
+          d.nulos_total,t.chaves,t.elegiveis,
+          CASE WHEN d.nulos_total IS NOT NULL AND t.observado IS NOT NULL AND
+             COALESCE(n.direto,0)+t.observado=d.nulos_total AND t.chaves=t.elegiveis
+             AND (t.referencia IS NULL OR t.referencia BETWEEN 0 AND t.observado)
+          THEN TRUE ELSE FALSE END agregado_igual
+        FROM technical_check t FULL JOIN d USING({k})
+        LEFT JOIN n ON {' AND '.join('n.'+x+'=COALESCE(t.'+x+',d.'+x+')' for x in KEY)}""")
+    if year in (2018,2020,2022):
+        con.execute(f"""UPDATE checks AS c SET status='NULOS_AGREGADOS_HISTORICOS'
+            FROM historical_null_check h WHERE {' AND '.join('c.'+x+'=h.'+x for x in KEY)}
+            AND c.status='CADASTRADO_SEM_TOTALIZACAO' AND h.agregado_igual AND h.sem_totalizacao>0""")
     con.execute(f'CREATE TABLE detail AS SELECT {k},CASE WHEN MIN(nominais)>=0 THEN SUM(nominais)::BIGINT END nominais FROM dz GROUP BY ALL')
     con.execute(f"""CREATE TABLE zone_check AS WITH v AS (SELECT {k},CASE WHEN COUNT(validos)=COUNT(*) THEN SUM(validos)::BIGINT END observado FROM ref GROUP BY {k})
         SELECT {','.join('COALESCE(v.'+x+',d.'+x+') AS '+x for x in KEY)},CASE WHEN v.ano IS NULL AND d.nominais=0 THEN 0 ELSE v.observado END observado,d.nominais referencia
@@ -127,28 +147,45 @@ def audit(con,year,uf,out):
         FROM s FULL JOIN d USING({k}) LEFT JOIN p ON {' AND '.join('p.'+x+'=COALESCE(s.'+x+',d.'+x+')' for x in KEY)}""")
     def write(query,name):
         con.execute('COPY ('+query+') TO ? (FORMAT CSV,HEADER)',[str(out/name)])
-    write("SELECT * FROM checks WHERE status NOT IN ('OK','OK_ZERO','NAO_NOMINAL','NULOS_TECNICOS_CONCILIADOS_ZONA') ORDER BY ano,eleicao,turno,cargo,municipio,zona,numero",'pendencias_candidato_zona.csv')
+    write("SELECT * FROM checks WHERE status NOT IN ('OK','OK_ZERO','NAO_NOMINAL','NULOS_TECNICOS_CONCILIADOS_ZONA','NULOS_AGREGADOS_HISTORICOS') ORDER BY ano,eleicao,turno,cargo,municipio,zona,numero",'pendencias_candidato_zona.csv')
     write("SELECT * FROM zone_check WHERE observado IS NULL OR referencia IS NULL OR observado<>referencia ORDER BY ano,eleicao,turno,cargo,municipio,zona",'pendencias_nominais_validos_zona.csv')
     write("SELECT ano,eleicao,turno,cargo,uf,status,COUNT(*) chaves,SUM(observado) observado,SUM(referencia) referencia FROM checks GROUP BY ALL ORDER BY ALL",'resumo_candidato_zona.csv')
     write("SELECT ano,eleicao,turno,cargo,uf,COUNT(*) chaves,COUNT(*) FILTER(WHERE observado IS NULL OR referencia IS NULL OR observado<>referencia) divergencias FROM zone_check GROUP BY ALL ORDER BY ALL",'resumo_nominais_validos_zona.csv')
     write("SELECT *,observado-referencia diferenca FROM total_check ORDER BY ano,eleicao,turno,cargo,municipio,zona",'controle_total_votos_zona.csv')
-    write("SELECT ano,eleicao,turno,cargo,uf,numero,sec_candidato_id,nome_votavel,status,COUNT(*) chaves,SUM(observado) votos FROM checks WHERE status NOT IN ('OK','OK_ZERO','NAO_NOMINAL','NULOS_TECNICOS_CONCILIADOS_ZONA') GROUP BY ALL ORDER BY chaves DESC",'diagnostico_votaveis.csv')
+    write("SELECT ano,eleicao,turno,cargo,uf,numero,sec_candidato_id,nome_votavel,status,COUNT(*) chaves,SUM(observado) votos FROM checks WHERE status NOT IN ('OK','OK_ZERO','NAO_NOMINAL','NULOS_TECNICOS_CONCILIADOS_ZONA','NULOS_AGREGADOS_HISTORICOS') GROUP BY ALL ORDER BY chaves DESC",'diagnostico_votaveis.csv')
     write("SELECT *,observado-referencia diferenca FROM technical_check ORDER BY ano,eleicao,turno,cargo,municipio,zona",'controle_nulos_tecnicos_zona.csv')
     write("SELECT * FROM checks WHERE status='NULOS_TECNICOS_CONCILIADOS_ZONA' ORDER BY ano,eleicao,turno,cargo,municipio,zona,numero",'nulos_tecnicos_conciliados_zona.csv')
+    write("SELECT * FROM historical_null_check ORDER BY ano,eleicao,turno,cargo,municipio,zona",'controle_nulos_agregados_historicos.csv')
     technicalbad=con.execute('SELECT COUNT(*) FROM technical_check WHERE referencia IS NULL OR observado<>referencia OR chaves<>elegiveis').fetchone()[0]
+    unexplained=technicalbad
+    if year in (2018,2020,2022):
+        unexplained=con.execute("SELECT COUNT(*) FROM historical_null_check WHERE (nulos_tecnicos IS NULL OR sem_totalizacao<>nulos_tecnicos OR chaves<>elegiveis) AND NOT agregado_igual").fetchone()[0]
+    # Compare installed main section counts, not the total including aggregated
+    # or non-installed sections. Missing schema remains non-comparable.
+    con.execute(f"""CREATE TABLE coverage_check AS
+        WITH s AS (SELECT {k},COUNT(DISTINCT secao) observado FROM sec GROUP BY {k}),
+        d AS (SELECT {k},CASE WHEN COUNT(secoes_principais)=COUNT(*) AND MIN(secoes_principais)>=0
+              THEN SUM(secoes_principais)::BIGINT END referencia FROM dz GROUP BY {k})
+        SELECT {','.join('COALESCE(s.'+x+',d.'+x+') AS '+x for x in KEY)},COALESCE(s.observado,0) observado,d.referencia
+        FROM s FULL JOIN d USING({k})""")
+    write("SELECT *,observado-referencia diferenca FROM coverage_check ORDER BY ano,eleicao,turno,cargo,municipio,zona",'controle_quantidade_secoes.csv')
+    coverage_bad=con.execute('SELECT COUNT(*) FROM coverage_check WHERE referencia IS NOT NULL AND observado<>referencia').fetchone()[0]
+    coverage_unknown=con.execute('SELECT COUNT(*) FROM coverage_check WHERE referencia IS NULL').fetchone()[0]
     totalbad=con.execute('SELECT COUNT(*) FROM total_check WHERE observado IS NULL OR referencia IS NULL OR observado<>referencia').fetchone()[0]
     invalid=con.execute('SELECT COUNT(*) FROM sv WHERE zona<=0 OR secao<=0 OR votos<0').fetchone()[0]
     dup=con.execute(f'SELECT COUNT(*) FROM (SELECT {k},secao,numero,SUM(linhas) n FROM sec GROUP BY ALL HAVING n>1)').fetchone()[0]
-    bad=con.execute("SELECT COUNT(*) FROM checks WHERE status NOT IN ('OK','OK_ZERO','NAO_NOMINAL','NULOS_TECNICOS_CONCILIADOS_ZONA')").fetchone()[0]
+    bad=con.execute("SELECT COUNT(*) FROM checks WHERE status NOT IN ('OK','OK_ZERO','NAO_NOMINAL','NULOS_TECNICOS_CONCILIADOS_ZONA','NULOS_AGREGADOS_HISTORICOS')").fetchone()[0]
     zonebad=con.execute('SELECT COUNT(*) FROM zone_check WHERE zona<=0 OR observado IS NULL OR referencia IS NULL OR observado<>referencia').fetchone()[0]
     sections=con.execute('SELECT COUNT(*) FROM (SELECT DISTINCT ano,eleicao,turno,uf,municipio,zona,secao FROM sec)').fetchone()[0]
     status_counts={k:int(n) for k,n in con.execute('SELECT status,COUNT(*) FROM checks GROUP BY status ORDER BY status').fetchall()}
-    return dict(chaves_por_status=status_counts,status='OK_COMPARACOES' if not any([invalid,dup,bad,zonebad,totalbad,technicalbad]) and sections else 'DIVERGENTE',secoes_por_turno_eleicao=sections,linhas_secao_invalidas=invalid,chaves_secao_repetidas=dup,pendencias_candidato_zona=bad,pendencias_nominais_validos_zona=zonebad,pendencias_total_votos_zona=totalbad,pendencias_nulos_tecnicos_zona=technicalbad,chaves_nulos_tecnicos_conciliados=status_counts.get('NULOS_TECNICOS_CONCILIADOS_ZONA',0))
+    approved=not any([invalid,dup,bad,zonebad,totalbad,unexplained]) and sections
+    status=('OK_AGREGADO_HISTORICO' if technicalbad else 'OK_COMPARACOES') if approved else 'DIVERGENTE'
+    return dict(chaves_por_status=status_counts,status=status,pendencias_nulos_nao_explicados=unexplained,chaves_nulos_agregados_historicos=status_counts.get('NULOS_AGREGADOS_HISTORICOS',0),divergencias_quantidade_secoes=coverage_bad,chaves_secoes_sem_referencia=coverage_unknown,secoes_por_turno_eleicao=sections,linhas_secao_invalidas=invalid,chaves_secao_repetidas=dup,pendencias_candidato_zona=bad,pendencias_nominais_validos_zona=zonebad,pendencias_total_votos_zona=totalbad,pendencias_nulos_tecnicos_zona=technicalbad,chaves_nulos_tecnicos_conciliados=status_counts.get('NULOS_TECNICOS_CONCILIADOS_ZONA',0))
 
 def run(year,uf,out):
     out.mkdir(parents=True,exist_ok=True)
     sources={}
-    manifest=dict(ano=year,uf=uf,fontes=sources,status='ERRO_TECNICO',observacao='Comparação de votos brutos seção/zona e válidos zona/apuração. Nulos técnicos conciliados somente no agregado zona/cargo/turno, não por destinação individual. Não certifica votos válidos por seção, legenda por partido nem cobertura de seções sem votação.')
+    manifest=dict(ano=year,uf=uf,fontes=sources,status='ERRO_TECNICO',observacao='Comparação de votos brutos seção/zona e válidos zona/apuração. Nulos técnicos conciliados somente no agregado zona/cargo/turno, não por destinação individual. OK_AGREGADO_HISTORICO comprova apenas saldo agregado de nulos quando a decomposição técnica não fecha. Quantidade de seções principais é controle diagnóstico separado, não cobertura de identidades. Não certifica votos válidos por seção nem legenda por partido.')
     try:
         raw=acquire(year,'votacao_candidato_munzona',f'votacao_candidato_munzona_{year}',sources)
         detail=acquire(year,'detalhe_votacao_munzona',f'detalhe_votacao_munzona_{year}',sources)
@@ -166,7 +203,7 @@ def run(year,uf,out):
             national_paths=sorted(str(x) for x in registry.glob(f'cadastro_{year}_*.parquet'))
             con.execute('CREATE TABLE party_registry AS SELECT DISTINCT ano,numero_partido FROM read_parquet(?)',[national_paths])
             nv=load(con,raw,year,uf,'vz',COMMON|{'NR_CANDIDATO':'numero','SQ_CANDIDATO':'candidato_id','QT_VOTOS_NOMINAIS':'brutos','QT_VOTOS_NOMINAIS_VALIDOS':'validos'})
-            nd=load(con,detail,year,uf,'dz',COMMON|{'QT_VOTOS_NOMINAIS_VALIDOS':'nominais','QT_VOTOS':'total_votos','QT_VOTOS_NULOS_TECNICOS':'nulos_tecnicos','QT_VOTOS_NOMINAIS_ANULADOS':'anulados','QT_VOTOS_NOMINAIS_ANUL_SUBJUD':'subjudice'},optional=('QT_VOTOS_NULOS_TECNICOS','QT_VOTOS_NOMINAIS_ANULADOS','QT_VOTOS_NOMINAIS_ANUL_SUBJUD'))
+            nd=load(con,detail,year,uf,'dz',COMMON|{'QT_VOTOS_NOMINAIS_VALIDOS':'nominais','QT_VOTOS':'total_votos','QT_VOTOS_NULOS_TECNICOS':'nulos_tecnicos','QT_VOTOS_NOMINAIS_ANULADOS':'anulados','QT_VOTOS_NOMINAIS_ANUL_SUBJUD':'subjudice','QT_TOTAL_VOTOS_NULOS':'nulos_total','QT_SECOES_PRINCIPAIS':'secoes_principais'},optional=('QT_VOTOS_NULOS_TECNICOS','QT_VOTOS_NOMINAIS_ANULADOS','QT_VOTOS_NOMINAIS_ANUL_SUBJUD','QT_TOTAL_VOTOS_NULOS','QT_SECOES_PRINCIPAIS'))
             if not nv or not nd:raise ValueError('Referência por zona vazia')
             ns=0
             for part in ([uf,'BR'] if year%4==2 else [uf]):

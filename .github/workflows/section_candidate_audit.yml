@@ -49,13 +49,13 @@ jobs:
           print(json.dumps(m,ensure_ascii=False,indent=2))
           with open(os.environ['GITHUB_STEP_SUMMARY'],'a',encoding='utf-8') as f:
               f.write(f"## {m['ano']} / {m['uf']} — {m['status']}\n\n")
-              for k in ('pendencias_candidato_zona','pendencias_nominais_validos_zona','pendencias_total_votos_zona','pendencias_nulos_tecnicos_zona','chaves_secao_repetidas','motivo'):
+              for k in ('pendencias_candidato_zona','pendencias_nominais_validos_zona','pendencias_total_votos_zona','pendencias_nulos_tecnicos_zona','pendencias_nulos_nao_explicados','divergencias_quantidade_secoes','chaves_secoes_sem_referencia','chaves_secao_repetidas','motivo'):
                   f.write(f"- {k}: {m.get(k,'não calculado')}\n")
           if m['status']=='FONTE_INDISPONIVEL':
               raise SystemExit('FONTE INDISPONÍVEL: consultar URL e código HTTP')
           if m['status']=='ERRO_TECNICO':
               raise SystemExit('ERRO TÉCNICO: consultar motivo')
-          if m['status']!='OK_COMPARACOES':
+          if m['status'] not in ('OK_COMPARACOES','OK_AGREGADO_HISTORICO'):
               raise SystemExit('REPROVAÇÃO DE QUALIDADE: consultar artefatos')
           PY
   publish:

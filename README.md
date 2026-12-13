@@ -66,3 +66,5 @@ Bronze preserva arquivos e hashes; Silver normaliza chaves e medidas sem imputar
 ## Portal Brasileiro de Dados Abertos
 
 A página Fontes e qualidade apresenta referências verificadas em dados.gov.br e o último catálogo recuperado pela API. Execute `python catalog_govbr.py` para sincronizar. Se o portal exigir autenticação, configure `DADOS_GOV_BR_TOKEN` como secret do GitHub Actions; nunca publique o token. A descoberta não implica ingestão dos arquivos. A auditoria seção/zona/candidatura publica manifestos em `public_data/section_audit` mesmo quando os controles de qualidade reprovam os dados.
+
+A especificação OpenAPI de dados.gov.br usa a chave no cabeçalho `chave-api-dados-abertos`, não Bearer. Gere a chave de consumidor em Minha Conta no portal e configure o secret `DADOS_GOV_BR_TOKEN`. O status 401 permanece visível até uma consulta real autorizada. Para eleições históricas, `OK_AGREGADO_HISTORICO` é um controle separado de nulos agregados e não certifica a decomposição técnica. A quantidade de seções principais é diagnóstica, não substitui a verificação de identidade de seção.

@@ -19,7 +19,7 @@ def atomic(path,content):
     finally:tmp.unlink(missing_ok=True)
 def get(url,token=''):
     headers={'Accept':'application/json','User-Agent':'BrasilEleitoral/2.0'}
-    if token:headers['Authorization']=token if token.startswith('Bearer ') else 'Bearer '+token
+    if token:headers['chave-api-dados-abertos']=token.strip()
     with urlopen(Request(url,headers=headers),timeout=45) as r:
         return json.load(r)
 def page_rows(body):
@@ -66,7 +66,7 @@ def run(out,max_pages=10):
         atomic(out/'catalogo_api.csv',raw)
         report.update(status='CATALOGO_API_ATUALIZADO' if all(q['paginacao_completa'] for q in report['consultas']) else 'CATALOGO_API_PARCIAL',registros=len(all_rows),sha256=hashlib.sha256(raw).hexdigest())
     except (HTTPError,URLError,TimeoutError) as e:
-        report.update(status='AUTENTICACAO_OU_ACESSO_RESTRITO' if isinstance(e,HTTPError) and e.code in (401,403) else 'FONTE_INDISPONIVEL',motivo=str(e))
+        report.update(status='AUTENTICACAO_OU_ACESSO_RESTRITO' if isinstance(e,HTTPError) and e.code in (401,403) else 'FONTE_INDISPONIVEL',motivo=str(e),credencial_configurada=bool(token))
     except Exception as e:report.update(motivo=str(e))
     atomic(out/'manifest.json',json.dumps(report,ensure_ascii=False,indent=2).encode('utf-8'))
     print(json.dumps(report,ensure_ascii=False),flush=True)
