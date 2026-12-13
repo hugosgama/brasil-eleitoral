@@ -1,5 +1,5 @@
 """Publica relatórios de todos os anos e apenas dados de votação aprovados."""
-import json,csv,shutil
+import json,csv,shutil,hashlib
 from pathlib import Path
 SRC=Path('reconciliation_results')
 OUT=Path('public_data/results')
@@ -14,12 +14,23 @@ for f in SRC.glob('manifest_*.json'):
         paths=[p for p in SRC.glob('*.parquet') if f'_{y}_' in p.name or p.name.endswith(f'_{y}.parquet')]
         expected_ufs=m.get('ufs_publicadas',[])
         required=[SRC/f'{prefix}_{y}_{uf}.parquet' for prefix in ('votos','apuracao') for uf in expected_ufs]
+        inventory={p['arquivo']:p for p in m.get('particoes',[])}
+        def verify(path):
+            meta=inventory.get(path.name)
+            if not meta or not path.exists() or path.stat().st_size!=meta['bytes']:return False
+            h=hashlib.sha256()
+            with path.open('rb') as stream:
+                for chunk in iter(lambda:stream.read(1024*1024),b''):h.update(chunk)
+            return h.hexdigest()==meta['sha256']
         if not paths or not all((SRC/f'{prefix}_uf_{y}.parquet').exists() for prefix in ('votos','apuracao')) or not expected_ufs or not all(p.exists() for p in required):
             m['status']='ERRO_TECNICO';m['motivo']='Agregados aprovados ausentes'
+        elif set(inventory)!={p.name for p in paths} or not all(verify(p) for p in paths):
+            m['status']='ERRO_TECNICO';m['motivo']='Inventário ou hash das partições diverge do exportador'
         elif any(p.stat().st_size>95*1024**2 for p in paths):
             m['status']='ERRO_TECNICO';m['motivo']='Partição excede limite de tamanho do repositório'
         else:
             for p in paths: shutil.copy2(p,OUT/p.name)
+            m['status_publicacao']='PUBLICADO_VERIFICADO'
     (OUT/f.name).write_text(json.dumps(m,ensure_ascii=False,indent=2),encoding='utf-8')
 summary=[]
 for y in range(1994,2027,2):
