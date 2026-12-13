@@ -112,7 +112,7 @@ st.title('Brasil Eleitoral')
 st.write('Explore a história eleitoral brasileira, resultados validados e contexto demográfico com dados oficiais, mapas e metodologia transparente.')
 st.sidebar.header('Explorar')
 # Reattach filter values so visiting a non-analytic page does not discard the shared context.
-for key in ('ix_year','ix_round','ix_apuracao_election','ix_apuracao_cargo','ix_apuracao_chart','ix_region','ix_state_search','ix_uf','ix_mun_search','ix_mun','ix_zone_search','ix_zone','ix_geo_measure','ix_geo_level','ix_drill','ix_election','ix_turn','ix_cargo','ix_party_search','ix_party','ix_candidate_search','ix_candidate','ix_vote_map','ix_demographic','ix_rio_ap','ix_rio_ra','ix_rio_bairro','ix_violence_indicator','ix_violence_year','ix_context_map','ix_demographic_metric','ix_geo_chart','ix_party_chart','ix_candidate_chart','ix_demo_chart','ix_local_chart','ix_local_search','ix_local','ix_section'):
+for key in ('ix_year','ix_round','ix_apuracao_election','ix_apuracao_cargo','ix_apuracao_chart','ix_region','ix_state_search','ix_uf','ix_mun_search','ix_mun','ix_zone_search','ix_zone','ix_geo_measure','ix_geo_level','ix_drill','ix_election','ix_turn','ix_cargo','ix_party_search','ix_party','ix_candidate_search','ix_candidate','ix_vote_map','ix_demographic','ix_rio_ap','ix_rio_ra','ix_rio_bairro','ix_violence_indicator','ix_violence_year','ix_context_map','ix_demographic_metric','ix_geo_chart','ix_party_chart','ix_candidate_chart','ix_demo_chart','ix_local_chart','ix_local_search','ix_local','ix_section','ix_section_search','ix_quality_measure'):
     if key in st.session_state: st.session_state[key]=st.session_state[key]
 page=st.sidebar.radio('Seção',['Visão geral','Exploração integrada','Resultados eleitorais','Acervo histórico','Perfil eleitoral','Censo e territórios','Rio de Janeiro','Socioeconomia e violência','Locais e seções','Fontes e qualidade'],label_visibility='collapsed',key='nav_page')
 st.sidebar.markdown('---')
@@ -125,6 +125,8 @@ if not coverage.empty:
 if page=='Visão geral':
     def open_explorer(): st.session_state.nav_page='Exploração integrada'
     st.button('Explorar dados por território',on_click=open_explorer,key='open_explorer',type='primary',use_container_width=True)
+    def open_results():st.session_state.nav_page='Resultados eleitorais'
+    st.button('Ver apuração, candidatos e partidos',on_click=open_results,key='open_results',use_container_width=True)
     st.caption('A visão geral é nacional. Para KPIs filtrados por município ou zona, use a exploração integrada; o recorte é preservado ao retornar.')
     st.subheader('01  |  Evolução do eleitorado')
     if series.empty: st.warning('Série nacional indisponível.')

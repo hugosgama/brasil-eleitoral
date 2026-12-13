@@ -7,6 +7,7 @@ import streamlit as st
 from dashboard_analytics import read_parquet,map_chart,graph
 from visual_explorer import distribution,age_chart,compare_marginal,historical_comparison
 from filter_contract import code, trusted_crosswalk, municipal_scope, complete_sum, select_vote, vote_contract, filtered_votes, election_breakdown
+from election_result_panel import part,section_options,section_scope,summary_metrics,party_table,raw_section_panel
 ROOT=Path(__file__).resolve().parent
 DATA=ROOT/'public_data'
 ALL='Todos'
@@ -164,7 +165,7 @@ def context_panel(region,uf,mun,zone,uf_codes,fmt,bars,csv_table):
     st.caption('Anos completos; contagens oficiais de registros ou vítimas conforme indicador. Não representam risco individual. Não inferir causalidade eleitoral.')
     st.markdown('[Metodologia ISP](https://www.ispdados.rj.gov.br/Notas.html)')
 
-def sections_panel(year,uf,mun,zone,walk,fmt,bars,csv_table):
+def sections_panel(year,uf,mun,zone,walk,fmt,bars,csv_table,section=ALL):
     folder=DATA/'sections'
     if uf==ALL:
         st.info('Selecione uma UF e, preferencialmente, um município ou uma zona para detalhar locais e seções.');return
@@ -177,7 +178,7 @@ def sections_panel(year,uf,mun,zone,walk,fmt,bars,csv_table):
     if info.get('status')=='OK_MUNICIPAL':
         st.warning('Totais municipais conciliados; distribuição de locais por zona difere do perfil cadastral em '+str(info.get('divergencias_zona','—'))+' chaves nacionais. Os números abaixo são do local de votação, não do perfil por zona.')
     h=zone_load(folder/f'secoes_{year}_{uf}.csv')
-    h=zone_scope(municipal_scope(h,mun,walk),zone)
+    h=section_scope(zone_scope(municipal_scope(h,mun,walk),zone),section)
     if h.empty:st.info('Sem registros de seção neste recorte.');return
     h=h.copy()
     h['local_id']=h.codigo_tse.astype(str)+' / '+h.zona.astype(str)+' / '+h.local.astype(str)
@@ -189,32 +190,28 @@ def sections_panel(year,uf,mun,zone,walk,fmt,bars,csv_table):
     q=h.groupby(['local_id','rotulo_local'],as_index=False).agg(eleitores=('eleitores','sum'),secoes=('secao_id','nunique')).sort_values('eleitores',ascending=False)
     term=st.text_input('Buscar local de votação',key='ix_local_search',placeholder='Nome ou código')
     labels=dict(zip(q.local_id,q.rotulo_local))
-    local=choose('Local de votação',[ALL]+search_options(list(labels),labels,term),'ix_local',labels|{ALL:'Todos os locais'},reset=('ix_section',))
+    local=choose('Local de votação',[ALL]+search_options(list(labels),labels,term),'ix_local',labels|{ALL:'Todos os locais'},reset=())
     if local!=ALL:h=h[h.local_id==local];q=q[q.local_id==local]
     if local==ALL:
         st.markdown('**Distribuição do eleitorado por local**')
         distribution(q,'rotulo_local','eleitores','Eleitores','ix_local_chart',limit=10)
         csv_table(q,'ix_locais_export')
     else:
-        keys=dict(zip(h.secao_id,'Seção '+h.secao.astype(str)+' · '+h.municipio))
-        sec=choose('Seção eleitoral',[ALL]+list(keys),'ix_section',keys|{ALL:'Todas as seções'})
-        if sec!=ALL:h=h[h.secao_id==sec]
         a,b=st.columns(2);a.metric('Eleitores no detalhamento',fmt(h.eleitores.sum()));b.metric('Seções no detalhamento',fmt(h.secao_id.nunique()))
         bars(h,'secao','eleitores','Eleitores por seção',limit=20)
     csv_table(h[['municipio','zona','local','nome_local','secao','eleitores']],'ix_sections_export')
-    st.caption('O filtro de local/seção é exclusivo deste painel. As demais medidas não possuem a mesma granularidade.')
+    st.caption('O filtro de seção é compartilhado; o local é específico do painel cadastral.')
 
-def official_apuracao(year,region,uf,mun,zone,turn,region_map,walk,fmt,pct,bars,csv_table):
+def official_apuracao(year,region,uf,mun,zone,turn,region_map,walk,fmt,pct,bars,csv_table,detail=None):
     root=DATA/'tse'/'apuracao'
     mf=root/f'manifest_{year}.json';fp=root/f'apuracao_{year}.parquet'
-    if zone!=ALL:
-        st.info('Apuração oficial separada por turno: esta partição tem grão municipal, não zona. Retorne ao município.')
-        return
-    if not mf.exists() or json.loads(mf.read_text()).get('status')!='VALIDACAO_INTERNA_OK' or not fp.exists():
-        st.info('Apuração oficial: partição por turno ainda não publicada ou não aprovada na validação interna.')
-        return
-    a=scope(read_parquet(fp),region,uf,region_map)
-    a=municipal_scope(a,mun,walk)
+    if detail is not None and not detail.empty:a=detail.copy()
+    else:
+        if zone!=ALL:
+            st.info('Apuração por zona ainda não publicada; não será substituída pelo total municipal.');return
+        if not mf.exists() or json.loads(mf.read_text()).get('status')!='VALIDACAO_INTERNA_OK' or not fp.exists():
+            st.info('Apuração oficial não publicada ou não aprovada.');return
+        a=municipal_scope(scope(read_parquet(fp),region,uf,region_map),mun,walk)
     a=select_vote(a,turn)
     if a.empty:
         st.info(f'Sem registros de apuração no {turn}º turno deste recorte. Isso não significa votação zero.')
@@ -226,16 +223,7 @@ def official_apuracao(year,region,uf,mun,zone,turn,region_map,walk,fmt,pct,bars,
     labels=dict(zip(a.cargo_id,a.cargo))
     c=choose('Cargo (apuração)',sorted(labels,key=lambda k:norm(labels[k])),'ix_cargo',labels,reset=('ix_party','ix_party_search','ix_candidate','ix_candidate_search'))
     a=a[a.cargo_id==c]
-    fmtv=lambda x:fmt(x) if x is not None else '—'
-    n={k:sum_or_none(a,k) for k in ('aptos','comparecimento','abstencoes','nominais_validos','legenda_validos','brancos','nulos')}
-    cols=st.columns(3)
-    cols[0].metric('Aptos na apuração',fmtv(n['aptos']))
-    cols[1].metric('Comparecimento',fmtv(n['comparecimento']))
-    cols[2].metric('Abstenções',fmtv(n['abstencoes']))
-    cols=st.columns(3)
-    cols[0].metric('Comparecimento (%)',pct(share(n['comparecimento'],n['aptos'])) if share(n['comparecimento'],n['aptos']) is not None else '—')
-    cols[1].metric('Nominais válidos',fmtv(n['nominais_validos']))
-    cols[2].metric('Legenda válida',fmtv(n['legenda_validos']))
+    n=summary_metrics(a,fmt,pct)
     q=pd.DataFrame({'categoria':['Nominais válidos','Legenda válida','Brancos','Nulos'],'valor':[n[k] for k in ('nominais_validos','legenda_validos','brancos','nulos')]})
     if not q.valor.isna().any():distribution(q,'categoria','valor','Contagem de votos','ix_apuracao_chart')
     st.caption('A composição soma apenas as categorias apresentadas; não equivale necessariamente ao comparecimento, por exemplo em eleições com múltiplos votos por cargo ou anulações.')
@@ -270,7 +258,7 @@ def integrated(UF,pop,profile,municipal,history,fmt,pct,bars,csv_table,focus='Ex
     st.caption('Um recorte compartilhado por todos os painéis abaixo. Digite nos seletores ou use a busca por texto, sem acentos.')
     a,b,c=st.columns(3)
     electoral_children=('ix_election','ix_cargo','ix_party','ix_party_search','ix_candidate','ix_candidate_search','ix_apuracao_election','ix_apuracao_cargo')
-    local_children=('ix_zone','ix_zone_search','ix_local','ix_local_search','ix_section')
+    local_children=('ix_zone','ix_zone_search','ix_local','ix_local_search','ix_section','ix_section_search')
     territory_children=('ix_mun','ix_mun_search')+local_children+electoral_children
     with a: year=choose('Ano eleitoral',years,'ix_year',reset=local_children+electoral_children)
     with b: region=choose('Região',[ALL]+sorted(set(region_map.values())),'ix_region',reset=('ix_uf','ix_state_search')+territory_children)
@@ -313,6 +301,20 @@ def integrated(UF,pop,profile,municipal,history,fmt,pct,bars,csv_table,focus='Ex
     with b: mun=choose('Município',[ALL]+search_options(list(opts),opts,term),'ix_mun',opts|{ALL:'Todos os municípios'},reset=local_children+electoral_children)
     if term and uf!=ALL and not search_options(list(opts),opts,term): st.warning('Município não encontrado no estado selecionado.')
     if term and mun==ALL and uf!=ALL: st.caption('Selecione um município encontrado para aplicar o recorte.')
+    detail_dir=DATA/'explorer_detail'/str(year)/uf
+    detail_index=part(detail_dir,'indice_zonas.parquet') if uf!=ALL else pd.DataFrame()
+    section_index=pd.DataFrame()
+    if uf!=ALL:
+        frames=[part(detail_dir,name) for name in ('indice_secoes.parquet','indice_secoes_apuracao.parquet')]
+        section_index=pd.concat([f for f in frames if not f.empty],ignore_index=True) if any(not f.empty for f in frames) else pd.DataFrame()
+        if section_index.empty and turn=='1':
+            sm=DATA/'sections'/f'manifest_{year}.json'
+            if sm.exists() and json.loads(sm.read_text()).get('status') in ('OK','OK_MUNICIPAL'):
+                section_index=zone_load(DATA/'sections'/f'secoes_{year}_{uf}.csv')
+        if not section_index.empty and 'turno' in section_index:section_index=section_index[section_index.turno.map(code).eq(turn)]
+        section_index=municipal_scope(section_index,mun,walk)
+    detail_index=municipal_scope(detail_index,mun,walk)
+    if not detail_index.empty:detail_index=detail_index[detail_index.turno.map(code).eq(turn)]
     zfolder=DATA/'zones'
     z=zone_load(zfolder/f'eleitorado_{year}.csv') if zone_approved(zfolder,year) else pd.DataFrame()
     z=municipal_scope(scope(z,region,uf,region_map),mun,walk)
@@ -322,18 +324,29 @@ def integrated(UF,pop,profile,municipal,history,fmt,pct,bars,csv_table,focus='Ex
         if vp.exists() and dp.exists():
             zv=municipal_scope(read_parquet(vp),mun,walk)
             zd=municipal_scope(read_parquet(dp),mun,walk)
+    new_d=municipal_scope(part(detail_dir,'apuracao_zona.parquet','apuracao_zona'),mun,walk) if uf!=ALL else pd.DataFrame()
+    new_v=municipal_scope(part(detail_dir,'candidatos_zona.parquet','candidatos_zona'),mun,walk) if uf!=ALL else pd.DataFrame()
+    new_p=municipal_scope(part(detail_dir,'partidos_zona.parquet','partidos_zona'),mun,walk) if uf!=ALL else pd.DataFrame()
+    if not new_d.empty and not new_v.empty:zd=new_d;zv=new_v
+    elif not new_d.empty and zd.empty:zd=new_d
     available=set()
-    for frame in (z,zd):
+    for frame in (z,select_vote(zd,turn),detail_index,section_index):
         if not frame.empty:available.update(frame.zona.astype(str).map(code))
     zl={k:'Zona '+k for k in sorted(available,key=int)}
     za,zb=st.columns(2)
     with za:zt=st.text_input('Buscar zona eleitoral',key='ix_zone_search',disabled=uf==ALL,placeholder='Número da zona')
-    with zb:zone=choose('Zona eleitoral',[ALL]+search_options(list(zl),zl,zt) if uf!=ALL else [ALL],'ix_zone',zl|{ALL:'Todas as zonas'},reset=('ix_local','ix_local_search','ix_section')+electoral_children)
+    with zb:zone=choose('Zona eleitoral',[ALL]+search_options(list(zl),zl,zt) if uf!=ALL else [ALL],'ix_zone',zl|{ALL:'Todas as zonas'},reset=('ix_local','ix_local_search','ix_section','ix_section_search')+electoral_children)
     if uf==ALL:st.caption('Selecione uma UF para identificar zonas eleitorais; o número da zona não é único nacionalmente.')
-    elif not available:st.caption('Zonas eleitorais: sem partição conciliada para o ano/território.')
+    elif not available:st.warning('Nenhuma zona publicada para este ano/UF. As bases de zona e seção têm cobertura própria.')
     elif zt and not search_options(list(zl),zl,zt):st.warning('Nenhuma zona encontrada.')
-    level='zona eleitoral' if zone!=ALL else 'município' if mun!=ALL else 'UF' if uf!=ALL else 'região' if region!=ALL else 'Brasil'
-    st.markdown('**Recorte ativo:** '+' › '.join([str(year), 'Brasil', *([region] if region!=ALL else []), *([names[uf]] if uf!=ALL else []), *([opts[mun]] if mun!=ALL else []), *(['Zona '+zone] if zone!=ALL else [])]))
+    sl=section_options(zone_scope(section_index,zone)) if zone!=ALL else {}
+    sa,sb=st.columns(2)
+    with sa:secterm=st.text_input('Buscar seção eleitoral',key='ix_section_search',disabled=zone==ALL,placeholder='Número da seção')
+    with sb:section=choose('Seção eleitoral',[ALL]+search_options(list(sl),sl,secterm),'ix_section',sl|{ALL:'Todas as seções'},reset=electoral_children)
+    if zone==ALL:st.caption('Selecione uma zona para listar as seções daquele território.')
+    elif not sl:st.caption('Não há índice de seções publicado para este ano/turno/zona.')
+    level='seção eleitoral' if section!=ALL else 'zona eleitoral' if zone!=ALL else 'município' if mun!=ALL else 'UF' if uf!=ALL else 'região' if region!=ALL else 'Brasil'
+    st.markdown('**Recorte ativo:** '+' › '.join([str(year), 'Brasil', *([region] if region!=ALL else []), *([names[uf]] if uf!=ALL else []), *([opts[mun]] if mun!=ALL else []), *(['Zona '+zone] if zone!=ALL else []), *([sl[section]] if section!=ALL else [])]))
     st.caption(f'{turn}º turno • eleição, cargo, partido e candidatura aplicam-se à votação; perfil e Censo mantêm seus universos próprios.')
     st.caption('Nível: '+level+'. Censo fixo em 2022; eleitorado e votação usam o ano escolhido. Correspondência municipal atual não comprova limites históricos.')
     st.button('Limpar filtros de exploração',key='ix_reset',on_click=reset_exploration)
@@ -345,12 +358,17 @@ def integrated(UF,pop,profile,municipal,history,fmt,pct,bars,csv_table,focus='Ex
         d=municipal_scope(d,mun,walk);v=municipal_scope(v,mun,walk)
     if mun!=ALL and not v.empty and 'codigo_tse' not in v:
         v=v.iloc[:0];d=d.iloc[:0]
+    if zone==ALL and (d.empty or v.empty) and not new_d.empty:
+        d=new_d;v=new_v
+        st.caption('Fonte eleitoral: partições independentes por zona, agregadas ao território selecionado.')
     if zone!=ALL:
         # No cadastral/census geography is assigned to a zone without a validated bridge.
         p=p.iloc[:0]
         e=zone_scope(z,zone)
         v=zone_scope(zv,zone);d=zone_scope(zd,zone)
         st.caption('O recorte por zona utiliza apenas partições de zona aprovadas. População censitária por zona não disponível.')
+    if section!=ALL:p=p.iloc[:0];e=e.iloc[:0];d=d.iloc[:0];v=v.iloc[:0]
+    new_p=zone_scope(new_p,zone)
     fmtv=lambda n:fmt(n) if n is not None else '—'
     pctv=lambda n:pct(n) if n is not None else '—'
     a,b,c=st.columns(3)
@@ -367,7 +385,7 @@ def integrated(UF,pop,profile,municipal,history,fmt,pct,bars,csv_table,focus='Ex
         ],columns=['Base','Referência','Cobertura']),hide_index=True,use_container_width=True)
     st.divider()
     labels=['Território e mapas','Votação e candidaturas','Perfil demográfico','AP, RA e bairros','Socioeconomia e violência','Locais e seções','Cobertura e qualidade']
-    first={'Resultados eleitorais':'Votação e candidaturas','Perfil eleitoral':'Perfil demográfico','Rio de Janeiro':'AP, RA e bairros','Socioeconomia e violência':'Socioeconomia e violência','Locais e seções':'Locais e seções'}.get(focus,labels[0])
+    first={'Exploração integrada':'Votação e candidaturas','Resultados eleitorais':'Votação e candidaturas','Perfil eleitoral':'Perfil demográfico','Rio de Janeiro':'AP, RA e bairros','Socioeconomia e violência':'Socioeconomia e violência','Locais e seções':'Locais e seções'}.get(focus,labels[0])
     labels=[first]+[x for x in labels if x!=first]
     tabs=dict(zip(labels,st.tabs(labels)))
     tab_geo,tab_vote,tab_demo,tab_rio,tab_context,tab_sections,tab_quality=[tabs[x] for x in ['Território e mapas','Votação e candidaturas','Perfil demográfico','AP, RA e bairros','Socioeconomia e violência','Locais e seções','Cobertura e qualidade']]
@@ -433,16 +451,11 @@ def integrated(UF,pop,profile,municipal,history,fmt,pct,bars,csv_table,focus='Ex
         v=select_vote(v,turn)
         if partial:
             st.caption(f'{turn}º turno conciliado independentemente. O ano completo ainda possui pendências. Os resultados abaixo não representam outros turnos.')
-        if year not in good and not partial:
-            st.info('Votação por candidato e partido indisponível para este turno: publicação condicionada à conciliação.')
-            if good:
-                st.caption('Anos com votação aprovada: '+', '.join(map(str,good)))
-                def go_approved(): st.session_state.ix_year=good[0]
-                st.button('Abrir ano mais recente com votação aprovada',key='ix_approved',on_click=go_approved)
-            official_apuracao(year,region,uf,mun,zone,turn,region_map,walk,fmt,pct,bars,csv_table)
+        if section!=ALL:
+            raw_section_panel(detail_dir,section,turn,choose,fmt,pct,bars,csv_table)
         elif d.empty or v.empty:
-            st.info('Sem votação conciliada para este território, zona ou turno.')
-            official_apuracao(year,region,uf,mun,zone,turn,region_map,walk,fmt,pct,bars,csv_table)
+            st.info('Votação nominal por candidato indisponível neste recorte. Totalização oficial separada quando publicada.')
+            official_apuracao(year,region,uf,mun,zone,turn,region_map,walk,fmt,pct,bars,csv_table,detail=d)
         else:
             # Apply election/round/cargo before party/candidate. Keep denominator independent.
             a,b=st.columns(2)
@@ -478,9 +491,9 @@ def integrated(UF,pop,profile,municipal,history,fmt,pct,bars,csv_table,focus='Ex
             valid=nominal+legend if nominal is not None and legend is not None else None
             apt=sum_or_none(d,'aptos');turnout=sum_or_none(d,'comparecimento')
             selected_votes=sum_or_none(q,'votos')
-            a,b,c=st.columns(3);a.metric('Aptos na apuração',fmtv(apt));b.metric('Comparecimento (%)',pctv(share(turnout,apt)));c.metric('Abstenção (%)',pctv(share(sum_or_none(d,'abstencoes'),apt)))
+            summary_metrics(d,fmt,pct)
             a,b,c=st.columns(3);a.metric('Votos selecionados',fmtv(selected_votes));b.metric('% dos nominais válidos',pctv(share(selected_votes,nominal)));c.metric('% dos válidos totais',pctv(share(selected_votes,valid)))
-            a,b,c=st.columns(3);a.metric('Votos válidos',fmtv(valid));b.metric('Brancos',fmtv(sum_or_none(d,'brancos')));c.metric('Nulos',fmtv(sum_or_none(d,'nulos')))
+            party_table(select_vote(new_p,turn,election,cargo),d,csv_table,party)
             st.caption('Aptos e comparecimento: universo do território, eleição, cargo e turno. Partido/candidato altera somente numeradores de votação. Ranking partidário exclui legenda.')
             if not q.empty and q.votos.isna().any():
                 st.warning('Há valores nominais desconhecidos neste recorte; rankings e mapas não são calculados com dados incompletos.')
@@ -490,11 +503,12 @@ def integrated(UF,pop,profile,municipal,history,fmt,pct,bars,csv_table,focus='Ex
                     st.error('Falha de conservação dos votos nos rankings.');st.stop()
                 candidates['rotulo']=candidates.candidato+' · '+candidates.partido+' · '+candidates.candidato_id.astype(str)
                 for frame in (parties,candidates): frame['pct_nominais']=100*frame.votos/nominal if nominal else None
-                st.markdown('**Ranking por partido**')
+                st.markdown('**Votos nominais válidos por partido**')
                 distribution(parties,'partido','votos','Votos nominais válidos','ix_party_chart',limit=12)
                 csv_table(parties,'ix_partidos')
-                st.markdown('**Ranking por candidatura**')
+                st.markdown('**Votos nominais válidos por candidato**')
                 distribution(candidates,'rotulo','votos','Votos nominais válidos','ix_candidate_chart',limit=15)
+                st.dataframe(candidates[['candidato','partido','votos','pct_nominais']],hide_index=True,use_container_width=True,column_config={'pct_nominais':st.column_config.NumberColumn('% dos nominais válidos',format='%.2f%%')})
                 csv_table(candidates,'ix_candidatos')
                 with st.expander('Grafo de vínculos partidários'): graph(q)
                 if 'zona' in q.columns:
@@ -516,7 +530,9 @@ def integrated(UF,pop,profile,municipal,history,fmt,pct,bars,csv_table,focus='Ex
                     if not m.empty: map_chart(m,shape,title=measure)
     with tab_demo:
         h=pd.DataFrame()
-        if uf!=ALL and zone_approved(zfolder,year):
+        if section!=ALL:
+            st.caption('Perfil por seção não publicado; não atribuiremos perfil de zona à seção.')
+        elif uf!=ALL and zone_approved(zfolder,year):
             h=zone_load(zfolder/f'perfil_{year}_{uf}.csv')
             h=zone_scope(municipal_scope(h,mun,walk),zone)
         elif mun==ALL and zone==ALL and not profile.empty:
@@ -551,12 +567,12 @@ def integrated(UF,pop,profile,municipal,history,fmt,pct,bars,csv_table,focus='Ex
             def capital():
                 st.session_state.ix_region='Sudeste';st.session_state.ix_uf='RJ';st.session_state.ix_state_search=''
                 st.session_state.ix_mun='I:3304557';st.session_state.ix_mun_search=''
-                st.session_state.ix_zone=ALL;st.session_state.ix_zone_search=''
+                st.session_state.ix_zone=ALL;st.session_state.ix_zone_search='';st.session_state.ix_section=ALL;st.session_state.ix_section_search=''
             st.button('Abrir município do Rio de Janeiro',key='ix_rio_capital',on_click=capital)
     with tab_context:
         context_panel(region,uf,mun,zone,uf_codes,fmt,bars,csv_table)
     with tab_sections:
-        if turn=='1': sections_panel(year,uf,mun,zone,walk,fmt,bars,csv_table)
+        if turn=='1': sections_panel(year,uf,mun,zone,walk,fmt,bars,csv_table,section)
         else: st.info('Locais e seções por segundo turno ainda não publicados; selecione o primeiro turno para consultar a referência disponível.')
     with tab_quality:
         round_quality(year,region,uf,turn,region_map,fmt,pct,csv_table,st.session_state.get('ix_election') if not d.empty else None,st.session_state.get('ix_cargo') if not d.empty else None)
