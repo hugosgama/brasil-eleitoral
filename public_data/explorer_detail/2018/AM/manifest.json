@@ -39,22 +39,17 @@
       "representacao": "PADRAO"
     },
     "partidos_zona": {
-      "status": "DIVERGENTE",
+      "status": "OK_PARTIDOS",
       "linhas": 7062,
-      "divergencias": 74,
-      "representacao": "PADRAO",
-      "alternativa": {
-        "membros": [
-          "votacao_partido_munzona_2018_AM.csv",
-          "votacao_partido_munzona_2018_BR.csv"
-        ],
-        "linhas": 7062,
-        "divergencias": 74
-      }
+      "divergencias": 0,
+      "representacao": "LEGENDA_REPETIDA_CONTADA_UMA_VEZ",
+      "divergencias_padrao": 74,
+      "chaves_partido_repetidas": 74
     },
     "apuracao_secao": {
       "status": "OK_APURACAO_SECAO",
-      "linhas": 49119
+      "linhas": 49119,
+      "secoes_nao_instaladas_conciliadas": 0
     },
     "votos_secao_brutos": {
       "status": "OK_BRUTOS_ZONA",
@@ -62,5 +57,5 @@
     }
   },
   "observacao": "Votos válidos por zona e votos brutos por seção são medidas diferentes.",
-  "status": "PUBLICADO_PARCIAL"
+  "status": "OK_COMPONENTES"
 }
