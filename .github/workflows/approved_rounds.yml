@@ -1,0 +1,75 @@
+name: Publicação independente por turno
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/approved_rounds.yml','build_approved_rounds.py']
+permissions:
+  contents: read
+concurrency:
+  group: approved-rounds
+  cancel-in-progress: false
+jobs:
+  rounds:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        ano: [1996,1998,2000,2016,2018,2020,2024,2026]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install 'duckdb>=1.2,<2' 'pandas>=2.2,<3'
+      - run: python build_approved_rounds.py --ano ${{ matrix.ano }} --out round_output
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: turnos-${{ matrix.ano }}
+          path: round_output/
+          retention-days: 7
+  publish:
+    if: always()
+    needs: rounds
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: turnos-*
+          merge-multiple: true
+          path: round_output
+      - run: |
+          python - <<'PY'
+          import hashlib,json,shutil
+          from pathlib import Path
+          src=Path('round_output');out=Path('public_data/tse/turnos')
+          for f in src.glob('*/*/manifest.json'):
+              m=json.loads(f.read_text());dest=out/f.parent.relative_to(src)
+              dest.mkdir(parents=True,exist_ok=True)
+              for p in dest.glob('*.parquet'):p.unlink()
+              if m['status']=='OK_TURNO':
+                  files=m.get('particoes',[])
+                  required={f'{prefix}_{m["ano"]}_{uf}.parquet' for prefix in ('votos','apuracao') for uf in m['ufs']}|{f'{prefix}_uf_{m["ano"]}.parquet' for prefix in ('votos','apuracao')}
+                  if required!={p['arquivo'] for p in files} or any(not (f.parent/p['arquivo']).is_file() or hashlib.sha256((f.parent/p['arquivo']).read_bytes()).hexdigest()!=p['sha256'] for p in files):
+                      m['status']='ERRO_TECNICO';m['motivo']='Partição ausente ou hash divergente'
+                  else:
+                      for p in files:shutil.copy2(f.parent/p['arquivo'],dest/p['arquivo'])
+              (dest/'manifest.json').write_text(json.dumps(m,ensure_ascii=False,indent=2))
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public_data/tse/turnos
+          if ! git diff --cached --quiet; then
+            git commit -m "data: resultados publicados por turno aprovado"
+            git pull --rebase origin main
+            git push origin HEAD:main
+          fi
