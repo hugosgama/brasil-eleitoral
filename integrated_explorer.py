@@ -240,13 +240,15 @@ def official_apuracao(year,region,uf,mun,zone,turn,region_map,walk,fmt,pct,bars,
     if not q.valor.isna().any():distribution(q,'categoria','valor','Contagem de votos','ix_apuracao_chart')
     st.caption('A composição soma apenas as categorias apresentadas; não equivale necessariamente ao comparecimento, por exemplo em eleições com múltiplos votos por cargo ou anulações.')
     csv_table(a,'ix_apuracao_detalhe')
-def round_quality(year,region,uf,turn,region_map,fmt,pct,csv_table):
+def round_quality(year,region,uf,turn,region_map,fmt,pct,csv_table,election=None,cargo=None):
     f=DATA/'tse'/'qualidade_turnos.csv'
     if not f.exists():return
     q=zone_load(f)
     q=scope(q[q.ano==year],region,uf,region_map)
-    q=q[q.turno.astype(str)==str(turn)]
-    if q.empty:st.info('Sem relatório para este turno no recorte.');return
+    q=select_vote(q,turn,election,cargo)
+    if q.empty:st.info('Sem relatório para este turno, eleição e cargo no recorte.');return
+    measure=choose('Medida auditada',sorted(q.medida.dropna().unique()),'ix_quality_measure')
+    q=q[q.medida==measure]
     st.markdown(f'**Qualidade — {turn}º turno**')
     st.caption('Auditoria no grão UF/eleição/cargo; não filtrada por município ou zona. Não equivale à aprovação integral do ano. Votos brutos e válidos são medidas distintas.')
     a,b,c=st.columns(3);a.metric('Chaves verificadas',fmt(q.chaves.sum()));b.metric('Chaves coincidentes',fmt(q.iguais.sum()));c.metric('Chaves sem par ou divergentes',fmt(q.sem_par.sum()+q.divergentes.sum()))
@@ -292,13 +294,13 @@ def integrated(UF,pop,profile,municipal,history,fmt,pct,bars,csv_table,focus='Ex
         partial=m.get('status')=='OK_TURNO' and m.get('fontes')==latest.get('fontes') and all((round_folder/f'{p}_uf_{year}.parquet').exists() for p in ('votos','apuracao'))
     vote_folder=round_folder if partial else folder
     if year in good or partial:
-        v=read_parquet(vote_folder/f'votos_uf_{year}.parquet')
-        d=read_parquet(vote_folder/f'apuracao_uf_{year}.parquet')
-        if uf!=ALL:
-            vp=vote_folder/f'votos_{year}_{uf}.parquet';dp=vote_folder/f'apuracao_{year}_{uf}.parquet'
-            if vp.exists() and dp.exists(): v=read_parquet(vp);d=read_parquet(dp)
-            else: v=scope(v,region,uf,region_map);d=scope(d,region,uf,region_map)
-        else: v=scope(v,region,uf,region_map);d=scope(d,region,uf,region_map)
+        vp=vote_folder/f'votos_{year}_{uf}.parquet';dp=vote_folder/f'apuracao_{year}_{uf}.parquet'
+        if uf!=ALL and vp.exists() and dp.exists():
+            v=scope(read_parquet(vp),region,uf,region_map);d=scope(read_parquet(dp),region,uf,region_map)
+        else:
+            v=scope(read_parquet(vote_folder/f'votos_uf_{year}.parquet'),region,uf,region_map)
+            d=scope(read_parquet(vote_folder/f'apuracao_uf_{year}.parquet'),region,uf,region_map)
+            if uf!=ALL:st.caption('Votação: agregado por UF disponível; municípios dependem de partições municipais aprovadas.')
     walk=pd.DataFrame()
     if uf!=ALL and (DATA/'crosswalk.csv').exists():
         walk=pd.read_csv(DATA/'crosswalk.csv',dtype=str)
@@ -341,6 +343,8 @@ def integrated(UF,pop,profile,municipal,history,fmt,pct,bars,csv_table,focus='Ex
         p=p[p.territorio==mun[2:]] if not p.empty and mun.startswith('I:') else p.iloc[:0]
         e=municipal_scope(e,mun,walk)
         d=municipal_scope(d,mun,walk);v=municipal_scope(v,mun,walk)
+    if mun!=ALL and not v.empty and 'codigo_tse' not in v:
+        v=v.iloc[:0];d=d.iloc[:0]
     if zone!=ALL:
         # No cadastral/census geography is assigned to a zone without a validated bridge.
         p=p.iloc[:0]
@@ -354,6 +358,13 @@ def integrated(UF,pop,profile,municipal,history,fmt,pct,bars,csv_table,focus='Ex
     b.metric('Eleitorado apto (perfil)',fmtv(sum_or_none(e,'eleitores')))
     c.metric('Nível territorial',level)
     st.caption('— = sem dado publicado para o recorte, não zero. População e eleitorado não são o mesmo universo.')
+    with st.expander('Disponibilidade dos dados neste recorte'):
+        st.dataframe(pd.DataFrame([
+            ('Censo 2022','População residente','Disponível' if not p.empty else 'Sem dados compatíveis'),
+            ('Perfil eleitoral',str(year),'Disponível' if not e.empty else 'Sem dados compatíveis'),
+            ('Votação nominal',str(year)+' / '+turn+'º turno','Disponível para seleção' if not select_vote(v,turn).empty and not select_vote(d,turn).empty else 'Sem partição conciliada'),
+            ('Votação por zona',str(year),'Disponível para seleção' if not select_vote(zv,turn).empty and not select_vote(zd,turn).empty else 'Sem partição conciliada'),
+        ],columns=['Base','Referência','Cobertura']),hide_index=True,use_container_width=True)
     st.divider()
     labels=['Território e mapas','Votação e candidaturas','Perfil demográfico','AP, RA e bairros','Socioeconomia e violência','Locais e seções','Cobertura e qualidade']
     first={'Resultados eleitorais':'Votação e candidaturas','Perfil eleitoral':'Perfil demográfico','Rio de Janeiro':'AP, RA e bairros','Socioeconomia e violência':'Socioeconomia e violência','Locais e seções':'Locais e seções'}.get(focus,labels[0])
@@ -548,10 +559,10 @@ def integrated(UF,pop,profile,municipal,history,fmt,pct,bars,csv_table,focus='Ex
         if turn=='1': sections_panel(year,uf,mun,zone,walk,fmt,bars,csv_table)
         else: st.info('Locais e seções por segundo turno ainda não publicados; selecione o primeiro turno para consultar a referência disponível.')
     with tab_quality:
-        round_quality(year,region,uf,turn,region_map,fmt,pct,csv_table)
+        round_quality(year,region,uf,turn,region_map,fmt,pct,csv_table,st.session_state.get('ix_election') if not d.empty else None,st.session_state.get('ix_cargo') if not d.empty else None)
         st.caption('A conciliação entre votação por seção, zona e candidatura é um controle separado. A execução não implica aprovação.')
         from section_quality_panel import render_section_quality
-        render_section_quality(DATA,csv_table,year=year,uf=uf if uf!=ALL else None,key='ix')
+        render_section_quality(DATA,csv_table,year=year,uf=uf if uf!=ALL else None,allowed_ufs={u for u in names if region==ALL or region_map[u]==region},key='ix')
         st.markdown('**Disponibilidade por granularidade**')
         st.dataframe(pd.DataFrame([
             ['Censo 2022','Brasil → região → UF → município','Disponível no recorte' if not p.empty else 'Sem dado'],

@@ -274,17 +274,31 @@ else:
         if m.get('status')=='AUTENTICACAO_OU_ACESSO_RESTRITO':st.info('A API exige chave de acesso. O catálogo original do TSE permanece disponível em Acervo histórico; nenhuma fonte foi substituída.')
     else:st.info('Primeira sincronização automática do catálogo ainda não publicada.')
     gc=load('govbr/catalogo_api')
-    if not gc.empty:
+    gov_catalog_available=not gc.empty
+    if gov_catalog_available:
         st.caption('Último catálogo API preservado, mesmo se a tentativa mais recente falhou.')
-        theme=st.selectbox('Tema pesquisado',['Todos']+sorted(gc.tema_busca.unique()),key='govbr_theme')
+        themes=sorted({t for x in gc.temas_busca.dropna() for t in str(x).split(' | ')}) if 'temas_busca' in gc else sorted(gc.tema_busca.dropna().unique())
+        theme=st.selectbox('Tema pesquisado',['Todos']+themes,key='govbr_theme')
         term=st.text_input('Buscar conjunto de dados',key='govbr_search')
         if theme!='Todos':gc=gc[gc.temas_busca.str.split(' | ',regex=False).map(lambda xs:theme in xs)] if 'temas_busca' in gc else gc[gc.tema_busca==theme]
         if term:gc=gc[gc.titulo.str.contains(term,case=False,regex=False,na=False)]
+        agencies=sorted(gc.orgao.dropna().astype(str).unique())
+        agency=st.selectbox('Órgão responsável',['Todos']+agencies,key='govbr_orgao')
+        if agency!='Todos':gc=gc[gc.orgao.astype(str)==agency]
+        dataset_labels=dict(zip(gc.id.astype(str),gc.titulo.astype(str)))
+        dataset=st.selectbox('Conjunto de dados',['Todos']+list(dataset_labels),format_func=lambda x:dataset_labels.get(x,x),key='govbr_dataset')
+        if dataset!='Todos':gc=gc[gc.id.astype(str)==dataset]
+        st.caption(f'{len(gc)} conjuntos no recorte do catálogo.')
         st.dataframe(gc,hide_index=True,use_container_width=True,column_config={'pagina':st.column_config.LinkColumn('Fonte oficial')})
         csv_table(gc,'govbr_api')
     gr=load('govbr/recursos_api')
     if not gr.empty:
+        if gov_catalog_available:gr=gr[gr.dataset_id.astype(str).isin(gc.id.astype(str))]
         st.markdown('**Recursos eleitorais descobertos via API**')
+        formats=sorted(gr.formato.dropna().astype(str).unique())
+        form=st.selectbox('Formato do recurso',['Todos']+formats,key='govbr_format')
+        if form!='Todos':gr=gr[gr.formato.astype(str)==form]
+        st.caption(f'{len(gr)} recursos vinculados aos conjuntos filtrados, antes da busca textual.')
         st.caption('Links de recursos catalogados; sem afirmar download, validação de conteúdo ou integração das medidas.')
         text_query=st.text_input('Buscar recurso eleitoral',key='govbr_resource_search')
         if text_query:gr=gr[gr.recurso.str.contains(text_query,case=False,regex=False,na=False)|gr.dataset.str.contains(text_query,case=False,regex=False,na=False)]

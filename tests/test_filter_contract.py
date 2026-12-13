@@ -31,3 +31,16 @@ class FilterContractTest(unittest.TestCase):
     def test_missing_zero_and_nonzero(self):
         self.assertEqual(vote_contract(self.v,pd.concat([self.d,self.d.assign(codigo_tse='1',nominais_validos=0)]))['status'],'OK')
         self.assertEqual(vote_contract(self.v,pd.concat([self.d,self.d.assign(codigo_tse='1',nominais_validos=1)]))['status'],'DIVERGENTE')
+
+    def test_actual_rj_snapshot(self):
+        from pathlib import Path
+        root=Path(__file__).resolve().parents[1]/'public_data/results'
+        for year in (1994,2022):
+            vp=root/f'votos_{year}_RJ.parquet';dp=root/f'apuracao_{year}_RJ.parquet'
+            if not vp.exists() or not dp.exists():continue
+            v=pd.read_parquet(vp);d=pd.read_parquet(dp)
+            for k in d[['turno','eleicao','cargo_id']].drop_duplicates().itertuples(index=False):
+                x=select_vote(v,k.turno,k.eleicao,k.cargo_id)
+                y=select_vote(d,k.turno,k.eleicao,k.cargo_id)
+                if x.empty and complete_sum(y,'nominais_validos')==0:continue
+                self.assertEqual(vote_contract(x,y)['status'],'OK',(year,k))

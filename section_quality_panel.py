@@ -2,13 +2,14 @@
 import json
 import pandas as pd
 import streamlit as st
-def render_section_quality(data,csv_table,year=None,uf=None,key='global'):
+def render_section_quality(data,csv_table,year=None,uf=None,key='global',allowed_ufs=None):
     st.markdown('[Execuções e artefatos da auditoria](https://github.com/hugosgama/brasil-eleitoral/actions/workflows/section_candidate_audit.yml)')
     rows=[]
     for p in sorted((data/'section_audit').glob('*/*/manifest.json')):
         m=json.loads(p.read_text(encoding='utf-8'))
         if year is not None and m.get('ano')!=year:continue
         if uf is not None and m.get('uf')!=uf:continue
+        if allowed_ufs is not None and m.get('uf') not in allowed_ufs:continue
         fields=('ano','uf','status','pendencias_candidato_zona','pendencias_nominais_validos_zona','pendencias_total_votos_zona','pendencias_nulos_tecnicos_zona','chaves_nulos_tecnicos_conciliados','chaves_nulos_agregados_historicos','pendencias_nulos_nao_explicados','divergencias_quantidade_secoes','chaves_secoes_sem_referencia','chaves_secao_repetidas','motivo','run_id')
         rows.append({k:m.get(k) for k in fields})
     if not rows:
