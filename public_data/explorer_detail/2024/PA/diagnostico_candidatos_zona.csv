@@ -1,6 +1,6 @@
 ano,eleicao,turno,cargo_id,uf,codigo_tse,zona,votos_candidatos,nominal_oficial,diferenca,registros_invalidos,municipio,cargo
-2024,619,1,13,PA,4448,103,,23762,,,BREU BRANCO,Vereador
 2024,619,1,13,PA,4626,68,,12311,,,PLACAS,Vereador
+2024,619,1,13,PA,4448,103,,23762,,,BREU BRANCO,Vereador
 2024,619,1,13,PA,4154,107,,88127,,,ANANINDEUA,Vereador
 2024,619,1,13,PA,5894,68,,16376,,,RURÓPOLIS,Vereador
 2024,619,1,13,PA,4154,43,,90823,,,ANANINDEUA,Vereador
