@@ -15,14 +15,20 @@ def code(x): return str(x).lstrip('0') or '0'
 def search_options(options,labels,term):
     tokens=norm(term).split()
     return [k for k in options if all(t in norm(str(k)+' '+labels.get(k,'')) for t in tokens)]
-def choose(label,options,key,labels=None):
+def choose(label,options,key,labels=None,reset=()):
     """Invalidate only selections incompatible with the parent filter."""
     labels=labels or {}
     options=list(options)
     if not options: return None
     if st.session_state.get(key) not in options:
         st.session_state[key]=options[0]
-    return st.selectbox(label,options,key=key,format_func=lambda v:labels.get(v,str(v)))
+    def clear_dependents():
+        for child in reset: st.session_state.pop(child,None)
+    return st.selectbox(label,options,key=key,format_func=lambda v:labels.get(v,str(v)),on_change=clear_dependents if reset else None)
+def reset_exploration():
+    for key in list(st.session_state):
+        if key.startswith('ix_') and key!='ix_reset': st.session_state.pop(key,None)
+
 def approved_years(folder):
     result=[]
     for f in folder.glob('manifest_*.json'):
@@ -63,12 +69,12 @@ def share(n,d): return 100*n/d if n is not None and d is not None and d>0 else N
 def breakdown(d,level,metric,region_map,uf_names):
     if d.empty: return pd.DataFrame(columns=['chave','nome','valor','percentual'])
     d=d.copy()
-    if level=='regiao': d['chave']=d.uf.map(region_map);d['nome']=d.chave
-    elif level=='uf': d['chave']=d.uf;d['nome']=d.uf.map(uf_names)
+    if level=='regiao': d['chave']=d.uf.map(region_map).fillna('Não classificado');d['nome']=d.chave
+    elif level=='uf': d['chave']=d.uf;d['nome']=d.uf.map(uf_names).fillna(d.uf)
     elif 'codigo_tse' in d: d['chave']='T:'+d.codigo_tse.astype(str).map(code);d['nome']=d.municipio
     else: d['chave']='I:'+d.territorio.astype(str);d['nome']=d.municipio
     # Aggregate by stable identity; names are labels, not keys.
-    q=d.groupby('chave',as_index=False).agg(nome=('nome','first'),valor=(metric,lambda x:x.sum(min_count=len(x))))
+    q=d.groupby('chave',as_index=False,dropna=False).agg(nome=('nome','first'),valor=(metric,lambda x:x.sum(min_count=len(x))))
     total=q.valor.sum(min_count=len(q))
     q['percentual']=100*q.valor/total if pd.notna(total) and total>0 else None
     return q.sort_values('valor',ascending=False)
@@ -185,12 +191,12 @@ def sections_panel(year,uf,mun,zone,walk,fmt,bars,csv_table):
     h['secao_id']=h.codigo_tse.astype(str)+' / '+h.zona.astype(str)+' / '+h.secao.astype(str)
     h['rotulo_local']=h.nome_local+' · '+h.municipio+' · Z'+h.zona.astype(str)+' · '+h.local.astype(str)
     a,b,c=st.columns(3)
-    a.metric('Eleitores nos locais',fmt(h.eleitores.sum()));b.metric('Seções',fmt(h.secao_id.nunique()));c.metric('Chaves de local',fmt(h.local_id.nunique()))
+    a.metric('Eleitores no território',fmt(h.eleitores.sum()));b.metric('Seções no território',fmt(h.secao_id.nunique()));c.metric('Locais no território (chaves)',fmt(h.local_id.nunique()))
     st.caption('Primeiro turno. Identidade de local: UF, município, zona e número. Uma instalação pode aparecer em mais de uma zona. Não são votos nem perfis de eleitores por seção.')
     q=h.groupby(['local_id','rotulo_local'],as_index=False).agg(eleitores=('eleitores','sum'),secoes=('secao_id','nunique')).sort_values('eleitores',ascending=False)
     term=st.text_input('Buscar local de votação',key='ix_local_search',placeholder='Nome ou código')
     labels=dict(zip(q.local_id,q.rotulo_local))
-    local=choose('Local de votação',[ALL]+search_options(list(labels),labels,term),'ix_local',labels|{ALL:'Todos os locais'})
+    local=choose('Local de votação',[ALL]+search_options(list(labels),labels,term),'ix_local',labels|{ALL:'Todos os locais'},reset=('ix_section',))
     if local!=ALL:h=h[h.local_id==local];q=q[q.local_id==local]
     if local==ALL:
         st.markdown('**Distribuição do eleitorado por local**')
@@ -200,7 +206,7 @@ def sections_panel(year,uf,mun,zone,walk,fmt,bars,csv_table):
         keys=dict(zip(h.secao_id,'Seção '+h.secao.astype(str)+' · '+h.municipio))
         sec=choose('Seção eleitoral',[ALL]+list(keys),'ix_section',keys|{ALL:'Todas as seções'})
         if sec!=ALL:h=h[h.secao_id==sec]
-        st.metric('Eleitores no detalhamento',fmt(h.eleitores.sum()))
+        a,b=st.columns(2);a.metric('Eleitores no detalhamento',fmt(h.eleitores.sum()));b.metric('Seções no detalhamento',fmt(h.secao_id.nunique()))
         bars(h,'secao','eleitores','Eleitores por seção',limit=20)
     csv_table(h[['municipio','zona','local','nome_local','secao','eleitores']],'ix_sections_export')
     st.caption('O filtro de local/seção é exclusivo deste painel. As demais medidas não possuem a mesma granularidade.')
@@ -268,15 +274,18 @@ def integrated(UF,pop,profile,municipal,history,fmt,pct,bars,csv_table,focus='Ex
     st.markdown('**Filtros do recorte**')
     st.caption('Um recorte compartilhado por todos os painéis abaixo. Digite nos seletores ou use a busca por texto, sem acentos.')
     a,b,c=st.columns(3)
-    with a: year=choose('Ano eleitoral',years,'ix_year')
-    with b: region=choose('Região',[ALL]+sorted(set(region_map.values())),'ix_region')
+    electoral_children=('ix_election','ix_cargo','ix_party','ix_party_search','ix_candidate','ix_candidate_search','ix_apuracao_election','ix_apuracao_cargo')
+    local_children=('ix_zone','ix_zone_search','ix_local','ix_local_search','ix_section')
+    territory_children=('ix_mun','ix_mun_search')+local_children+electoral_children
+    with a: year=choose('Ano eleitoral',years,'ix_year',reset=local_children+electoral_children)
+    with b: region=choose('Região',[ALL]+sorted(set(region_map.values())),'ix_region',reset=('ix_uf','ix_state_search')+territory_children)
     with c: state_term=st.text_input('Buscar estado / UF',key='ix_state_search',placeholder='Ex.: Rio de Janeiro ou RJ')
     eligible=[u for u in sorted(names,key=lambda u:norm(names[u])) if region==ALL or region_map[u]==region]
     eligible=search_options(eligible,names,state_term)
-    uf=choose('Estado',[ALL]+eligible,'ix_uf',names|{ALL:'Todos os estados'})
+    uf=choose('Estado',[ALL]+eligible,'ix_uf',names|{ALL:'Todos os estados'},reset=territory_children)
     if state_term and not eligible: st.warning('Nenhum estado corresponde à busca. Limpe o texto para restaurar as opções.')
     if state_term and uf==ALL: st.caption('A busca restringe as opções; selecione um estado para aplicar o recorte.')
-    turn=choose('Turno da votação e apuração',['1','2'],'ix_round',{'1':'1º turno','2':'2º turno'})
+    turn=choose('Turno da votação e apuração',['1','2'],'ix_round',{'1':'1º turno','2':'2º turno'},reset=electoral_children)
     st.caption('Turno aplica-se à votação, apuração e auditoria. Censo e perfil cadastral não são duplicados por turno; locais e seções ainda têm referência do primeiro turno.')
     full_e=municipal[municipal.ano==year].copy() if not municipal.empty else pd.DataFrame()
     v=d=pd.DataFrame()
@@ -307,7 +316,7 @@ def integrated(UF,pop,profile,municipal,history,fmt,pct,bars,csv_table,focus='Ex
     opts=muni_options(pop,elect_names,walk,uf)
     a,b=st.columns(2)
     with a: term=st.text_input('Buscar município',key='ix_mun_search',disabled=uf==ALL,placeholder='Nome ou código')
-    with b: mun=choose('Município',[ALL]+search_options(list(opts),opts,term),'ix_mun',opts|{ALL:'Todos os municípios'})
+    with b: mun=choose('Município',[ALL]+search_options(list(opts),opts,term),'ix_mun',opts|{ALL:'Todos os municípios'},reset=local_children+electoral_children)
     if term and uf!=ALL and not search_options(list(opts),opts,term): st.warning('Município não encontrado no estado selecionado.')
     if term and mun==ALL and uf!=ALL: st.caption('Selecione um município encontrado para aplicar o recorte.')
     zfolder=DATA/'zones'
@@ -325,17 +334,15 @@ def integrated(UF,pop,profile,municipal,history,fmt,pct,bars,csv_table,focus='Ex
     zl={k:'Zona '+k for k in sorted(available,key=int)}
     za,zb=st.columns(2)
     with za:zt=st.text_input('Buscar zona eleitoral',key='ix_zone_search',disabled=uf==ALL,placeholder='Número da zona')
-    with zb:zone=choose('Zona eleitoral',[ALL]+search_options(list(zl),zl,zt) if uf!=ALL else [ALL],'ix_zone',zl|{ALL:'Todas as zonas'})
+    with zb:zone=choose('Zona eleitoral',[ALL]+search_options(list(zl),zl,zt) if uf!=ALL else [ALL],'ix_zone',zl|{ALL:'Todas as zonas'},reset=('ix_local','ix_local_search','ix_section')+electoral_children)
     if uf==ALL:st.caption('Selecione uma UF para identificar zonas eleitorais; o número da zona não é único nacionalmente.')
     elif not available:st.caption('Zonas eleitorais: sem partição conciliada para o ano/território.')
     elif zt and not search_options(list(zl),zl,zt):st.warning('Nenhuma zona encontrada.')
     level='zona eleitoral' if zone!=ALL else 'município' if mun!=ALL else 'UF' if uf!=ALL else 'região' if region!=ALL else 'Brasil'
     st.markdown('**Recorte ativo:** '+' › '.join([str(year), 'Brasil', *([region] if region!=ALL else []), *([names[uf]] if uf!=ALL else []), *([opts[mun]] if mun!=ALL else []), *(['Zona '+zone] if zone!=ALL else [])]))
+    st.caption(f'{turn}º turno • filtros partidários e de candidatura aplicam-se apenas à votação.')
     st.caption('Nível: '+level+'. Censo fixo em 2022; eleitorado e votação usam o ano escolhido. Correspondência municipal atual não comprova limites históricos.')
-    if st.button('Limpar filtros de exploração',key='ix_reset'):
-        for k in list(st.session_state):
-            if k.startswith('ix_') and k!='ix_reset': del st.session_state[k]
-        st.rerun()
+    st.button('Limpar filtros de exploração',key='ix_reset',on_click=reset_exploration)
     p=scope(pop,region,uf,region_map)
     e=scope(full_e,region,uf,region_map)
     if mun!=ALL:
@@ -392,6 +399,7 @@ def integrated(UF,pop,profile,municipal,history,fmt,pct,bars,csv_table,focus='Ex
                     st.session_state.ix_state_search=''
                     st.session_state.ix_mun_search=''
                     st.session_state.ix_drill=ALL
+                    for key in local_children+electoral_children: st.session_state.pop(key,None)
                     if nextlevel=='regiao':
                         st.session_state.ix_region=selected;st.session_state.ix_uf=ALL;st.session_state.ix_mun=ALL
                     elif nextlevel=='uf':
@@ -437,15 +445,15 @@ def integrated(UF,pop,profile,municipal,history,fmt,pct,bars,csv_table,focus='Ex
         else:
             # Apply election/round/cargo before party/candidate. Keep denominator independent.
             a,b=st.columns(2)
-            with a: election=choose('Código da eleição',sorted(d.eleicao.unique()),'ix_election')
+            with a: election=choose('Código da eleição',sorted(d.eleicao.unique()),'ix_election',reset=('ix_cargo','ix_party','ix_party_search','ix_candidate','ix_candidate_search'))
             d=d[d.eleicao==election];v=v[v.eleicao==election]
             cargo_names=dict(zip(d.cargo_id,d.cargo))
-            with b: cargo=choose('Cargo',sorted(cargo_names,key=lambda k:norm(cargo_names[k])),'ix_cargo',cargo_names)
+            with b: cargo=choose('Cargo',sorted(cargo_names,key=lambda k:norm(cargo_names[k])),'ix_cargo',cargo_names,reset=('ix_party','ix_party_search','ix_candidate','ix_candidate_search'))
             d=d[d.cargo_id==cargo];v=v[v.cargo_id==cargo]
             a,b=st.columns(2)
             party_labels={k:str(k) for k in v.partido.unique()}
             with a: pt=st.text_input('Buscar partido',key='ix_party_search',placeholder='Sigla do partido')
-            with b: party=choose('Partido político',[ALL]+search_options(sorted(party_labels),party_labels,pt),'ix_party')
+            with b: party=choose('Partido político',[ALL]+search_options(sorted(party_labels),party_labels,pt),'ix_party',reset=('ix_candidate','ix_candidate_search'))
             if pt and not search_options(list(party_labels),party_labels,pt): st.warning('Nenhum partido encontrado neste recorte.')
             elif pt and party==ALL: st.caption('Selecione a sigla encontrada para aplicar o filtro partidário.')
             q=v if party==ALL else v[v.partido==party]
@@ -465,18 +473,19 @@ def integrated(UF,pop,profile,municipal,history,fmt,pct,bars,csv_table,focus='Ex
             a,b,c=st.columns(3);a.metric('Votos selecionados',fmtv(selected_votes));b.metric('% dos nominais válidos',pctv(share(selected_votes,nominal)));c.metric('% dos válidos totais',pctv(share(selected_votes,valid)))
             a,b,c=st.columns(3);a.metric('Votos válidos',fmtv(valid));b.metric('Brancos',fmtv(sum_or_none(d,'brancos')));c.metric('Nulos',fmtv(sum_or_none(d,'nulos')))
             st.caption('Aptos e comparecimento: universo do território, eleição, cargo e turno. Partido/candidato altera somente numeradores de votação. Ranking partidário exclui legenda.')
-            if not q.empty:
+            if not q.empty and q.votos.isna().any():
+                st.warning('Há valores nominais desconhecidos neste recorte; rankings e mapas não são calculados com dados incompletos.')
+            elif not q.empty:
                 parties=q.groupby('partido',as_index=False).votos.sum().sort_values('votos',ascending=False)
                 candidates=q.groupby(['candidato_id','candidato','partido'],as_index=False).votos.sum().sort_values('votos',ascending=False)
                 candidates['rotulo']=candidates.candidato+' · '+candidates.partido+' · '+candidates.candidato_id.astype(str)
                 for frame in (parties,candidates): frame['pct_nominais']=100*frame.votos/nominal if nominal else None
-                left,right=st.columns(2)
-                with left:
-                    st.markdown('**Ranking por partido**');distribution(parties,'partido','votos','Votos nominais válidos','ix_party_chart',limit=12)
-                    csv_table(parties,'ix_partidos')
-                with right:
-                    st.markdown('**Ranking por candidatura**');distribution(candidates,'rotulo','votos','Votos nominais válidos','ix_candidate_chart',limit=12)
-                    csv_table(candidates,'ix_candidatos')
+                st.markdown('**Ranking por partido**')
+                distribution(parties,'partido','votos','Votos nominais válidos','ix_party_chart',limit=12)
+                csv_table(parties,'ix_partidos')
+                st.markdown('**Ranking por candidatura**')
+                distribution(candidates,'rotulo','votos','Votos nominais válidos','ix_candidate_chart',limit=15)
+                csv_table(candidates,'ix_candidatos')
                 with st.expander('Grafo de vínculos partidários'): graph(q)
                 if 'zona' in q.columns:
                     zt=q.groupby('zona',as_index=False).votos.sum().sort_values('votos',ascending=False)
@@ -485,7 +494,9 @@ def integrated(UF,pop,profile,municipal,history,fmt,pct,bars,csv_table,focus='Ex
                 if geography=='uf' or 'codigo_tse' in d:
                     base=breakdown(d,geography,'nominais_validos',region_map,names).rename(columns={'valor':'total_nominal'})
                     counts=breakdown(q,geography,'votos',region_map,names)[['chave','valor']]
-                    m=base.merge(counts,on='chave',how='left').fillna({'valor':0})
+                    m=base.merge(counts,on='chave',how='left',validate='one_to_one')
+                    # A missing numerator is zero only when the approved denominator exists.
+                    m.loc[m.valor.isna() & m.total_nominal.notna(),'valor']=0
                     measure=choose('Medida do mapa eleitoral',['Votos','% dos nominais válidos'],'ix_vote_map')
                     if measure!='Votos': m['valor']=100*m.valor/m.total_nominal.where(m.total_nominal>0)
                     mapping=dict(zip(walk.codigo_tse,walk.codigo_ibge)) if not walk.empty else {}
@@ -539,6 +550,8 @@ def integrated(UF,pop,profile,municipal,history,fmt,pct,bars,csv_table,focus='Ex
         else: st.info('Locais e seções por segundo turno ainda não publicados; selecione o primeiro turno para consultar a referência disponível.')
     with tab_quality:
         round_quality(year,region,uf,turn,region_map,fmt,pct,csv_table)
+        st.caption('A conciliação entre votação por seção, zona e candidatura é um controle separado. A execução não implica aprovação.')
+        st.markdown('[Relatórios de conciliação seção–zona–candidatura](https://github.com/hugosgama/brasil-eleitoral/actions/workflows/section_candidate_audit.yml)')
         st.markdown('**Disponibilidade por granularidade**')
         st.dataframe(pd.DataFrame([
             ['Censo 2022','Brasil → região → UF → município','Disponível no recorte' if not p.empty else 'Sem dado'],

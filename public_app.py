@@ -27,7 +27,10 @@ st.markdown("""<style>
 [data-testid="stSidebar"] [role="radiogroup"] {gap:.35rem}
 [data-testid="stMetric"] {border:1px solid rgba(120,130,145,.26); border-top:3px solid #087F8C; border-radius:10px; padding:1rem 1.1rem; height:100%}
 [data-testid="stMetricLabel"] {white-space:normal; overflow:visible}
-[data-testid="stMetricValue"] {font-size:clamp(1.15rem, 2.1vw, 1.9rem); font-variant-numeric:tabular-nums}
+[data-testid="stMetricValue"] {font-size:clamp(1.1rem, 2vw, 1.75rem); font-variant-numeric:tabular-nums; overflow-wrap:anywhere}
+[data-testid="stMetricValue"] > div {white-space:normal; overflow-wrap:anywhere; text-overflow:clip}
+[data-testid="stCaptionContainer"] {line-height:1.45}
+[data-testid="stSidebar"] [data-testid="stMarkdownContainer"] a {overflow-wrap:anywhere}
 [data-testid="stTabs"] [role="tablist"] {gap:.55rem; overflow-x:auto}
 [data-testid="stTabs"] [role="tab"] {padding:.55rem .6rem; white-space:nowrap}
 [data-testid="stDataFrame"] {border-radius:8px; overflow:hidden}
@@ -41,8 +44,8 @@ def load(name):
     path=ROOT/'public_data'/f'{name}.csv'
     if name=='nacional' and not path.exists(): path=ROOT/'data/seed/eleitorado_nacional.csv'
     return read_csv(str(path),path.stat().st_mtime_ns) if path.exists() else pd.DataFrame()
-def fmt(n): return f'{int(n):,}'.replace(',','.')
-def pct(n): return f'{n:.2f}%'.replace('.',',')
+def fmt(n): return '—' if pd.isna(n) else f'{int(n):,}'.replace(',','.')
+def pct(n): return '—' if pd.isna(n) else f'{n:.2f}%'.replace('.',',')
 def csv_table(d,key):
     with st.expander('Ver tabela e exportar CSV'):
         st.dataframe(d,hide_index=True,use_container_width=True)
@@ -50,6 +53,7 @@ def csv_table(d,key):
 def bars(d,label,value,axis_title,limit=None,color=COLORS[0]):
     if d.empty: return
     total=len(d)
+    d=d.sort_values(value,ascending=False,na_position='last')
     if limit: d=d.head(limit)
     if limit and total>limit: st.caption(f'Exibindo {len(d)} de {total} categorias; a tabela inclui o recorte completo.')
     c=alt.Chart(d).mark_bar(color=color,cornerRadiusEnd=4).encode(
@@ -134,7 +138,7 @@ if page=='Visão geral':
         prev=series[(series.ano==ano-4)&(series.tipo==row.tipo)]
         cols=st.columns(3)
         cols[0].metric('Eleitores aptos',fmt(row.eleitores))
-        cols[1].metric('Variação em quatro anos',pct((row.eleitores/prev.iloc[0].eleitores-1)*100) if not prev.empty else '—')
+        cols[1].metric('Variação em quatro anos',pct((row.eleitores/prev.iloc[0].eleitores-1)*100) if not prev.empty and prev.iloc[0].eleitores>0 else '—')
         cols[2].metric('Eleições na série',str(len(filtered)))
         st.caption('Variação calculada somente entre eleições do mesmo tipo, com quatro anos de intervalo.')
         c=alt.Chart(filtered).mark_bar(cornerRadiusEnd=5).encode(
@@ -152,7 +156,7 @@ if page=='Visão geral':
     c1,c2,c3=st.columns(3)
     c1.metric('Registros municipais do Censo',fmt(population.territorio.nunique()) if not population.empty else '—')
     c2.metric('Anos de perfil eleitoral',str(profile.ano.nunique()) if not profile.empty else '0')
-    c3.metric('Fontes com dados publicados',str(1+int(not population.empty)))
+    c3.metric('Anos com votação integral publicada',fmt(history.resultados_publicados.sum()) if not history.empty else '—')
     if profile.empty: st.info('Perfil por UF: publicação condicionada à reconciliação com os totais oficiais. Ausência de dados não significa zero.')
     if not history.empty:
         st.divider()
@@ -161,7 +165,7 @@ if page=='Visão geral':
         a.metric('Anos catalogados',fmt((history.recursos_resultados>0).sum()))
         b.metric('Recursos oficiais',fmt(len(resources)))
         c.metric('ZIPs históricos íntegros',fmt(archive.status.eq('BRONZE_VALIDADA').sum()) if not archive.empty else '—')
-        d.metric('Anos com resultados publicados',fmt(history.resultados_publicados.sum()))
+        d.metric('Anos com perfil publicado',fmt(history.perfil_publicado.sum()))
         st.caption('Catálogo, integridade Bronze e conciliação Gold são etapas distintas. Os totais abaixo se referem somente a relatórios existentes no repositório.')
         if not result_quality.empty:
             count=result_quality.groupby('status',as_index=False).size().rename(columns={'size':'anos'})

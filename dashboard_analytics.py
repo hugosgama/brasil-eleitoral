@@ -22,19 +22,25 @@ def map_chart(values,shape,name='nome',value='valor',title='Valor'):
         st.warning('Mapa indisponível: códigos territoriais duplicados no recorte. Consulte a tabela para auditoria.')
         return
     lookup=values.set_index('codigo')[[name,value]].to_dict('index')
+    if not any(str(f['properties']['codigo']) in lookup for f in features):
+        st.info('Nenhum código do recorte corresponde à malha disponível. Consulte a tabela.')
+        return
     joined=[]
-    for f in features:
+    # Focus on the selected geography rather than leaving a tiny municipality in a state-wide canvas.
+    matched=[f for f in features if str(f['properties']['codigo']) in lookup]
+    shown_features=matched if len(matched)<len(features) and len(matched)>0 else features
+    for f in shown_features:
         code=str(f['properties']['codigo'])
-        row=lookup.get(code,{name:code,value:None})
+        row=lookup.get(code,{name:f['properties'].get('nome',code),value:None})
         joined.append({**f,'properties':{'codigo':code,'nome':str(row[name]),'valor':None if pd.isna(row[value]) else float(row[value])}})
     c=alt.Chart(alt.Data(values=joined)).mark_geoshape(stroke='#f1f5f9',strokeWidth=.45).encode(
-        color=alt.condition('isValid(datum.properties.valor)',alt.Color('properties.valor:Q',title=title,scale=alt.Scale(scheme='tealblues')),alt.value('#b9bec5')),
+        color=alt.condition('isValid(datum.properties.valor)',alt.Color('properties.valor:Q',title=title,scale=alt.Scale(scheme='tealblues',domain=[0,100]) if '%' in title else alt.Scale(scheme='tealblues',zero=True)),alt.value('#b9bec5')),
         tooltip=[alt.Tooltip('properties.nome:N',title='Território'),alt.Tooltip('properties.valor:Q',title=title,format=',.2f')]
     ).project(type='mercator').properties(height=390).configure_legend(orient='bottom',gradientLength=180,labelLimit=120)
     st.altair_chart(c,use_container_width=True)
     source='IPP — limites do Censo 2022' if shape.parent.name=='rio' else 'IBGE — malha 2022 simplificada'
     shown=sum(str(f['properties']['codigo']) in lookup for f in features)
-    st.caption(f'{source}. {shown} de {len(values)} códigos encontrados na malha. Cinza = fora do recorte ou sem dado; não significa zero.')
+    st.caption(f'{source}. {shown} de {len(values)} códigos encontrados na malha. Cinza = sem medida; áreas fora do recorte não são desenhadas. Não significa zero.')
 def census_map(pop,uf):
     if pop.empty: return
     st.markdown('**Mapa coroplético — população residente**')

@@ -26,7 +26,9 @@ def run(year,out):
         m=dict(ano=year,fonte=url,sha256=sha,linhas=n,chaves=total,divergencias_internas=bad,ufs_ausentes=missing,turnos=[r[0] for r in con.execute("SELECT DISTINCT turno FROM d_gold ORDER BY turno").fetchall()],status='VALIDACAO_INTERNA_OK' if not bad and not missing else 'DIVERGENTE',observacao='Apuração oficial por cargo/eleição/turno; validação interna, não aprovação da votação por candidato.')
         (out/f'manifest_{year}.json').write_text(json.dumps(m,ensure_ascii=False,indent=2))
         print(m,flush=True)
-        if m['status']!='VALIDACAO_INTERNA_OK':return
+        if m['status']!='VALIDACAO_INTERNA_OK':
+            for path in (out/f'apuracao_{year}.parquet',out/f'apuracao_uf_{year}.csv'):path.unlink(missing_ok=True)
+            return
         con.execute("COPY (SELECT * FROM d_gold ORDER BY uf,eleicao,turno,cargo_id,codigo_tse) TO ? (FORMAT PARQUET,COMPRESSION ZSTD)",[str(out/f'apuracao_{year}.parquet')])
         con.execute("COPY (SELECT ano,eleicao,turno,cargo_id,cargo,uf,"+','.join(f'SUM({x})::BIGINT AS {x}' for x in MEAS)+" FROM d_gold GROUP BY ALL ORDER BY uf,eleicao,turno,cargo_id) TO ? (FORMAT CSV,HEADER)",[str(out/f'apuracao_uf_{year}.csv')])
 if __name__=='__main__':

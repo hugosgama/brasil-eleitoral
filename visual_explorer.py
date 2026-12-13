@@ -6,12 +6,15 @@ import streamlit as st
 PALETTE=['#087F8C','#E3A546','#5475A8','#8868A9','#47A38B','#B96B63','#718096','#C4CAD3']
 def composition(frame,label,value,limit=12,other='Demais categorias'):
     """Top categories plus residual, conserving the full additive denominator."""
-    if frame.empty:return frame[[label,value]].copy()
+    if limit<1:raise ValueError('Limite deve ser positivo')
+    if frame.empty:return frame[[label,value]].assign(participacao=pd.Series(dtype=float))
     q=frame[[label,value]].copy()
+    q[label]=q[label].fillna('Não informado').astype(str)
     if q[value].isna().any() or (q[value]<0).any():raise ValueError('Composição exige medidas completas e não negativas')
     q=q.groupby(label,as_index=False,dropna=False)[value].sum().sort_values(value,ascending=False)
     if len(q)>limit:
         remainder=q.iloc[limit:][value].sum()
+        while other in set(q[label]): other+=' (agrupamento)'
         q=pd.concat([q.iloc[:limit],pd.DataFrame([{label:other,value:remainder}])],ignore_index=True)
     total=q[value].sum()
     q['participacao']=100*q[value]/total if total else 0.0
@@ -19,7 +22,10 @@ def composition(frame,label,value,limit=12,other='Demais categorias'):
 def distribution(frame,label,value,title,key,limit=12):
     if frame.empty:return
     mode=st.radio('Visualização', ['Valores','Participação (%)','Composição'],horizontal=True,key=key)
-    q=composition(frame,label,value,limit)
+    try: q=composition(frame,label,value,limit)
+    except ValueError:
+        st.warning('Distribuição indisponível: há medidas ausentes ou inválidas. Consulte a tabela.')
+        return
     if q[value].sum()<=0:
         st.info('Não há valores positivos nesta distribuição.');return
     q['categoria']=q[label].astype(str)
@@ -29,7 +35,7 @@ def distribution(frame,label,value,title,key,limit=12):
         st.altair_chart(chart.properties(height=285),use_container_width=True)
     else:
         measure=value if mode=='Valores' else 'participacao'
-        c=alt.Chart(q).encode(y=alt.Y('categoria:N',sort='-x',title=None,axis=alt.Axis(labelLimit=220)),x=alt.X(measure+':Q',title=title if mode=='Valores' else 'Participação no recorte (%)',axis=alt.Axis(format='~s' if mode=='Valores' else '.0f')),tooltip=tip)
+        c=alt.Chart(q).encode(y=alt.Y('categoria:N',sort='-x',title=None,axis=alt.Axis(labelLimit=220)),x=alt.X(measure+':Q',title=title if mode=='Valores' else 'Participação no recorte (%)',axis=alt.Axis(format='~s' if mode=='Valores' else '.0f'),scale=alt.Scale(zero=True) if mode=='Valores' else alt.Scale(domain=[0,100])),tooltip=tip)
         st.altair_chart(c.mark_bar(color=PALETTE[0],cornerRadiusEnd=4).properties(height=max(180,min(470,31*len(q)+35))),use_container_width=True)
     st.caption('Percentuais sobre toda a distribuição selecionada. As categorias fora do limite visual são agrupadas em Demais categorias; a tabela preserva os dados completos.')
 def age_order(value):
@@ -61,7 +67,8 @@ def historical_comparison(municipal,scope_fn,fmt):
     if d.empty:return
     q=d.groupby('ano',as_index=False).eleitores.sum().sort_values('ano')
     if len(q)<2:return
-    q['variacao']=100*q.eleitores.pct_change()
+    q['variacao']=100*q.eleitores.pct_change(fill_method=None)
+    q.loc[~q.variacao.between(-float('inf'),float('inf'),inclusive='neither'),'variacao']=None
     st.markdown('**Evolução do eleitorado no recorte**')
     c=alt.Chart(q).mark_line(point=alt.OverlayMarkDef(size=90),color=PALETTE[0]).encode(x=alt.X('ano:O',title='Pleito'),y=alt.Y('eleitores:Q',title='Eleitores',scale=alt.Scale(zero=False),axis=alt.Axis(format='~s')),tooltip=['ano:O',alt.Tooltip('eleitores:Q',format=',.0f'),alt.Tooltip('variacao:Q',format='.2f',title='Variação desde observação anterior (%)')])
     st.altair_chart(c.properties(height=230),use_container_width=True)

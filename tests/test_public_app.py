@@ -109,3 +109,16 @@ class DashboardTest(unittest.TestCase):
         self.assertFalse(a.exception)
         self.assertEqual(a.selectbox(key='ix_round').value,'2')
         self.assertTrue(any('segundo turno ainda não publicados' in x.value for x in a.info))
+
+    def test_reset_and_all_pages(self):
+        root=Path(__file__).resolve().parents[1]
+        a=AppTest.from_file(str(root/'public_app.py'),default_timeout=60).run()
+        for page in ('Exploração integrada','Socioeconomia e violência','Locais e seções'):
+            a.sidebar.radio[0].set_value(page).run()
+            self.assertFalse(a.exception,page)
+        a.selectbox(key='ix_region').select('Sudeste').run()
+        a.selectbox(key='ix_uf').select('RJ').run()
+        a.button(key='ix_reset').click().run()
+        self.assertFalse(a.exception)
+        self.assertEqual(a.selectbox(key='ix_region').value,'Todos')
+        self.assertEqual(a.selectbox(key='ix_uf').value,'Todos')

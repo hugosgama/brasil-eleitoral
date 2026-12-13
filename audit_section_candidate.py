@@ -43,17 +43,17 @@ def load(con,path,year,uf,table,mapping,section=False,append=False):
 def audit(con,year,uf,out):
     k=','.join(KEY)
     # SQ_CANDIDATO is the registry identity; the ballot number is scoped by zone/cargo/election.
-    con.execute(f'CREATE TABLE ref AS SELECT {k},numero,candidato_id,SUM(brutos)::BIGINT brutos,CASE WHEN COUNT(validos)=COUNT(*) AND MIN(validos)>=0 THEN SUM(validos)::BIGINT END validos FROM vz GROUP BY ALL')
+    con.execute(f'CREATE TABLE ref AS SELECT {k},numero,candidato_id,CASE WHEN MIN(brutos)>=0 THEN SUM(brutos)::BIGINT END brutos,CASE WHEN COUNT(validos)=COUNT(*) AND MIN(validos)>=0 THEN SUM(validos)::BIGINT END validos FROM vz GROUP BY ALL')
     con.execute(f'CREATE TABLE mapping AS SELECT {k},numero,COUNT(*) n,MIN(candidato_id) candidato_id FROM ref GROUP BY ALL')
     con.execute(f'CREATE TABLE registry_match AS SELECT r.*, (SELECT COUNT(*) FROM registry c WHERE TRY_CAST(c.ano AS BIGINT)=r.ano AND TRY_CAST(c.eleicao AS BIGINT)=r.eleicao AND TRY_CAST(c.cargo_id AS BIGINT)=r.cargo AND TRY_CAST(c.candidato_id AS BIGINT)=r.candidato_id AND TRY_CAST(c.numero AS BIGINT)=r.numero AND (c.uf=r.uf OR (r.cargo=1 AND c.uf IN (\'BR\',\'ZZ\'))) AND (r.cargo NOT IN (11,12,13) OR TRY_CAST(c.unidade_eleitoral AS BIGINT)=r.municipio)) cadastro_pares FROM ref r')
     # Keep every ballot number, including special votes; classify only after establishing candidate mapping.
-    con.execute(f'CREATE TABLE sec AS SELECT {k},secao,numero,SUM(votos)::BIGINT votos,COUNT(*) linhas FROM sv GROUP BY ALL')
-    con.execute(f'CREATE TABLE sec_zone AS SELECT {k},numero,SUM(votos)::BIGINT observado FROM sec GROUP BY ALL')
+    con.execute(f'CREATE TABLE sec AS SELECT {k},secao,numero,CASE WHEN MIN(votos)>=0 THEN SUM(votos)::BIGINT END votos,COUNT(*) linhas FROM sv GROUP BY ALL')
+    con.execute(f'CREATE TABLE sec_zone AS SELECT {k},numero,CASE WHEN COUNT(votos)=COUNT(*) THEN SUM(votos)::BIGINT END observado FROM sec GROUP BY ALL')
     con.execute(f"""CREATE TABLE checks AS
         SELECT {','.join('COALESCE(s.'+x+',r.'+x+') AS '+x for x in KEY)},COALESCE(s.numero,r.numero) numero,r.candidato_id,s.observado,r.brutos referencia,r.validos,
         CASE WHEN r.candidato_id IS NULL THEN 'SEM_CANDIDATO_NA_ZONA'
              WHEN m.n<>1 THEN 'NUMERO_AMBIGUO'
-             WHEN r.brutos<0 OR r.candidato_id<=0 OR r.cadastro_pares<>1 THEN 'CADASTRO_OU_MEDIDA_INVALIDA'
+             WHEN r.brutos IS NULL OR r.candidato_id<=0 OR r.cadastro_pares<>1 THEN 'CADASTRO_OU_MEDIDA_INVALIDA'
              WHEN s.observado IS NULL AND r.brutos=0 THEN 'OK_ZERO'
              WHEN s.observado IS NULL THEN 'SEM_SECAO'
              WHEN s.observado=r.brutos THEN 'OK'
