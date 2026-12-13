@@ -28,11 +28,28 @@ class MedallionTests(unittest.TestCase):
             p=Path('maps/RJ_Municipios_2022.geojson')
             self.assertEqual(quality(p,classify(p),root)[0],'INVENTARIADO_COM_HASH')
 
-    def test_manifest_list(self):
+    def test_manifest_list_exact_reference(self):
         import json
         from build_medallion import quality
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp);(root/"maps").mkdir()
             p=Path("maps/BR_UF_2022.geojson")
             (root/"maps/manifest.json").write_text(json.dumps([{"arquivo":p.name,"sha256":"x"}]))
-            self.assertEqual(quality(p,classify(p),root),("FONTE_INVENTARIADA","maps/manifest.json"))
+            self.assertEqual(quality(p,classify(p),root),("INVENTARIADO_COM_HASH","maps/manifest.json"))
+
+    def test_manifest_list_missing_hash(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root=Path(temp);(root/"maps").mkdir()
+            p=Path("maps/BR_UF_2022.geojson")
+            (root/"maps/manifest.json").write_text('[{"arquivo":"BR_UF_2022.geojson"}]')
+            self.assertEqual(quality(p,classify(p),root)[0],"CONSULTAR_MANIFESTO_LISTA")
+    def test_duckdb_materialization(self):
+        import duckdb
+        with tempfile.TemporaryDirectory() as temp:
+            root=Path(temp);source=root/"public";source.mkdir()
+            (source/"nacional.csv").write_text("ano,eleitores\n2024,10\n")
+            db=root/"catalog.duckdb"
+            result=build(source,root/"out",db=db)
+            self.assertEqual(result["status_views"],"OK")
+            with duckdb.connect(str(db),read_only=True) as c:
+                self.assertEqual(c.execute("SELECT eleitores FROM gold.fato_eleitorado_nacional").fetchone()[0],"10")

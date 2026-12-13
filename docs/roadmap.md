@@ -7,7 +7,8 @@ Aprovação é evidência verificável, não mera existência de código. Estado
 - [x] Apuração por zona aprovada em 133/133 no consolidado inicial.
 - [x] Implementar publicação independente por UF/componente e conservação no particionamento.
 - [x] Corrigir caminho de exportação DuckDB de SP 2022 e adicionar testes de regressão; CI aprovado.
-- [ ] Confirmar reprocessamento real de SP e investigar demais divergências por chave, fonte, versão e classificação jurídica.
+- [x] Confirmar reprocessamento real de SP 2022.
+- [ ] Investigar os 13 recortes restantes por chave, fonte, versão e classificação jurídica.
 - [ ] Obter 665/665 controles aprovados e 133/133 recortes OK_COMPONENTES, sem divergências inexplicadas; manter estados não comparáveis explícitos.
 - [ ] Conferir agregados domésticos/regionais e somas por turno/cargo com cobertura integral; tratar exterior separadamente.
 - [ ] Validar identidade e cobertura cadastral de seções, partido/candidatura e destinação dos votos quando a fonte oferecer referência comparável.
@@ -46,3 +47,14 @@ Aprovação é evidência verificável, não mera existência de código. Estado
 - [x] Implementar dimensões por pleito, ponte candidatura/partido, fatos de controle e agregados de qualidade.
 - [ ] Confirmar execução em todos os anos, validar artefatos e corrigir divergências observadas.
 - [ ] Integrar resultados aprovados aos painéis de qualidade e ampliar controles de perfil, locais e histórico.
+
+## Prioridade imediata: Data Quality
+- [x] Materializar 18 tabelas de qualidade (artefato 49084332316).
+- [x] Desbloquear imports de auditoria sem Streamlit.
+- [x] Corrigir teste duplicado e leitura de manifesto de mapas; validar nova CI.
+- [ ] Confirmar materialização das views e corrigir schemas incompatíveis sem coerção silenciosa.
+- [ ] Analisar 63 regras divergentes e 138 sem referência (201 pendências do mart de qualidade); resolver ou documentar evidência de não comparabilidade.
+- [ ] Diagnosticar erros técnicos do mart de validação e confirmar nova execução dos cinco anos.
+- [ ] Validar contratos, deriva de schemas e integridade referencial; persistir histórico por execução.
+- [ ] Publicar no dashboard apenas agregados de qualidade com evidência e cobertura explícita.
+- [ ] Implantar armazenamento durável, orquestração incremental e dimensões históricas com identidade comprovada.

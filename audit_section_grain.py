@@ -38,7 +38,9 @@ def run(data,out,years=YEARS,ufs=None):
                         c.execute(f"COPY (SELECT * FROM ({query}) WHERE status<>'OK') TO ? (FORMAT CSV,HEADER)",[str(dest/f"{name}.csv")])
                         status="OK" if counts and set(counts)=={"OK"} else "PENDENTE"
                         checks.append(dict(teste=name,status=status,contagens=counts))
-                    except Exception as e:checks.append(dict(teste=name,status="ERRO_TECNICO",motivo=str(e)[:400]))
+                    except Exception as e:
+                        checks.append(dict(teste=name,status="ERRO_TECNICO",motivo=str(e)[:400]))
+                        print("ERRO_TECNICO",year,uf,name,str(e)[:400],flush=True)
                 def unavailable(name,reason):checks.append(dict(teste=name,status="SEM_REFERENCIA",motivo=reason))
                 components=m.get("componentes",{})
                 def approved(name):return components.get(name,{}).get("status","").startswith("OK")
@@ -82,6 +84,7 @@ def run(data,out,years=YEARS,ufs=None):
     summary=dict(recortes=len(reports),status="OK_CONTROLES" if reports and all(r["status"]=="OK_CONTROLES" for r in reports) else "PENDENTE",
         por_status=dict(Counter(r["status"] for r in reports)),controles=dict(Counter(c["status"] for r in reports for c in r["controles"])),recortes_detalhados=reports)
     (out/"manifest.json").write_text(json.dumps(summary,ensure_ascii=False,indent=2),encoding="utf-8")
+    print(json.dumps({k:v for k,v in summary.items() if k!="recortes_detalhados"},ensure_ascii=False),flush=True)
     return summary
 if __name__=="__main__":
     a=argparse.ArgumentParser();a.add_argument("--data",type=Path,default=ROOT/"public_data");a.add_argument("--out",type=Path,required=True)

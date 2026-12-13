@@ -25,3 +25,11 @@ jobs:
             data/lakehouse/*/catalog.csv
             data/lakehouse/manifest.json
           retention-days: 30
+          if-no-files-found: error
+      - name: Gate de materializacao
+        run: |
+          python - <<'PY'
+          import json
+          m=json.load(open('data/lakehouse/manifest.json'))
+          assert m.get('status_views')=='OK',m.get('views_pendentes')
+          PY

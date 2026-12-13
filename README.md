@@ -10,8 +10,8 @@ Snapshot documental de 13/12/2026; os manifestos vinculados prevalecem sobre nú
 
 | Área | Cobertura e situação |
 |---|---|
-| Detalhamento eleitoral 2018–2026 | 133 recortes domésticos UF/ano processados; 119 integralmente aprovados; 14 pendentes |
-| Controles do detalhamento | 643/665 aprovados (96,69%); apuração por zona 133/133 |
+| Detalhamento eleitoral 2018–2026 | 133 recortes domésticos UF/ano processados; 120 integralmente aprovados; 13 pendentes |
+| Controles do detalhamento | 644/665 aprovados (96,84%); apuração por zona 133/133 |
 | Matriz municipal histórica 1994–2026 | 17 anos; 1994 e 2022 OK; oito divergentes; sete com medida não comparável |
 | Acervo histórico | Inventário principal: 1.861 recursos e 36 anos de resultados (1933–2026); 56 ZIPs históricos verificados em 19 anos |
 | Catálogo integral TSE | 190 conjuntos, 6.115 recursos; não equivale à ingestão |
@@ -69,15 +69,31 @@ O lote nacional local escreve em `--out`; o workflow publica em `public_data/exp
 | [Deploy e operação](docs/deploy.md) | CI/CD, recuperação e segurança |
 | [Status](docs/status.md) | Indicadores, pendências e evidências |
 | [Roadmap](docs/roadmap.md) | Critérios de aceite para 100% |
+| [Data mart de qualidade](docs/data_quality_mart.md) | 18 tabelas e 14 regras |
+| [Data mart de validação](docs/mart_validacao.md) | Conciliação por chave e candidatura |
+| [Auditoria de schemas](docs/auditoria_schemas.md) | Contratos e drift |
+| [Auditoria de seções](docs/auditoria_secoes.md) | Seção, zona e cadastro |
+| [Auditoria demográfica](docs/auditoria_demografica_candidaturas.md) | Perfil e candidaturas |
+| [Pendências e saneamento](docs/pendencias.md) | Evidências, prioridades e critérios de fechamento |
 
 ## Relatórios vivos
 
 [Conciliação nacional](public_data/national_detail/manifest.json) · [Cobertura por UF/ano](public_data/national_detail/cobertura.csv) · [Matriz histórica](public_data/results/summary.csv) · [Perfil e Censo](public_data/reconciliation_summary.csv) · [Auditoria seção/candidatura](public_data/section_audit/) · [Catálogo governamental](public_data/govbr/manifest.json).
 
-Bronze registra fontes e hashes, Silver normaliza chaves e medidas, Gold disponibiliza snapshots e diagnósticos. Não somar fontes sobrepostas, cargos ou turnos. Não inferir voto individual de características demográficas. Credenciais ficam fora do Git; `DADOS_GOV_BR_TOKEN` é um secret de Actions. O GitHub não substitui um data lake durável.
+Bronze registra fontes e hashes, Silver normaliza chaves e medidas, Gold disponibiliza fatos analíticos; Governança mantém diagnósticos. Não somar fontes sobrepostas, cargos ou turnos. Não inferir voto individual de características demográficas. Credenciais ficam fora do Git; `DADOS_GOV_BR_TOKEN` é um secret de Actions. O GitHub não substitui um data lake durável.
 
 Fontes estaduais adicionais: [Dados Abertos RJ e validação territorial](docs/dados_abertos_rj.md). [Governança e release](docs/governanca.md).
 
 ## Camadas medalhão
 
 [Catálogo por camada e materialização local](lakehouse/README.md). Execute `python build_medallion.py --materialize --db data/lakehouse/catalog.duckdb` para organizar os snapshots existentes sem duplicação de dados. A pasta `public_data` continua como interface de publicação compatível.
+
+## Data Quality local
+
+```sh
+python build_quality_mart.py --out data/quality_mart
+python build_validation_mart.py --ano 2024 --uf RJ --out data/validation_mart/2024
+python audit_schema_contracts.py --out data/schema_audit --strict
+python audit_section_grain.py --ano 2024 --out data/section_grain --strict
+```
+A execução verificada do mart de qualidade gerou 18 tabelas, 1.862 controles (1.661 OK, 63 divergentes, 138 sem referência), 1.360 ocorrências e 201 entradas na fila de saneamento. O gate reprovou corretamente. Consulte status.md para evidências.

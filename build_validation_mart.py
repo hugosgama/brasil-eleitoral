@@ -21,13 +21,14 @@ def group(rel,keys,measure,where="TRUE"):
     k=",".join(keys)
     return f"""SELECT {k},CASE WHEN COUNT({measure})=COUNT(*) AND MIN({measure})>=0 THEN SUM({measure})::BIGINT END valor,
         COUNT(*)::BIGINT linhas FROM {rel} WHERE {where} GROUP BY {k}"""
-def compare(left,right,keys,test,unique_left=False,unique_right=False):
+def compare(left,right,keys,test,unique_left=False,unique_right=False,zero_absent=False):
     fields=",".join(f"COALESCE(a.{k},b.{k}) AS {k}" for k in keys)
     join=" AND ".join(f"a.{k}=b.{k}" for k in keys)
     dup=(" OR a.linhas>1" if unique_left else "")+(" OR b.linhas>1" if unique_right else "")
-    return f"""SELECT {fields},{lit(test)} teste,a.valor observado,b.valor referencia,
-        a.valor-b.valor diferenca,a.linhas linhas_observado,b.linhas linhas_referencia,
-        CASE WHEN a.linhas IS NULL THEN 'SEM_OBSERVADO'
+    zero="a.linhas IS NULL AND b.valor=0 AND b.linhas=1" if zero_absent else "FALSE"
+    return f"""SELECT {fields},{lit(test)} teste,CASE WHEN {zero} THEN 0 ELSE a.valor END observado,b.valor referencia,
+        CASE WHEN {zero} THEN 0 ELSE a.valor-b.valor END diferenca,a.linhas linhas_observado,b.linhas linhas_referencia,
+        CASE WHEN {zero} THEN 'OK' WHEN a.linhas IS NULL THEN 'SEM_OBSERVADO'
         WHEN b.linhas IS NULL THEN 'SEM_REFERENCIA'
         WHEN FALSE {dup} THEN 'CHAVE_DUPLICADA'
         WHEN a.valor IS NULL OR b.valor IS NULL THEN 'MEDIDA_AUSENTE_OU_INVALIDA'
@@ -103,7 +104,7 @@ def run(data,out,year,ufs=None):
                     tests.append((year,uf,test,"SEM_COMPONENTE_APROVADO",None));return None
                 name="tmp_control"
                 try:
-                    table(c,name,compare(left,right,keys,test,ul,ur))
+                    table(c,name,compare(left,right,keys,test,ul,ur,test in ("nominais_candidato_zona","nominais_partido_zona","legenda_partido_zona")))
                     n=c.execute("SELECT COUNT(*) FROM tmp_control").fetchone()[0]
                     bad=c.execute("SELECT COUNT(*) FROM tmp_control WHERE status<>'OK'").fetchone()[0]
                     tests.append((year,uf,test,"SEM_CHAVES" if not n else "DIVERGENTE" if bad else "OK",n))
@@ -152,6 +153,7 @@ def run(data,out,year,ufs=None):
                 else:tests.append((year,uf,"integridade_candidatura_zona","ERRO_TECNICO",None))
             else:tests.append((year,uf,"integridade_candidatura_zona","SEM_COMPONENTE_APROVADO",None))
             reports.append(dict(ano=year,uf=uf,erros=errors,testes=tests));print(year,uf,len(errors),flush=True)
+            for error in errors:print("ERRO_TECNICO",year,uf,error,flush=True)
         c.execute("CREATE TABLE fato_cobertura_componente (ano INTEGER,uf VARCHAR,componente VARCHAR,status_origem VARCHAR,arquivos INTEGER,status VARCHAR)")
         if coverage:c.executemany("INSERT INTO fato_cobertura_componente VALUES (?,?,?,?,?,?)",coverage)
         export(c,"fato_cobertura_componente",out,"governanca")
@@ -165,7 +167,7 @@ def run(data,out,year,ufs=None):
         if regpaths:
             try:
                 reg=read(regpaths)
-                table(c,"dim_partido_pleito",f"""SELECT ano,eleicao,numero_partido,MIN(partido) partido,
+                table(c,"dim_partido_pleito",f"""SELECT ano,eleicao,numero_partido,CASE WHEN COUNT(DISTINCT partido)=1 THEN MIN(partido) END partido,
                     COUNT(DISTINCT partido) variantes_sigla,COUNT(*) candidaturas
                     FROM {reg} GROUP BY ano,eleicao,numero_partido""")
                 export(c,"dim_partido_pleito",out,"silver")

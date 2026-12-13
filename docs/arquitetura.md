@@ -42,7 +42,7 @@ flowchart TD
 
 - Bronze preserva arquivos locais com hash; CI pode usar artefatos temporários. Não existe backup durável de todos os microdados em nuvem.
 - Silver conserva chaves, medidas ausentes e classificações da fonte. DuckDB agrega sem imputação.
-- Gold detalhado: `public_data/explorer_detail/ANO/UF/`. Cada componente possui status próprio. Índices territoriais podem existir mesmo se uma medida falhar.
+- Interface de publicação detalhada: `public_data/explorer_detail/ANO/UF/`, com famílias Silver (seções e índices) e Gold (agregados de zona). Cada componente possui status próprio. Índices territoriais podem existir mesmo se uma medida falhar.
 - O workflow nacional usa 25 lotes (cinco anos × cinco regiões). DF municipal é não aplicável. Publicação por UF, tentativas de push sem sobrescrever um recorte integralmente aprovado com um reprovado.
 - `public_data/national_detail/` contém cobertura e agregados por UF. A interface exige todas as UFs aplicáveis do recorte para cada componente usado como total regional/doméstico. O exterior não está incluído.
 - Parquet de seção grande é repartido por zona, com verificação de conservação de linhas e votos. Limite operacional de 90 MiB por arquivo; o GitHub não é um data lake.
@@ -55,3 +55,7 @@ Fatos de votação, perfil, Censo e segurança têm grãos e universos diferente
 ## Catálogo e materialização das camadas
 
 Consultar [organização medalhão](../lakehouse/README.md). `public_data` é a interface de publicação, não uma camada homogênea. O inventário classifica cada arquivo por tratamento e conserva o status da fonte. `build_medallion.py` gera a estrutura física local por links e schemas DuckDB separados. Governança é transversal, fora das três camadas.
+
+## Marts de qualidade e validação
+
+`build_quality_mart.py` materializa 18 tabelas em DuckDB e Parquet: dimensões Silver, fatos de controle Governança e agregados/fila Gold. `build_validation_mart.py` gera controles detalhados por zona, seção e candidatura em Parquet por ano/UF. Os marts são complementares: não somar chaves de testes distintos como votos. Os gates distinguem execução, aprovação e ausência de fonte. Consultar [qualidade](data_quality_mart.md), [validação](mart_validacao.md) e [pendências](pendencias.md).

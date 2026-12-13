@@ -53,10 +53,6 @@ def quality(path,rule,public):
         matches=[x for x in m if isinstance(x,dict) and x.get("arquivo")==path.name]
         return ("INVENTARIADO_COM_HASH" if len(matches)==1 and matches[0].get("sha256") else "CONSULTAR_MANIFESTO_LISTA"),ref
     if not isinstance(m,dict):return "FORMATO_MANIFESTO_NAO_SUPORTADO",ref
-    if isinstance(m,list):
-        matches=[x for x in m if isinstance(x,dict) and x.get("arquivo")==path.name]
-        return ("FONTE_INVENTARIADA" if len(matches)==1 else "SEM_STATUS_ESPECIFICO"),ref
-    if not isinstance(m,dict):return "MANIFESTO_FORMATO_INESPERADO",ref
     if s.startswith("national_detail/"):
         c=m.get("componentes",{}).get(component,{})
         return ("PARCIAL" if c.get("pendentes") else "COBERTURA_COMPONENTE_REGISTRADA" if c.get("ufs") else "SEM_STATUS"),ref
@@ -96,17 +92,22 @@ def build(public,out,bronze=None,materialize=False,db=None):
         if db.exists():raise FileExistsError("Use um novo arquivo DuckDB: "+str(db))
         with duckdb.connect(str(db)) as con:
             for layer in LAYERS:con.execute("CREATE SCHEMA "+ident(layer))
+            manifest["views_criadas"]=[]
             for (layer,table,suffix),paths in sorted(groups.items()):
                 if layer=="governanca" or suffix not in (".csv",".parquet"):continue
                 names="["+",".join(quote(p) for p in paths)+"]"
                 if suffix==".parquet":query=f"read_parquet({names},union_by_name=false,hive_partitioning=false)"
                 else:query=f"read_csv({names},header=true,all_varchar=true,union_by_name=false)"
                 view=ident(layer)+"."+ident(table)
-                try:con.execute(f"CREATE VIEW {view} AS SELECT * FROM {query}")
+                try:
+                    con.execute(f"CREATE VIEW {view} AS SELECT * FROM {query}")
+                    con.execute(f"DESCRIBE SELECT * FROM {view}")
+                    manifest["views_criadas"].append(layer+"."+table)
                 except duckdb.Error as e:
                     manifest.setdefault("views_pendentes",[]).append(dict(camada=layer,tabela=table,motivo=str(e)[:400]))
             for layer in LAYERS:
                 con.execute(f"CREATE TABLE {ident(layer)}.catalogo AS SELECT * FROM read_csv({quote(out/layer/'catalog.csv')},header=true,all_varchar=true)")
+        manifest["status_views"]="PENDENTE" if manifest.get("views_pendentes") else "OK"
         (out/"manifest.json").write_text(json.dumps(manifest,ensure_ascii=False,indent=2),encoding="utf-8")
     print(json.dumps(manifest,ensure_ascii=False),flush=True);return manifest
 if __name__=="__main__":

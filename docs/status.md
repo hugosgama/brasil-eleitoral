@@ -1,16 +1,16 @@
 # Estado do projeto — 13/12/2026
 
-Snapshot documental baseado nos manifestos versionados; não é monitoramento em tempo real. O relatório nacional anterior ao novo reprocessamento permanece como referência até publicação de novo consolidado.
+Snapshot documental baseado nos manifestos versionados; não é monitoramento em tempo real. Os números abaixo refletem o consolidado publicado e os logs de execução consultados.
 
 ## Detalhamento nacional (2018–2026)
 
-133 recortes aplicáveis, 119 OK (89,47%), 14 pendentes, 2 não aplicáveis (DF 2020 e 2024). 643/665 controles OK (96,69%). Todos os recortes foram processados na primeira execução nacional; o workflow terminou com reprovação de qualidade, não com ausência total dos dados.
+133 recortes aplicáveis, 120 OK (90,23%), 13 pendentes, 2 não aplicáveis (DF 2020 e 2024). 644/665 controles OK (96,84%). Todos os recortes foram processados na primeira execução nacional; o workflow terminou com reprovação de qualidade, não com ausência total dos dados.
 
 | Ano | Aprovados | Aplicáveis | Pendentes |
 |---|---:|---:|---:|
 | 2018 | 24 | 27 | 3 |
 | 2020 | 24 | 26 | 2 |
-| 2022 | 24 | 27 | 3 |
+| 2022 | 25 | 27 | 2 |
 | 2024 | 21 | 26 | 5 |
 | 2026 | 26 | 27 | 1 |
 
@@ -20,7 +20,7 @@ Snapshot documental baseado nos manifestos versionados; não é monitoramento em
 | Candidatos por zona | 125 |
 | Partidos/legenda por zona | 124 |
 | Apuração por seção | 132 |
-| Votos brutos por seção | 129 |
+| Votos brutos por seção | 130 |
 
 ### Recortes pendentes no consolidado
 
@@ -33,7 +33,6 @@ Snapshot documental baseado nos manifestos versionados; não é monitoramento em
 | 2020 | SP | Partidos |
 | 2022 | AM | Apuração por seção |
 | 2022 | PE | Votos brutos por seção |
-| 2022 | SP | Votos brutos por seção (erro técnico DuckDB) |
 | 2024 | PA | Candidatos, partidos |
 | 2024 | MA | Candidatos, partidos |
 | 2024 | PI | Candidatos, partidos |
@@ -41,7 +40,7 @@ Snapshot documental baseado nos manifestos versionados; não é monitoramento em
 | 2024 | GO | Candidatos, partidos |
 | 2026 | AP | Candidatos, partidos |
 
-Correção de exportação de SP, conservação de votos após particionamento e novos diagnósticos foram publicados em [c9f0bef](https://github.com/hugosgama/brasil-eleitoral/commit/c9f0bef056979e4ec5b59ba8d5fce91e6ee542ab); CI aprovou as correções. Reprocessamento nacional [49068752492](https://github.com/hugosgama/brasil-eleitoral/actions/runs/49068752492): ainda não havia novo consolidado no snapshot. Não declarar o dado reprocessado como aprovado antes da publicação.
+Correção de exportação de SP, conservação de votos após particionamento e novos diagnósticos foram publicados em [c9f0bef](https://github.com/hugosgama/brasil-eleitoral/commit/c9f0bef056979e4ec5b59ba8d5fce91e6ee542ab); CI aprovou as correções. Reprocessamento nacional [49068752492](https://github.com/hugosgama/brasil-eleitoral/actions/runs/49068752492): novo manifesto SP 2022 aprovado; o consolidado registra 120 recortes aprovados.
 
 ## Outras fontes
 
@@ -51,9 +50,21 @@ Correção de exportação de SP, conservação de votos após particionamento e
 - Censo: 5.598 testes aprovados; RJ AP/RA/bairro: 79 testes, zero divergências.
 - IBGE contexto e ISP RJ 2014–2025: manifestos OK nos controles próprios; não implica cruzamento com zona/seção.
 - Base dos Dados: catálogo e triangulação com arquivos TSE; validação BigQuery autenticada integral não demonstrada.
-- CI: [49068878580](https://github.com/hugosgama/brasil-eleitoral/actions/runs/49068878580) aprovado. Deploy público em navegador e desempenho nacional não verificados nesta revisão.
-- Volume: árvore de public_data observada em torno de 1,61 GB (soma de tamanhos de blobs atuais, não tamanho comprimido do clone). Planejar armazenamento externo antes de crescer indefinidamente.
+- CI [49084332327](https://github.com/hugosgama/brasil-eleitoral/actions/runs/49084332327): 96 testes, uma falha por expectativa duplicada de manifesto; correção publicada, nova execução a confirmar. Deploy público em navegador e desempenho nacional não verificados nesta revisão.
+- Volume: 2.898 arquivos em public_data, aproximadamente 1,70 GB (soma de tamanhos de blobs atuais, não tamanho comprimido do clone). Planejar armazenamento externo antes de crescer indefinidamente.
 
 ## Evidências dinâmicas
 
 [Consolidado nacional](../public_data/national_detail/manifest.json) · [Cobertura](../public_data/national_detail/cobertura.csv) · [Manifestos estaduais](../public_data/explorer_detail/) · [GovBR](../public_data/govbr/manifest.json) · [TSE integral](../public_data/tse/catalogo_manifest.json) · [Histórico municipal](../public_data/results/summary.csv) · [Perfil/Censo](../public_data/reconciliation_summary.csv) · [RJ](../public_data/rio/manifest.json) · [Contexto IBGE](../public_data/context/ibge_manifest.json) · [ISP](../public_data/context/isp_manifest.json). Ver [critérios de aceite](roadmap.md).
+
+## Qualidade e materialização
+
+- [Mart de qualidade 49084332316](https://github.com/hugosgama/brasil-eleitoral/actions/runs/49084332316): 18 tabelas geradas; 1.862 controles, 1.661 OK (89,20%), 63 divergentes, 138 sem referência, zero erros técnicos registrados; 1.360 ocorrências, 201 entradas na fila. Gate reprovado, artefato gerado.
+- [Auditoria independente de release 49084332412](https://github.com/hugosgama/brasil-eleitoral/actions/runs/49084332412): 44 testes independentes OK, mas status global PENDENTE por cobertura incompleta. Inventário de fontes executado nos cinco anos; auditoria integral dos snapshots ainda em execução na consulta.
+- [Auditoria granular 49084332382](https://github.com/hugosgama/brasil-eleitoral/actions/runs/49084332382): cinco anos executados, gate reprovado; não confundir com o erro de importação anterior.
+- [Mart de validação 49084332379](https://github.com/hugosgama/brasil-eleitoral/actions/runs/49084332379): cinco artefatos gerados, gates reprovados; erros técnicos exigem diagnóstico por recorte (2026: 25 erros). 
+- [Medalhão 49084332308](https://github.com/hugosgama/brasil-eleitoral/actions/runs/49084332308): bloqueado por teste de manifesto duplicado. Corrigido o teste e adicionados controles de views; nova execução a confirmar.
+- [Demografia 49071589395](https://github.com/hugosgama/brasil-eleitoral/actions/runs/49071589395): seis jobs OK; conteúdo e cobertura dos atributos ainda exigem validação.
+- RJ: 325 conjuntos estaduais, 3.334 recursos catalogados, 72 em quarentena. Catálogo não é ingestão.
+
+[Registro de pendências e critérios de saneamento](pendencias.md).
