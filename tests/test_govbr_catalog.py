@@ -19,3 +19,11 @@ class GovbrTest(unittest.TestCase):
             req=call.call_args.args[0]
             self.assertEqual(req.get_header('Chave-api-dados-abertos'),'fixture-key')
             self.assertIsNone(req.get_header('Authorization'))
+
+    def test_resources(self):
+        from catalog_govbr import resource_rows
+        dataset={'id':'1','titulo':'Resultados'}
+        r=resource_rows(dataset,{'recursos':[{'titulo':'CSV','link':'https://example.org/a.zip','formato':'CSV'}]})
+        self.assertEqual(r[0]['situacao'],'RECURSO_CATALOGADO_NAO_BAIXADO')
+        with self.assertRaises(ValueError):
+            resource_rows(dataset,{'recursos':[{'titulo':'CSV','link':'file:///etc/passwd'}]})

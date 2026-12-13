@@ -14,7 +14,7 @@ concurrency:
 jobs:
   catalog:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
         with:
@@ -22,22 +22,65 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: python catalog_govbr.py
+      - run: python catalog_govbr.py --out "$RUNNER_TEMP/govbr" --max-pages 100
         env:
           DADOS_GOV_BR_TOKEN: ${{ secrets.DADOS_GOV_BR_TOKEN }}
-      - run: |
+      - name: Validar integridade do catálogo
+        run: |
+          python - <<'PY'
+          import csv,hashlib,json,os,pathlib
+          root=pathlib.Path(os.environ['RUNNER_TEMP'])/'govbr'
+          m=json.loads((root/'manifest.json').read_text())
+          if m['status'] in ('CATALOGO_API_ATUALIZADO','CATALOGO_API_PARCIAL'):
+              p=root/'catalogo_api.csv'
+              rows=list(csv.DictReader(p.open(encoding='utf-8')))
+              assert len(rows)==m['registros']==len({r['id'] for r in rows})
+              assert all(r['titulo'] and r['id'] for r in rows)
+              assert hashlib.sha256(p.read_bytes()).hexdigest()==m['sha256']
+              p=root/'recursos_api.csv'
+              assert hashlib.sha256(p.read_bytes()).hexdigest()==m['recursos_sha256']
+              assert len(list(csv.DictReader(p.open(encoding='utf-8'))))==m['recursos_catalogados']
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: govbr-catalogo
+          path: ${{ runner.temp }}/govbr/
+          if-no-files-found: error
+      - name: Publicar snapshot sobre a main atual
+        run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add public_data/govbr
-          if ! git diff --cached --quiet; then
-            git commit -m 'data: estado do catálogo dados.gov.br'
-            git pull --rebase origin main
-            git push origin HEAD:main
-          fi
-      - run: |
+          for attempt in 1 2 3 4 5; do
+            git fetch origin main
+            git reset --hard origin/main
+            python - <<'PY'
+          import json,os,pathlib,shutil
+          source=pathlib.Path(os.environ['RUNNER_TEMP'])/'govbr'
+          dest=pathlib.Path('public_data/govbr')
+          dest.mkdir(parents=True,exist_ok=True)
+          m=json.loads((source/'manifest.json').read_text())
+          current=dest/'manifest.json'
+          old=json.loads(current.read_text()) if current.exists() else {}
+          if old.get('consultado_em','') <= m['consultado_em']:
+              for p in source.glob('*.csv'):
+                  shutil.copy2(p,dest/p.name)
+              shutil.copy2(source/'manifest.json',current)
+          PY
+            git add public_data/govbr
+            if git diff --cached --quiet; then exit 0; fi
+            git commit -m 'data: atualizar catálogo dados.gov.br'
+            if git push origin HEAD:main; then exit 0; fi
+            sleep "$attempt"
+          done
+          exit 1
+      - name: Verificar escopo da sincronização
+        run: |
           python - <<'PY'
-          import json
-          m=json.load(open('public_data/govbr/manifest.json'))
+          import json,os,pathlib
+          m=json.loads((pathlib.Path(os.environ['RUNNER_TEMP'])/'govbr/manifest.json').read_text())
           if m['status']!='CATALOGO_API_ATUALIZADO':
               raise SystemExit(m['status']+': '+m.get('motivo','paginação limitada'))
+          if m.get('detalhes_com_erro') or m.get('detalhes_elegiveis',0)>m.get('detalhes_consultados',0):
+              raise SystemExit('Metadados de recursos parciais; consultar manifesto')
           PY

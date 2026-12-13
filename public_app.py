@@ -278,10 +278,18 @@ else:
         st.caption('Último catálogo API preservado, mesmo se a tentativa mais recente falhou.')
         theme=st.selectbox('Tema pesquisado',['Todos']+sorted(gc.tema_busca.unique()),key='govbr_theme')
         term=st.text_input('Buscar conjunto de dados',key='govbr_search')
-        if theme!='Todos':gc=gc[gc.tema_busca==theme]
+        if theme!='Todos':gc=gc[gc.temas_busca.str.split(' | ',regex=False).map(lambda xs:theme in xs)] if 'temas_busca' in gc else gc[gc.tema_busca==theme]
         if term:gc=gc[gc.titulo.str.contains(term,case=False,regex=False,na=False)]
         st.dataframe(gc,hide_index=True,use_container_width=True,column_config={'pagina':st.column_config.LinkColumn('Fonte oficial')})
         csv_table(gc,'govbr_api')
+    gr=load('govbr/recursos_api')
+    if not gr.empty:
+        st.markdown('**Recursos eleitorais descobertos via API**')
+        st.caption('Links de recursos catalogados; sem afirmar download, validação de conteúdo ou integração das medidas.')
+        text_query=st.text_input('Buscar recurso eleitoral',key='govbr_resource_search')
+        if text_query:gr=gr[gr.recurso.str.contains(text_query,case=False,regex=False,na=False)|gr.dataset.str.contains(text_query,case=False,regex=False,na=False)]
+        st.dataframe(gr,hide_index=True,use_container_width=True,column_config={'url':st.column_config.LinkColumn('Recurso oficial')})
+        csv_table(gr,'govbr_recursos')
     st.markdown('**Conciliação seção, zona e candidatura**')
     from section_quality_panel import render_section_quality
     render_section_quality(ROOT/'public_data',csv_table,key='global')
