@@ -1,0 +1,33 @@
+{
+  "ano": 2000,
+  "turno": 2,
+  "status": "DIVERGENTE",
+  "chaves": 31,
+  "divergencias_nominais": 0,
+  "divergencias_comparecimento": 1,
+  "medidas_ausentes": 0,
+  "divergencias_cobertura": 0,
+  "ufs": [
+    "AL",
+    "AM",
+    "CE",
+    "GO",
+    "MG",
+    "PA",
+    "PE",
+    "PR",
+    "RJ",
+    "RS",
+    "SP"
+  ],
+  "fontes": {
+    "votacao_candidato_munzona": {
+      "url": "https://cdn.tse.jus.br/estatistica/sead/odsele/votacao_candidato_munzona/votacao_candidato_munzona_2000.zip",
+      "sha256": "83b641495391734dc16640f89cfe545197dc9421a59d914f17ffb1ba0d98427c"
+    },
+    "detalhe_votacao_munzona": {
+      "url": "https://cdn.tse.jus.br/estatistica/sead/odsele/detalhe_votacao_munzona/detalhe_votacao_munzona_2000.zip",
+      "sha256": "6ddf1e3289dfafb184978dcc0195a7492b7685e3ca4a32cf670e35cd2e6e1e90"
+    }
+  }
+}

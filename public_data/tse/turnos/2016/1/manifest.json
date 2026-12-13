@@ -1,0 +1,48 @@
+{
+  "ano": 2016,
+  "turno": 1,
+  "status": "DIVERGENTE",
+  "chaves": 11305,
+  "divergencias_nominais": 12,
+  "divergencias_comparecimento": 0,
+  "medidas_ausentes": 0,
+  "divergencias_cobertura": 0,
+  "ufs": [
+    "AC",
+    "AL",
+    "AM",
+    "AP",
+    "BA",
+    "CE",
+    "ES",
+    "GO",
+    "MA",
+    "MG",
+    "MS",
+    "MT",
+    "PA",
+    "PB",
+    "PE",
+    "PI",
+    "PR",
+    "RJ",
+    "RN",
+    "RO",
+    "RR",
+    "RS",
+    "SC",
+    "SE",
+    "SP",
+    "TO"
+  ],
+  "fontes": {
+    "votacao_candidato_munzona": {
+      "url": "https://cdn.tse.jus.br/estatistica/sead/odsele/votacao_candidato_munzona/votacao_candidato_munzona_2016.zip",
+      "sha256": "1be9bad725bf2869470cc8553727c19fc09a305c40cb1c0240056f24fbf1cdd1"
+    },
+    "detalhe_votacao_munzona": {
+      "url": "https://cdn.tse.jus.br/estatistica/sead/odsele/detalhe_votacao_munzona/detalhe_votacao_munzona_2016.zip",
+      "sha256": "2b6fa4b50d2cde9bb5f8668c4affe428bb3eaff721e5fd5c614586649e63d854"
+    }
+  }
+}

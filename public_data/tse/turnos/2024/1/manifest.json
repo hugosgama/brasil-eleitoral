@@ -1,0 +1,48 @@
+{
+  "ano": 2024,
+  "turno": 1,
+  "status": "DIVERGENTE",
+  "chaves": 11188,
+  "divergencias_nominais": 30,
+  "divergencias_comparecimento": 0,
+  "medidas_ausentes": 0,
+  "divergencias_cobertura": 0,
+  "ufs": [
+    "AC",
+    "AL",
+    "AM",
+    "AP",
+    "BA",
+    "CE",
+    "ES",
+    "GO",
+    "MA",
+    "MG",
+    "MS",
+    "MT",
+    "PA",
+    "PB",
+    "PE",
+    "PI",
+    "PR",
+    "RJ",
+    "RN",
+    "RO",
+    "RR",
+    "RS",
+    "SC",
+    "SE",
+    "SP",
+    "TO"
+  ],
+  "fontes": {
+    "votacao_candidato_munzona": {
+      "url": "https://cdn.tse.jus.br/estatistica/sead/odsele/votacao_candidato_munzona/votacao_candidato_munzona_2024.zip",
+      "sha256": "a9f931895fe544c718a24b12a39fb9f7d44ae8d88ae7e62cc556e9aef6c6bbad"
+    },
+    "detalhe_votacao_munzona": {
+      "url": "https://cdn.tse.jus.br/estatistica/sead/odsele/detalhe_votacao_munzona/detalhe_votacao_munzona_2024.zip",
+      "sha256": "fee1521e959dbd344cc1773bd2f3ee2c0cbbf948edec8e4a20a6d8943f4f1c19"
+    }
+  }
+}

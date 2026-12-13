@@ -1,0 +1,205 @@
+{
+  "ano": 1998,
+  "turno": 2,
+  "status": "OK_TURNO",
+  "chaves": 2899,
+  "divergencias_nominais": 0,
+  "divergencias_comparecimento": 0,
+  "medidas_ausentes": 0,
+  "divergencias_cobertura": 0,
+  "ufs": [
+    "AP",
+    "DF",
+    "GO",
+    "MG",
+    "MS",
+    "PA",
+    "PI",
+    "RJ",
+    "RO",
+    "RR",
+    "RS",
+    "SE",
+    "SP"
+  ],
+  "fontes": {
+    "votacao_candidato_munzona": {
+      "url": "https://cdn.tse.jus.br/estatistica/sead/odsele/votacao_candidato_munzona/votacao_candidato_munzona_1998.zip",
+      "sha256": "8cb16d1c4901efdb46334df5f534712c1d36eea379725d68e33b9f3534963ab4"
+    },
+    "detalhe_votacao_munzona": {
+      "url": "https://cdn.tse.jus.br/estatistica/sead/odsele/detalhe_votacao_munzona/detalhe_votacao_munzona_1998.zip",
+      "sha256": "15ef1975b291ee17ff3261066f076aa4efe35443791b0ef5bf3363c7ccfba14b"
+    }
+  },
+  "particoes": [
+    {
+      "arquivo": "votos_1998_AP.parquet",
+      "linhas": 32,
+      "bytes": 2850,
+      "sha256": "963be2f27291f18bd236d32767509cb1e5abe3e7bad13061a4665b722d31e2f4"
+    },
+    {
+      "arquivo": "apuracao_1998_AP.parquet",
+      "linhas": 16,
+      "bytes": 3533,
+      "sha256": "3cf936d39022e9e90a837191c106a1c486350fd0f6938282506f3a9c396b2d0d"
+    },
+    {
+      "arquivo": "votos_1998_DF.parquet",
+      "linhas": 2,
+      "bytes": 1726,
+      "sha256": "cabd3fccfb907171abce7ca90f0ab8ab56db0abb9f9cdcb5aaeefc5a2c8401f0"
+    },
+    {
+      "arquivo": "apuracao_1998_DF.parquet",
+      "linhas": 1,
+      "bytes": 2257,
+      "sha256": "82f6c473e944af078baf2d705823e80b5ae0092618b9d5a66fc0166fbfbca0e3"
+    },
+    {
+      "arquivo": "votos_1998_GO.parquet",
+      "linhas": 484,
+      "bytes": 6854,
+      "sha256": "5c2c4ca6465844129965ffdaa843ca54234a87f94818bb7b3aae870548d6badd"
+    },
+    {
+      "arquivo": "apuracao_1998_GO.parquet",
+      "linhas": 242,
+      "bytes": 8237,
+      "sha256": "0c0a42d5718557861b46baa3de50cb2482bdd93f833b81d3ec66cd23b493f239"
+    },
+    {
+      "arquivo": "votos_1998_MG.parquet",
+      "linhas": 1706,
+      "bytes": 17488,
+      "sha256": "7732baaa651f3676669a1c273e3a86b91759e244f9629dd3f1b6b9fc4176bf7a"
+    },
+    {
+      "arquivo": "apuracao_1998_MG.parquet",
+      "linhas": 853,
+      "bytes": 21006,
+      "sha256": "eeae985cf681b6e76c01d08732f96c222e84c244ffb07901b3251de968eaa525"
+    },
+    {
+      "arquivo": "votos_1998_MS.parquet",
+      "linhas": 154,
+      "bytes": 4025,
+      "sha256": "f6c89bec2ed002a36867d9beebc6f00a06f70b517c5fba2cfd63ad3a8c9a5f8f"
+    },
+    {
+      "arquivo": "apuracao_1998_MS.parquet",
+      "linhas": 77,
+      "bytes": 4860,
+      "sha256": "89e3d24ee03d3df2f74b0bbb587bd34f23e03ac69900b19a1fae0dadc5cbf87f"
+    },
+    {
+      "arquivo": "votos_1998_PA.parquet",
+      "linhas": 286,
+      "bytes": 5214,
+      "sha256": "b79c75157d081b2b3105896ae21e2ca904f6eacf9aa18fb06c0d389434ac5d5e"
+    },
+    {
+      "arquivo": "apuracao_1998_PA.parquet",
+      "linhas": 143,
+      "bytes": 6324,
+      "sha256": "4f66c0ed0c5dda501c82b3c4cf1daadeaeee03b25ab2d4b4fb61f9a5b8ec5c3b"
+    },
+    {
+      "arquivo": "votos_1998_PI.parquet",
+      "linhas": 222,
+      "bytes": 5267,
+      "sha256": "279f86bfd58a8cfb365a4f8f096d5a72c56659a0f091421c6226dd2481090b95"
+    },
+    {
+      "arquivo": "apuracao_1998_PI.parquet",
+      "linhas": 222,
+      "bytes": 8083,
+      "sha256": "a009a875d643ed141d3725afa7f4d0271b239ed986096dc8f909226d2b135545"
+    },
+    {
+      "arquivo": "votos_1998_RJ.parquet",
+      "linhas": 182,
+      "bytes": 4380,
+      "sha256": "a62cf83686b8ce95324782cd6d85a0ff0cebdd3da0b64aa37df854b14c359933"
+    },
+    {
+      "arquivo": "apuracao_1998_RJ.parquet",
+      "linhas": 91,
+      "bytes": 5474,
+      "sha256": "76b3e7e32a9f80386a07defb2db0490624ac779355a316bf7964fe6b7a817f65"
+    },
+    {
+      "arquivo": "votos_1998_RO.parquet",
+      "linhas": 104,
+      "bytes": 3674,
+      "sha256": "cba88d00c6d6c269e2631db64d743232bea64a693301f4f95bdfc4cb24cd5798"
+    },
+    {
+      "arquivo": "apuracao_1998_RO.parquet",
+      "linhas": 52,
+      "bytes": 4645,
+      "sha256": "d99af4dff549f4f92ded840133cc6f1f5652682ddcb8c5b36ce32c1d172c821a"
+    },
+    {
+      "arquivo": "votos_1998_RR.parquet",
+      "linhas": 30,
+      "bytes": 2844,
+      "sha256": "9f1fa6391e72acbbbf8b69ca72a866287c3bfdb70e1748a63f8b43d827d02d92"
+    },
+    {
+      "arquivo": "apuracao_1998_RR.parquet",
+      "linhas": 15,
+      "bytes": 3506,
+      "sha256": "5681f973bca2e194bfe74b1a893449793c414dc5e5ad8d795288d089f2b714ee"
+    },
+    {
+      "arquivo": "votos_1998_RS.parquet",
+      "linhas": 934,
+      "bytes": 10845,
+      "sha256": "355997d58eb5e014ad7b1e2e8dcd2333ff76b724a5f71821463722570432ec79"
+    },
+    {
+      "arquivo": "apuracao_1998_RS.parquet",
+      "linhas": 467,
+      "bytes": 13037,
+      "sha256": "4d11d897efd845d6215107d293a553876fffee715f7b33bbba37c58396f76ccf"
+    },
+    {
+      "arquivo": "votos_1998_SE.parquet",
+      "linhas": 150,
+      "bytes": 4102,
+      "sha256": "acb8e69b24292fc3616d78494d610ae900845c280ca940cfa8c1d834564e37df"
+    },
+    {
+      "arquivo": "apuracao_1998_SE.parquet",
+      "linhas": 75,
+      "bytes": 4936,
+      "sha256": "d10638f2c797ffe41359105b18ca87674e9aa561439d1fe331758aca86e7c5e6"
+    },
+    {
+      "arquivo": "votos_1998_SP.parquet",
+      "linhas": 1290,
+      "bytes": 13760,
+      "sha256": "73827f7d7a75b55ad1fb944ca80f6eff640ddfd27087a8441c2b4a7cb38728de"
+    },
+    {
+      "arquivo": "apuracao_1998_SP.parquet",
+      "linhas": 645,
+      "bytes": 17281,
+      "sha256": "85843d698e2414676bb178bb72fba545f2229b5b2722a29e993070a7f99c6655"
+    },
+    {
+      "arquivo": "votos_uf_1998.parquet",
+      "linhas": 25,
+      "bytes": 2459,
+      "sha256": "2a61e68e18dbb976b30f95a00a69583b0db07d1edc92009d6be0bfaf76e96f92"
+    },
+    {
+      "arquivo": "apuracao_uf_1998.parquet",
+      "linhas": 13,
+      "bytes": 2781,
+      "sha256": "4984f00a266fdaba21c625fa4140b494edeb5de6ebdbf885572f5bbc9bc95e79"
+    }
+  ]
+}

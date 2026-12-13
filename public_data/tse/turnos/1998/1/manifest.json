@@ -1,0 +1,50 @@
+{
+  "ano": 1998,
+  "turno": 1,
+  "status": "DIVERGENTE",
+  "chaves": 27638,
+  "divergencias_nominais": 3648,
+  "divergencias_comparecimento": 0,
+  "medidas_ausentes": 0,
+  "divergencias_cobertura": 0,
+  "ufs": [
+    "AC",
+    "AL",
+    "AM",
+    "AP",
+    "BA",
+    "CE",
+    "DF",
+    "ES",
+    "GO",
+    "MA",
+    "MG",
+    "MS",
+    "MT",
+    "PA",
+    "PB",
+    "PE",
+    "PI",
+    "PR",
+    "RJ",
+    "RN",
+    "RO",
+    "RR",
+    "RS",
+    "SC",
+    "SE",
+    "SP",
+    "TO",
+    "ZZ"
+  ],
+  "fontes": {
+    "votacao_candidato_munzona": {
+      "url": "https://cdn.tse.jus.br/estatistica/sead/odsele/votacao_candidato_munzona/votacao_candidato_munzona_1998.zip",
+      "sha256": "8cb16d1c4901efdb46334df5f534712c1d36eea379725d68e33b9f3534963ab4"
+    },
+    "detalhe_votacao_munzona": {
+      "url": "https://cdn.tse.jus.br/estatistica/sead/odsele/detalhe_votacao_munzona/detalhe_votacao_munzona_1998.zip",
+      "sha256": "15ef1975b291ee17ff3261066f076aa4efe35443791b0ef5bf3363c7ccfba14b"
+    }
+  }
+}
