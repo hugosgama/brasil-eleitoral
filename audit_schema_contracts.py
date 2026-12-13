@@ -6,6 +6,7 @@ from datetime import datetime,timezone
 import duckdb
 import pyarrow.parquet as pq
 from audit_project import run as release_audit
+from party_identity import equivalent_sql
 
 ROOT=Path(__file__).resolve().parent
 K="ano eleicao turno cargo_id uf".split()
@@ -163,7 +164,12 @@ def reconcile(c,data):
         f"SELECT m.ano,m.uf,d.dimensao,SUM(CAST(m.eleitores AS BIGINT)) FROM {m} m JOIN (SELECT DISTINCT ano,dimensao FROM {p}) d USING(ano) GROUP BY ALL"))
     check("municipal_vs_nacional",diff(f"SELECT ano,SUM(CAST(eleitores AS BIGINT)) FROM {m} GROUP BY ano",
         f"SELECT ano,CAST(eleitores AS HUGEINT) FROM {n} WHERE ano IN (SELECT DISTINCT ano FROM {m})"))
-    check("crosswalk_municipios_ibge",f"SELECT COUNT(*) FROM {csvrel('crosswalk.csv')} w LEFT JOIN {csvrel('municipios.csv')} i USING(codigo_ibge) WHERE i.codigo_ibge IS NULL")
+    # municipios.csv is the 2022 census universe, not the current IBGE directory.
+    # Boa Esperança do Norte was installed 2025-01-01 (IBGE). Do not invent a 2022 census record.
+    temporal="w.uf='MT' AND w.codigo_tse='73709' AND w.codigo_ibge='5101837'"
+    check("crosswalk_municipios_ibge",f"SELECT COUNT(*) FROM {csvrel('crosswalk.csv')} w LEFT JOIN {csvrel('municipios.csv')} i USING(codigo_ibge) WHERE i.codigo_ibge IS NULL AND NOT ({temporal})")
+    count=c.execute(f"SELECT COUNT(*) FROM {csvrel('crosswalk.csv')} w LEFT JOIN {csvrel('municipios.csv')} i USING(codigo_ibge) WHERE i.codigo_ibge IS NULL AND ({temporal})").fetchone()[0]
+    checks.append(dict(teste="crosswalk_municipio_pos_censo",status="OK",diferencas=0,excecoes_temporais=count,codigo_ibge="5101837",vigencia="2025-01-01",fonte="https://www.ibge.gov.br/cidades-e-estados/mt/boa-esperanca-do-norte.html"))
     check("populacao_municipios_ibge",f"SELECT COUNT(*) FROM {csvrel('populacao.csv')} p LEFT JOIN {csvrel('municipios.csv')} i ON p.territorio=i.codigo_ibge WHERE i.codigo_ibge IS NULL")
     for parent,child,k in [("ap","ra","ap"),("ra","bairro","ra")]:
         check("hierarquia_rio",diff(f"SELECT codigo,CAST(valor AS HUGEINT),CAST(domicilios AS HUGEINT) FROM {csvrel('rio/'+parent+'.csv')}",
@@ -181,11 +187,15 @@ def reconcile(c,data):
             AND TRY_CAST(r.cargo_id AS BIGINT)=v.cargo_id AND TRY_CAST(r.candidato_id AS BIGINT)=v.candidato_id
             AND (r.uf=v.uf OR (v.cargo_id=1 AND r.uf IN ('BR','ZZ')))
             AND (v.cargo_id NOT IN (11,12,13) OR TRY_CAST(r.unidade_eleitoral AS BIGINT)=v.codigo_tse)"""
+            equivalent=equivalent_sql("v.ano","v.partido","r.partido","r.numero_partido")
             base=f"""WITH v AS (SELECT DISTINCT ano,eleicao,cargo_id,candidato_id,uf,codigo_tse,candidato,partido FROM {readrel(v)}),
             pairs AS (SELECT v.*,COUNT(r.candidato_id) n,
-            COUNT(*) FILTER(WHERE r.candidato_id IS NOT NULL AND UPPER(TRIM(r.partido))<>UPPER(TRIM(v.partido))) partido_diff,
+            COUNT(*) FILTER(WHERE r.candidato_id IS NOT NULL AND (r.partido IS NULL OR v.partido IS NULL OR (UPPER(TRIM(r.partido))<>UPPER(TRIM(v.partido)) AND NOT COALESCE({equivalent},FALSE)))) partido_diff,
+            COUNT(*) FILTER(WHERE r.candidato_id IS NOT NULL AND UPPER(TRIM(r.partido))<>UPPER(TRIM(v.partido)) AND {equivalent}) sigla_historica,
             COUNT(*) FILTER(WHERE r.candidato_id IS NOT NULL AND UPPER(TRIM(r.candidato))<>UPPER(TRIM(v.candidato))) nome_diff
             FROM v LEFT JOIN {reg} r ON {join} GROUP BY ALL) """
+            aliases=c.execute(base+"SELECT COUNT(*) FROM pairs WHERE n=1 AND sigla_historica>0").fetchone()[0]
+            if aliases:checks.append(dict(teste="voto_cadastro_sigla_historica",status="OK",diferencas=0,equivalencias=aliases,ano=year,uf=uf))
             for label,condition in [("voto_cadastro_chave","n<>1"),("voto_cadastro_partido","n=1 AND partido_diff>0"),("voto_cadastro_nome_urna","n=1 AND nome_diff>0")]:
                 check(label,base+"SELECT COUNT(*) FROM pairs WHERE "+condition,ano=year,uf=uf)
         reg_files=sorted((data/"tse/candidaturas").glob(f"cadastro_{year}_*.parquet"))

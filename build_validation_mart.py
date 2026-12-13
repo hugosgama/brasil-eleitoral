@@ -4,7 +4,8 @@ from collections import Counter
 from pathlib import Path
 import duckdb
 from national_coverage import YEARS,expected_ufs,COMPONENTS,GROUPS
-from audit_section_grain import columns
+from audit_section_grain import columns,measure_available
+from party_identity import equivalent_sql
 
 ROOT=Path(__file__).resolve().parent
 K="ano eleicao turno cargo_id uf".split()
@@ -56,6 +57,7 @@ def candidate_check(v,registry):
         AND TRY_CAST(r.cargo_id AS BIGINT)=v.cargo_id AND TRY_CAST(r.candidato_id AS BIGINT)=v.candidato_id
         AND (r.uf=v.uf OR (v.cargo_id=1 AND r.uf IN ('BR','ZZ')))
         AND (v.cargo_id NOT IN (11,12,13) OR TRY_CAST(r.unidade_eleitoral AS BIGINT)=v.codigo_tse)"""
+    equivalent=equivalent_sql("v.ano","v.partido","MIN(r.partido)","MIN(r.numero_partido)")
     return f"""WITH v AS (SELECT {','.join(k)},COUNT(*) linhas,MIN(candidato) candidato,
         MIN(partido) partido,COUNT(DISTINCT candidato) nomes,COUNT(DISTINCT partido) partidos FROM {v} GROUP BY {','.join(k)})
         SELECT {fields},v.linhas,v.candidato nome_voto,v.partido partido_voto,
@@ -64,7 +66,9 @@ def candidate_check(v,registry):
         WHEN COUNT(r.candidato_id)=0 THEN 'SEM_CADASTRO'
         WHEN COUNT(r.candidato_id)>1 THEN 'CADASTRO_AMBIGUO'
         WHEN v.candidato IS NULL OR v.partido IS NULL OR MIN(r.candidato) IS NULL OR MIN(r.partido) IS NULL THEN 'ATRIBUTO_AUSENTE'
-        WHEN UPPER(TRIM(v.candidato))<>UPPER(TRIM(MIN(r.candidato))) OR UPPER(TRIM(v.partido))<>UPPER(TRIM(MIN(r.partido))) THEN 'ATRIBUTO_DIVERGENTE'
+        WHEN UPPER(TRIM(v.candidato))<>UPPER(TRIM(MIN(r.candidato))) THEN 'ATRIBUTO_DIVERGENTE'
+        WHEN UPPER(TRIM(v.partido))<>UPPER(TRIM(MIN(r.partido))) AND {equivalent} THEN 'SIGLA_HISTORICA_EQUIVALENTE'
+        WHEN UPPER(TRIM(v.partido))<>UPPER(TRIM(MIN(r.partido))) THEN 'ATRIBUTO_DIVERGENTE'
         ELSE 'OK' END status FROM v LEFT JOIN {registry} r ON {join}
         GROUP BY {fields},v.linhas,v.candidato,v.partido,v.nomes,v.partidos"""
 def run(data,out,year,ufs=None):
@@ -129,7 +133,7 @@ def run(data,out,year,ufs=None):
                            ("legenda_partido_zona",g(party,Z,"legenda_validos",PROPORTIONAL),g(zone,Z,"legenda_validos",PROPORTIONAL),Z,False,True),
                            ("brutos_secao_total_zona",g(votes,Z,"votos"),g(zone,Z,"total"),Z,False,True)]
                     for measure in ("aptos","comparecimento","abstencoes","brancos","nulos","nominais_validos","legenda_validos","nao_instaladas"):
-                        if measure=="nao_instaladas" and sec and zone and (measure not in columns(c,sec) or measure not in columns(c,zone)):
+                        if measure in ("nao_instaladas","nulos","nominais_validos","legenda_validos") and sec and zone and (not measure_available(c,sec,measure) or not measure_available(c,zone,measure)):
                             tests.append((year,uf,"apuracao_secao_zona_"+measure,"MEDIDA_NAO_DISPONIVEL",None))
                             continue
                         specs.append(("apuracao_secao_zona_"+measure,g(sec,Z,measure),g(zone,Z,measure),Z,False,True))
@@ -152,7 +156,7 @@ def run(data,out,year,ufs=None):
             if cand and regpaths and regmanifest.get("status")=="VALIDACAO_CADASTRAL_OK":
                 ok=export_query("fato_integridade_candidatura_zona",candidate_check(cand,read(regpaths)),"governanca",all_registry)
                 if ok:
-                    n,bad=c.execute("SELECT COUNT(*),COUNT(*) FILTER(WHERE status<>'OK') FROM fato_integridade_candidatura_zona").fetchone()
+                    n,bad=c.execute("SELECT COUNT(*),COUNT(*) FILTER(WHERE status NOT IN ('OK','SIGLA_HISTORICA_EQUIVALENTE')) FROM fato_integridade_candidatura_zona").fetchone()
                     tests.append((year,uf,"integridade_candidatura_zona","DIVERGENTE" if bad else "OK" if n else "SEM_CHAVES",n))
                 else:tests.append((year,uf,"integridade_candidatura_zona","ERRO_TECNICO",None))
             else:tests.append((year,uf,"integridade_candidatura_zona","SEM_COMPONENTE_APROVADO",None))

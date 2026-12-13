@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['build_validation_mart.py','tests/test_validation_mart.py','national_coverage.py','.github/workflows/validation_mart.yml']
+    paths: ['party_identity.py','audit_section_grain.py','build_validation_mart.py','tests/test_validation_mart.py','national_coverage.py','.github/workflows/validation_mart.yml']
 permissions:
   contents: read
 jobs:

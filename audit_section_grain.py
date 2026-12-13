@@ -20,6 +20,10 @@ def diff_sql(left,right,keys):
             f"FROM ({left}) a FULL JOIN ({right}) b ON {join}")
 def columns(c,rel):
     return {row[0] for row in c.execute("DESCRIBE SELECT * FROM "+rel).fetchall()}
+def measure_available(c,rel,measure):
+    """A present but entirely null optional measure is not comparable."""
+    if measure not in columns(c,rel):return False
+    return bool(c.execute(f"SELECT EXISTS(SELECT 1 FROM {rel} WHERE {measure} IS NOT NULL)").fetchone()[0])
 def grouped(rel,keys,measure):
     k=",".join(keys)
     return f"SELECT {k},CASE WHEN COUNT({measure})=COUNT(*) THEN SUM({measure}) END n,1 present FROM {rel} GROUP BY {k}"
@@ -66,10 +70,9 @@ def run(data,out,years=YEARS,ufs=None):
                 else:unavailable("votos_brutos_vs_soma_categorias_secao","Apuração ou votação por seção não publicada/aprovada")
                 if sec_ok and zone_ok:
                     a,b=relation([sec]),relation([zone])
-                    ca,cb=columns(c,a),columns(c,b)
                     for measure in COMMON:
-                        if measure=="nao_instaladas" and (measure not in ca or measure not in cb):
-                            unavailable("secao_zona_"+measure,"Campo opcional ausente em um dos snapshots; não inferir zero")
+                        if measure in ("nao_instaladas","nulos","nominais_validos","legenda_validos") and (not measure_available(c,a,measure) or not measure_available(c,b,measure)):
+                            unavailable("secao_zona_"+measure,"Campo ausente ou inteiramente nulo em um dos snapshots; não inferir zero nem equiparar votos brutos a válidos")
                             continue
                         compare("secao_zona_"+measure,diff_sql(grouped(a,Z,measure),grouped(b,Z,measure),Z))
                 else:unavailable("secao_zona","Apuração por seção ou zona não publicada/aprovada")

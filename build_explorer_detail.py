@@ -190,10 +190,10 @@ def run(year,uf,out):
         stage('candidatos_zona',candidates)
         def parties():
             raw=get('votacao_partido_munzona')
-            mapping=common|{'NR_PARTIDO':'numero_partido','SG_PARTIDO':'partido','QT_VOTOS_NOMINAIS_VALIDOS':'nominais_validos','QT_TOTAL_VOTOS_LEG_VALIDOS':'legenda_validos','QT_VOTOS_LEGENDA_VALIDOS':'legenda_direta','QT_VOTOS_NOM_CONVR_LEG_VALIDOS':'convertidos'}
+            mapping=common|{'NR_PARTIDO':'numero_partido','SG_PARTIDO':'partido','QT_VOTOS_NOMINAIS_VALIDOS':'nominais_validos','QT_TOTAL_VOTOS_LEG_VALIDOS':'legenda_validos','QT_VOTOS_LEGENDA_VALIDOS':'legenda_direta','QT_VOTOS_NOM_CONVR_LEG_VALIDOS':'convertidos','QT_VOTOS_NOMINAIS_CONVR_LEG':'convertidos_brutos'}
             def build(members):
                 for t in ('pz','party'):c.execute('DROP TABLE IF EXISTS '+t)
-                n=load(c,raw,year,uf,'pz',mapping,optional=('QT_TOTAL_VOTOS_LEG_VALIDOS','QT_VOTOS_LEGENDA_VALIDOS','QT_VOTOS_NOM_CONVR_LEG_VALIDOS'),members=members)
+                n=load(c,raw,year,uf,'pz',mapping,optional=('QT_TOTAL_VOTOS_LEG_VALIDOS','QT_VOTOS_LEGENDA_VALIDOS','QT_VOTOS_NOM_CONVR_LEG_VALIDOS','QT_VOTOS_NOMINAIS_CONVR_LEG'),members=members)
                 c.execute('UPDATE pz SET legenda_validos=legenda_direta+convertidos WHERE legenda_validos<0 AND legenda_direta>=0 AND convertidos>=0')
                 agg(c,'pz','party',K+['numero_partido'],['municipio','cargo','partido'],['nominais_validos','legenda_validos'])
                 bad=diagnostics(c,f"""WITH a AS (SELECT {keys},SUM(nominais_validos) n,SUM(legenda_validos) l,COUNT(*) FILTER(WHERE nominais_validos IS NULL OR legenda_validos IS NULL) invalid FROM party WHERE cargo_id IN (6,7,8,13) GROUP BY ALL),
