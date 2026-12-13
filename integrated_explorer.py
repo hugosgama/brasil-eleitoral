@@ -551,7 +551,8 @@ def integrated(UF,pop,profile,municipal,history,fmt,pct,bars,csv_table,focus='Ex
     with tab_quality:
         round_quality(year,region,uf,turn,region_map,fmt,pct,csv_table)
         st.caption('A conciliação entre votação por seção, zona e candidatura é um controle separado. A execução não implica aprovação.')
-        st.markdown('[Relatórios de conciliação seção–zona–candidatura](https://github.com/hugosgama/brasil-eleitoral/actions/workflows/section_candidate_audit.yml)')
+        from section_quality_panel import render_section_quality
+        render_section_quality(DATA,csv_table,year=year,uf=uf if uf!=ALL else None,key='ix')
         st.markdown('**Disponibilidade por granularidade**')
         st.dataframe(pd.DataFrame([
             ['Censo 2022','Brasil → região → UF → município','Disponível no recorte' if not p.empty else 'Sem dado'],

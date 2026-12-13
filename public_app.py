@@ -255,9 +255,35 @@ else:
         ['FGV CPDOC','Pendente','Importação histórica'],
         ['Base dos Dados','Comparação publicada' if (ROOT/'public_data/basedosdados/summary.csv').exists() else 'Aguardando exportação BigQuery','Validação cruzada por município, eleição, turno e cargo'],
         ['IPP / Data Rio','Pendente','AP, RA, bairros e locais de votação'],
+        ['dados.gov.br','Catálogo de referências disponível','Metadados; recursos não equivalem a fatos conciliados'],
     ],columns=['Fonte','Situação','Cobertura'])
     st.dataframe(status,hide_index=True,use_container_width=True)
     if not coverage.empty: csv_table(coverage,'manifesto_cargas')
+    st.markdown('**Portal Brasileiro de Dados Abertos — dados.gov.br**')
+    st.markdown('[Portal oficial](https://dados.gov.br/home) · [API oficial](https://dados.gov.br/v3/api-docs)')
+    st.caption('Catálogo complementar de descoberta e rastreabilidade. Não somar recursos espelhados do TSE ou IBGE; catalogado não equivale a adquirido ou validado.')
+    gov=load('govbr/referencias')
+    if not gov.empty:
+        st.dataframe(gov,hide_index=True,use_container_width=True,column_config={'pagina':st.column_config.LinkColumn('Fonte oficial')})
+        csv_table(gov,'govbr_referencias')
+    gm=ROOT/'public_data/govbr/manifest.json'
+    if gm.exists():
+        m=json.loads(gm.read_text())
+        st.caption('Última tentativa da API: '+str(m.get('consultado_em','—'))+' | '+str(m.get('status','—')))
+        if m.get('motivo'):st.warning(m['motivo'])
+    else:st.info('Primeira sincronização automática do catálogo ainda não publicada.')
+    gc=load('govbr/catalogo_api')
+    if not gc.empty:
+        st.caption('Último catálogo API preservado, mesmo se a tentativa mais recente falhou.')
+        theme=st.selectbox('Tema pesquisado',['Todos']+sorted(gc.tema_busca.unique()),key='govbr_theme')
+        term=st.text_input('Buscar conjunto de dados',key='govbr_search')
+        if theme!='Todos':gc=gc[gc.tema_busca==theme]
+        if term:gc=gc[gc.titulo.str.contains(term,case=False,regex=False,na=False)]
+        st.dataframe(gc,hide_index=True,use_container_width=True,column_config={'pagina':st.column_config.LinkColumn('Fonte oficial')})
+        csv_table(gc,'govbr_api')
+    st.markdown('**Conciliação seção, zona e candidatura**')
+    from section_quality_panel import render_section_quality
+    render_section_quality(ROOT/'public_data',csv_table,key='global')
     st.markdown('**Reconciliação dos resultados por turno**')
     rounds=load('tse/resumo_turnos')
     if not rounds.empty:

@@ -1,0 +1,43 @@
+name: Catálogo Portal Brasileiro de Dados Abertos
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '23 9 * * 1'
+  push:
+    branches: [main]
+    paths: [catalog_govbr.py, .github/workflows/govbr_catalog.yml]
+permissions:
+  contents: write
+concurrency:
+  group: govbr-catalog
+  cancel-in-progress: false
+jobs:
+  catalog:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python catalog_govbr.py
+        env:
+          DADOS_GOV_BR_TOKEN: ${{ secrets.DADOS_GOV_BR_TOKEN }}
+      - run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add public_data/govbr
+          if ! git diff --cached --quiet; then
+            git commit -m 'data: estado do catálogo dados.gov.br'
+            git pull --rebase origin main
+            git push origin HEAD:main
+          fi
+      - run: |
+          python - <<'PY'
+          import json
+          m=json.load(open('public_data/govbr/manifest.json'))
+          if m['status']!='CATALOGO_API_ATUALIZADO':
+              raise SystemExit(m['status']+': '+m.get('motivo','paginação limitada'))
+          PY

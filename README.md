@@ -62,3 +62,7 @@ Os downloads podem ser grandes. A aplicação detalhada legada `app.py` usa o sn
 - [Backlog](docs/roadmap.md)
 
 Bronze preserva arquivos e hashes; Silver normaliza chaves e medidas sem imputar votos; Gold publica agregados aprovados e relatórios de qualidade. O GitHub armazena código e snapshots leves, não um data lake durável de microdados. Não somar fontes sobrepostas, anos, cargos ou turnos indiscriminadamente. Não inferir preferências individuais a partir de distribuições demográficas.
+
+## Portal Brasileiro de Dados Abertos
+
+A página Fontes e qualidade apresenta referências verificadas em dados.gov.br e o último catálogo recuperado pela API. Execute `python catalog_govbr.py` para sincronizar. Se o portal exigir autenticação, configure `DADOS_GOV_BR_TOKEN` como secret do GitHub Actions; nunca publique o token. A descoberta não implica ingestão dos arquivos. A auditoria seção/zona/candidatura publica manifestos em `public_data/section_audit` mesmo quando os controles de qualidade reprovam os dados.

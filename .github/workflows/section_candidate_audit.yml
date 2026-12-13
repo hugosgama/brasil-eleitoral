@@ -10,7 +10,7 @@ on:
     branches: [main]
     paths: [audit_section_candidate.py, pipeline.py, .github/workflows/section_candidate_audit.yml]
 permissions:
-  contents: read
+  contents: write
 concurrency:
   group: section-candidate-${{ inputs.uf || 'RJ' }}
   cancel-in-progress: false
@@ -49,7 +49,7 @@ jobs:
           print(json.dumps(m,ensure_ascii=False,indent=2))
           with open(os.environ['GITHUB_STEP_SUMMARY'],'a',encoding='utf-8') as f:
               f.write(f"## {m['ano']} / {m['uf']} — {m['status']}\n\n")
-              for k in ('pendencias_candidato_zona','pendencias_nominais_validos_zona','pendencias_total_votos_zona','chaves_secao_repetidas','motivo'):
+              for k in ('pendencias_candidato_zona','pendencias_nominais_validos_zona','pendencias_total_votos_zona','pendencias_nulos_tecnicos_zona','chaves_secao_repetidas','motivo'):
                   f.write(f"- {k}: {m.get(k,'não calculado')}\n")
           if m['status']=='FONTE_INDISPONIVEL':
               raise SystemExit('FONTE INDISPONÍVEL: consultar URL e código HTTP')
@@ -58,3 +58,37 @@ jobs:
           if m['status']!='OK_COMPARACOES':
               raise SystemExit('REPROVAÇÃO DE QUALIDADE: consultar artefatos')
           PY
+  publish:
+    needs: audit
+    if: ${{ always() && !cancelled() }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: conciliacao-*
+          path: audit-artifacts
+      - run: |
+          python - <<'PY'
+          import json,os,pathlib
+          for p in pathlib.Path('audit-artifacts').rglob('manifest.json'):
+              m=json.loads(p.read_text())
+              y=int(m['ano']);u=m['uf']
+              assert y in (2018,2020,2022,2024,2026) and len(u)==2 and u.isalpha() and u.isupper()
+              m['run_id']=os.environ['GITHUB_RUN_ID']
+              dest=pathlib.Path('public_data/section_audit')/str(y)/u/'manifest.json'
+              dest.parent.mkdir(parents=True,exist_ok=True)
+              dest.write_text(json.dumps(m,ensure_ascii=False,indent=2))
+          PY
+      - run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add public_data/section_audit
+          if ! git diff --cached --quiet; then
+            git commit -m 'data: resultados auditados por seção, zona e candidatura'
+            git pull --rebase origin main
+            git push origin HEAD:main
+          fi
