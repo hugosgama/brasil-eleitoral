@@ -1,0 +1,132 @@
+name: Detalhamento eleitoral nacional
+on:
+  workflow_dispatch:
+    inputs:
+      force:
+        type: boolean
+        default: false
+  push:
+    branches: [main]
+    paths: [national_detail_batch.py, .github/workflows/national_detail.yml]
+permissions:
+  contents: write
+concurrency:
+  group: national-detail
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      max-parallel: 5
+      matrix:
+        year: [2018, 2020, 2022, 2024, 2026]
+        region: [Norte, Nordeste, Centro-Oeste, Sudeste, Sul]
+    env:
+      YEAR: ${{ matrix.year }}
+      REGION: ${{ matrix.region }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 1
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install 'duckdb>=1.2,<2' 'pandas>=2.2,<3' pyarrow
+      - name: Processar UFs da região
+        run: |
+          extra=()
+          if [[ "${{ inputs.force }}" == "true" ]]; then extra+=(--force); fi
+          python national_detail_batch.py --ano "$YEAR" --regiao "$REGION" --out "$RUNNER_TEMP/national-detail" "${extra[@]}"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: detail-${{ matrix.year }}-${{ strategy.job-index }}
+          path: ${{ runner.temp }}/national-detail/
+          if-no-files-found: warn
+          retention-days: 7
+      - name: Publicar UFs individualmente
+        if: success()
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          for src in "$RUNNER_TEMP/national-detail/$YEAR/"*/; do
+            [[ -f "$src/manifest.json" ]] || continue
+            published=0
+            for attempt in $(seq 1 12); do
+              git fetch --depth=1 origin main
+              git reset --hard origin/main
+              SRC="$src" python - <<'PY'
+          import os,pathlib,json,shutil
+          src=pathlib.Path(os.environ['SRC']);m=json.loads((src/'manifest.json').read_text())
+          from national_detail_batch import expected
+          assert m['ano']==int(os.environ['YEAR']) and m['uf'] in expected(m['ano'],os.environ['REGION'])
+          dest=pathlib.Path('public_data/explorer_detail')/str(m['ano'])/m['uf']
+          old=dest/'manifest.json'
+          if old.exists() and json.loads(old.read_text()).get('status')=='OK_COMPONENTES' and m.get('status')!='OK_COMPONENTES':
+              print('Preservando versão aprovada',dest)
+          else:
+              shutil.rmtree(dest,ignore_errors=True);shutil.copytree(src,dest)
+          PY
+              git add public_data/explorer_detail
+              if git diff --cached --quiet; then published=1; break; fi
+              git commit -m "data: detalhe eleitoral $YEAR $(basename "$src")"
+              if git push origin HEAD:main; then published=1; break; fi
+              sleep "$((attempt*3))"
+            done
+            [[ "$published" == 1 ]] || exit 1
+          done
+      - name: Verificar qualidade do lote
+        run: |
+          python - <<'PY'
+          import os,pathlib,json
+          from national_detail_batch import expected
+          y=int(os.environ['YEAR']);ufs=expected(y,os.environ['REGION'])
+          src=pathlib.Path(os.environ['RUNNER_TEMP'])/'national-detail'/str(y)
+          failed=[]
+          for uf in ufs:
+              new=src/uf/'manifest.json';old=pathlib.Path('public_data/explorer_detail')/str(y)/uf/'manifest.json'
+              p=new if new.exists() else old
+              m=json.loads(p.read_text()) if p.exists() else {}
+              print(y,uf,m.get('status'),m.get('componentes'))
+              if m.get('status')!='OK_COMPONENTES':failed.append(uf)
+          assert not failed,failed
+          PY
+  coverage:
+    needs: build
+    if: ${{ always() && !cancelled() }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 1
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install 'duckdb>=1.2,<2' 'pandas>=2.2,<3' pyarrow
+      - run: python build_national_summary.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: national-coverage
+          path: public_data/national_detail/
+      - name: Publicar cobertura e agregados
+        run: |
+          cp -a public_data/national_detail "$RUNNER_TEMP/summary"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          for attempt in 1 2 3 4 5; do
+            git fetch --depth=1 origin main
+            git reset --hard origin/main
+            rm -rf public_data/national_detail
+            cp -a "$RUNNER_TEMP/summary" public_data/national_detail
+            git add public_data/national_detail
+            if git diff --cached --quiet; then exit 0; fi
+            git commit -m 'data: cobertura nacional e agregados conciliados'
+            if git push origin HEAD:main; then exit 0; fi
+            sleep "$attempt"
+          done
+          exit 1
+      - run: python -c "import json; m=json.load(open('public_data/national_detail/manifest.json')); assert m['status']=='OK_NACIONAL',m"

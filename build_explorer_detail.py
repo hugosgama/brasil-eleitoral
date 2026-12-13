@@ -1,5 +1,5 @@
 """Public TSE detail by UF, independent component gates, no inferred valid section votes."""
-import argparse,json,zipfile,traceback
+import argparse,json,zipfile,traceback,shutil
 from pathlib import Path
 import duckdb,pandas as pd
 from audit_section_candidate import acquire
@@ -47,11 +47,33 @@ def export(c,query,out,name):
     c.execute('COPY ('+query+') TO ? (FORMAT PARQUET,COMPRESSION ZSTD)',[str(f)])
     if f.stat().st_size>=90*1024**2:
         f.unlink();raise ValueError('Partição excede limite GitHub')
+# Cache only inside this invocation; every shared national source is acquired once per batch.
+_SOURCE_CACHE={}
+def cached_acquire(year,folder,name,sources):
+    key=(year,folder,name)
+    if key not in _SOURCE_CACHE:
+        raw=acquire(year,folder,name,sources)
+        _SOURCE_CACHE[key]=(raw,dict(sources[name]))
+    raw,meta=_SOURCE_CACHE[key]
+    sources[name]=dict(meta)
+    return raw
+def export_sections(c,query,out):
+    # Partition by zone batches to keep individual Git objects below the 100 MB limit.
+    f=out/'votos_secao_brutos.parquet'
+    c.execute('COPY ('+query+') TO ? (FORMAT PARQUET,COMPRESSION ZSTD,ROW_GROUP_SIZE 50000)',[str(f)])
+    if f.stat().st_size<90*1024**2:return
+    f.unlink()
+    folder=out/'votos_secao_brutos';folder.mkdir()
+    zones=[r[0] for r in c.execute('SELECT DISTINCT zona FROM sv ORDER BY zona').fetchall()]
+    for z in zones:
+        path=folder/f'zona_{z}.parquet'
+        c.execute('COPY (SELECT * FROM ('+query+') q WHERE zona=?) TO ? (FORMAT PARQUET,COMPRESSION ZSTD,ROW_GROUP_SIZE 50000)',[z,str(path)])
+        if path.stat().st_size>=90*1024**2:raise ValueError(f'Zona {z} excede limite de arquivo')
 def run(year,uf,out):
     out.mkdir(parents=True,exist_ok=True)
     m=dict(ano=year,uf=uf,fontes={},componentes={},observacao='Votos válidos por zona e votos brutos por seção são medidas diferentes.')
     common=COMMON|{'NR_ZONA':'zona'}
-    def get(name,part=None):return acquire(year,name,f'{name}_{year}'+('_'+part if part else ''),m['fontes'])
+    def get(name,part=None):return cached_acquire(year,name,f'{name}_{year}'+('_'+part if part else ''),m['fontes'])
     def stage(name,fn):
         try:m['componentes'][name]=fn()
         except Exception as e:
@@ -122,9 +144,10 @@ def run(year,uf,out):
                 c.execute('CREATE TABLE r AS SELECT TRY_CAST(eleicao AS BIGINT) eleicao,TRY_CAST(cargo_id AS BIGINT) cargo_id,TRY_CAST(candidato_id AS BIGINT) candidato_id,MIN(partido) partido FROM read_parquet(?) GROUP BY 1,2,3 HAVING COUNT(DISTINCT partido)=1',[paths])
                 join='LEFT JOIN r USING(eleicao,cargo_id,candidato_id)';party="COALESCE(r.partido,'')"
             else:join='';party="''"
-            export(c,f'SELECT sv.*,{party} partido FROM sv {join} ORDER BY zona,secao,turno,eleicao,cargo_id,numero',out,'votos_secao_brutos.parquet')
+            export_sections(c,f'SELECT sv.*,{party} partido FROM sv {join} ORDER BY zona,secao,turno,eleicao,cargo_id,numero',out)
             return dict(status='OK_BRUTOS_ZONA',linhas=n)
         stage('votos_secao_brutos',section_votes)
+    db.unlink(missing_ok=True)
     m['status']='OK_COMPONENTES' if all(x['status'].startswith('OK') for x in m['componentes'].values()) else 'PUBLICADO_PARCIAL'
     (out/'manifest.json').write_text(json.dumps(m,ensure_ascii=False,indent=2));print(json.dumps(m,ensure_ascii=False),flush=True)
     return m

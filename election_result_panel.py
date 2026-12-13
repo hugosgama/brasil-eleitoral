@@ -62,10 +62,12 @@ def party_table(p,d,csv_table,party=ALL):
     st.markdown('**Votos por partido: nominais + legenda**');st.dataframe(q,hide_index=True,use_container_width=True);csv_table(q,'ix_partidos_legenda')
 def raw_section_panel(root,sec,turn,choose,fmt,pct,bars,csv_table):
     a=select_vote(section_scope(part(root,'apuracao_secao.parquet','apuracao_secao'),sec),turn)
-    f=root/'votos_secao_brutos.parquet';v=pd.DataFrame()
+    m,z,s=map(int,sec.split(' / '))
+    f=root/'votos_secao_brutos.parquet'
+    if not f.exists():f=root/'votos_secao_brutos'/f'zona_{z}.parquet'
+    v=pd.DataFrame()
     mf=root/'manifest.json'
     if f.exists() and mf.exists() and json.loads(mf.read_text()).get('componentes',{}).get('votos_secao_brutos',{}).get('status')=='OK_BRUTOS_ZONA':
-        m,z,s=map(int,sec.split(' / '))
         v=pd.read_parquet(f,filters=[('codigo_tse','==',m),('zona','==',z),('secao','==',s),('turno','==',int(turn))])
     src=a if not a.empty else v
     if src.empty:
