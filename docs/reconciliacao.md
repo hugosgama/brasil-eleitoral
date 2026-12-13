@@ -1,23 +1,52 @@
 # Reconciliação e qualidade
 
-## Censo e perfil
-Censo 2022: comparação de população residente com SIDRA 4714, variável 93, níveis N6/N3/N1. 5.570 municípios + 27 UFs + Brasil = 5.598 verificações aprovadas (12/12/2026). Reconsulta da mesma fonte, não auditoria independente do censo.
-Perfil (2018, 2020, 2022, 2024, 2026): preservar multiplicidade, normalizar código municipal, comparar nacional/UF quando disponíveis, categorias marginais, total nacional e eleitorado por seção de primeiro turno (medida federal ou municipal). Diferenças são reportadas. Não somar os turnos. Publicação depende dos testes obrigatórios. Em 2024, remover 113.826 linhas idênticas reduzia indevidamente 132.020 eleitores; a multiplicidade foi preservada no reconciliador. Em execução corrigida, o perfil 2020 teve 5.622 testes OK e 2 não aplicáveis; os relatórios ainda dependem da etapa de publicação. 2018 e 2022 apresentaram divergências contra locais de votação.
+## Escopos independentes
 
-## Votação e apuração
-Matriz de 1994 a 2026 (17 anos): confronta votos nominais válidos por ano/eleição/turno/cargo/UF/município com a apuração. Chaves numéricas são normalizadas; verifica aptos = comparecimento + abstenções, cobertura de UFs e cargos. A falta de medida nominal válida não permite substituição automática por nominal bruto. Sentinelas negativos exigem investigação do leiaute.
-Cada ano é aprovado separadamente. Manifesto OK e agregados efetivamente presentes são necessários para exibição de resultados. A execução que retorna sucesso no processamento pode gerar um relatório DIVERGENTE; não confundir com aprovação dos dados.
+Não confundir a matriz municipal histórica (1994–2026), o novo detalhe nacional (2018–2026), a auditoria seção/candidatura e o perfil cadastral. Uma aprovação em um não certifica os demais.
 
-## Evidências publicadas antes da nova matriz
-| Ano | Chaves conciliadas | Total | Pendências nominais | Comparecimento |
-|---|---:|---:|---:|---:|
-| 2018 | 25.414 | 25.415 | 1 | 0 |
-| 2020 | 11.310 | 11.311 | 1 | 0 |
-| 2022 | 25.005 | 25.005 | 0 | 5 |
-| 2024 | 11.209 | 11.239 | 30 | 0 |
-| 2026 | 22.721 | 22.753 | 32 | 0 |
+## Detalhamento nacional
 
-Fonte: snapshot public_data/results/summary.csv consultado em 12/12/2026, anterior à consolidação da nova matriz. 100% nominal em 2022 não significa aprovação integral. Em 2024, as 30 chaves sem votação nominal correspondente somam 1.165.086 votos da referência; não imputar. O painel lê os relatórios atualizados automaticamente.
+Chave base: ano, eleição, turno, cargo_id, UF, código TSE do município e zona. Candidatura usa candidato_id; partido usa numero_partido; seção adiciona secao. A comparação é feita com os campos oficiais da mesma medida.
+
+| Componente | Controle implementado |
+|---|---|
+| apuracao_zona | Chaves positivas, medidas obrigatórias não ausentes; aptos - comparecimento - abstenções = eleitores de seções não instaladas (quando informado) |
+| candidatos_zona | Soma nominal válida por chave igual à apuração; IDs inválidos/medidas ausentes bloqueiam |
+| partidos_zona | Para cargos proporcionais, soma nominal válida e legenda válida conferidas separadamente; legenda direta + convertidos somente quando ambas conhecidas e total ausente |
+| apuracao_secao | Identidade aptos = comparecimento + abstenções; chaves e medidas de participação válidas |
+| votos_secao_brutos | Chaves positivas, votos não negativos, sem duplicidade por votável/seção; soma bruta por zona igual ao total oficial; conservação do particionamento |
+
+Os cinco controles não comprovam, sozinhos, identidade de todas as seções cadastrais, destinação jurídica individual dos votos, igualdade por candidato entre seção e zona ou validação de cada categoria de legenda na urna. Diagnósticos `diagnostico_*.csv` preservam chave, observado, referência e diferença. A auditoria adicional em `public_data/section_audit/` mantém esses escopos separados.
+
+## Auditoria de seção e identidade
+
+`audit_section_candidate.py` preserva SQ_CANDIDATO quando disponível e verifica correspondência com cadastro e zona, separa votos especiais e nulos técnicos. Igualdade de nulos técnicos no agregado não atribui destino individual. `OK_AGREGADO_HISTORICO` indica igualdade do saldo agregado de nulos, sem certificar decomposição técnica; quantidade de seções principais é diagnóstico, não identificação de seções.
+
+## Matriz histórica municipal
+
+`public_data/results/summary.csv` (snapshot 13/12/2026):
+- 1994 e 2022: OK (28.745 e 36.507 chaves respectivamente).
+- 1996, 1998, 2000, 2016, 2018, 2020, 2024, 2026: DIVERGENTE; 4.497 ocorrências nominais somadas e sete de comparecimento.
+- 2002–2014 (sete eleições pares): MEDIDA_NAO_COMPARAVEL, fonte nominal bruta não pode substituir válida.
+
+As partições por turno aprovado e apuração direta têm portas de qualidade próprias. Não imputar diferenças, nem assumir que fonte antiga representa a última totalização.
+
+## Perfil e Censo
+
+Censo 2022: 5.570 municípios + 27 UFs + Brasil = 5.598 comparações SIDRA aprovadas. Reconsulta da mesma fonte não é auditoria independente. Perfil: preservar multiplicidade, códigos oficiais, marginais e universo de primeiro turno. Em 2024 a deduplicação indevida de 113.826 linhas eliminava 132.020 eleitores; preservar multiplicidade original. No relatório atual 2020 e 2024 passaram nas comparações publicadas com locais por município; 2018, 2022 e 2026 ainda apresentam divergências territoriais. Locais/seções cadastrais 2020 e 2024 têm igualdade municipal, mas 597 e 676 chaves de zona divergentes. Não confundir com votos de urna.
 
 ## Estados
-OK: igualdade no teste; DIVERGENTE: diferença; AUSENTE: observado ausente; SEM_REFERENCIA: referência ausente; NAO_APLICAVEL: teste não pertinente; ERRO_TECNICO: execução ou contrato falhou; SEM_RELATORIO: sem relatório publicado. Catalogado e BRONZE_VALIDADA descrevem aquisição, não aprovação analítica. Relatórios: public_data/reconciliation/, public_data/results/ e public_data/historico/. Limitações: sem auditoria independente por candidato/partido; FGV/BD ainda não importadas; malhas históricas não integradas.
+
+| Estado | Significado |
+|---|---|
+| OK / OK_COMPONENTES | Igualdade nos controles definidos (cinco componentes no detalhe) |
+| OK_APURACAO / OK_NOMINAIS_VALIDOS / OK_PARTIDOS / OK_APURACAO_SECAO / OK_BRUTOS_ZONA | Aprovação específica do componente |
+| PUBLICADO_PARCIAL / PARCIAL | Há componentes não aprovados; não é total integral |
+| DIVERGENTE | Diferença em teste de dados |
+| MEDIDA_NAO_COMPARAVEL | Medidas distintas/indisponíveis |
+| ERRO_TECNICO / FONTE_INDISPONIVEL | Falha de execução/contrato ou aquisição |
+| OK_MUNICIPAL | Igualdade municipal, sem certificação da zona |
+| NAO_APLICAVEL | Teste não pertinente (DF municipal, por exemplo) |
+| AUSENTE / SEM_REFERENCIA / SEM_RELATORIO | Falta observação, referência ou relatório |
+
+Catalogação e hash não certificam conteúdo analítico. Consulte [cobertura nacional](../public_data/national_detail/cobertura.csv), [manifesto nacional](../public_data/national_detail/manifest.json), [matriz histórica](../public_data/results/summary.csv), [perfil](../public_data/reconciliation_summary.csv) e [status](status.md).

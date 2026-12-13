@@ -35,3 +35,25 @@
 - Percentual de conciliação = chaves nominais conciliadas / chaves verificadas. Não é percentual de votos. Outros testes ainda podem impedir aprovação mesmo com 100% nominal.
 - A soma entre cargos e turnos duplica eleitores; cargos com mais de um voto por pessoa não equivalem ao comparecimento. Perfil é marginal, não somar dimensões nem inferir voto individual.
 - Não informado, ausência, zero e não aplicável são estados distintos. Códigos TSE e IBGE não são intercambiáveis.
+
+## Novos contratos do detalhamento nacional
+
+Chave Z = ano, eleicao, turno, cargo_id, uf, codigo_tse, zona. Chave S = Z + secao. Os arquivos a seguir ficam em `public_data/explorer_detail/ANO/UF/`.
+
+| Arquivo | Grão | Medidas e atributos |
+|---|---|---|
+| indice_zonas.parquet | ano, eleição, turno, UF, município, zona | índices territoriais, sem medidas |
+| indice_secoes.parquet / indice_secoes_apuracao.parquet | ano, eleição, turno, UF, município, zona, seção | índices por fonte |
+| apuracao_zona.parquet | Z | aptos, comparecimento, abstencoes, brancos, nulos, nominais_validos, legenda_validos, total, nao_instaladas |
+| candidatos_zona.parquet | Z + candidato_id | votos nominais válidos (votos), candidato, partido |
+| partidos_zona.parquet | Z + numero_partido (proporcional) | nominais_validos, legenda_validos, partido |
+| apuracao_secao.parquet | S | aptos, comparecimento, abstencoes, brancos, nulos_brutos, nominais_brutos, legenda_bruta, nominais_validos, legenda_validos, nulos (quando fornecidos) |
+| votos_secao_brutos.parquet ou votos_secao_brutos/zona_N.parquet | S + numero (NR_VOTAVEL) | candidato_id, nome_votavel, partido quando identificado, votos brutos |
+| diagnostico_*.csv | chave divergente | observado, referência, diferença e contexto |
+| manifest.json | ano/UF | componentes, fontes, hashes, estados |
+
+`public_data/national_detail/ANO/{apuracao,votos,partidos}_uf.parquet`: grão ano/eleição/turno/cargo/UF, acrescido de candidato ou partido conforme medida. O manifesto anual enumera UFs presentes e pendentes por componente. `cobertura.csv` distingue OK, PENDENTE e NAO_APLICAVEL. `manifest.json` consolida recortes.
+
+Seção usa chave composta município/zona/seção, dentro de UF/ano. Número da seção isolado não é identidade nacional. Votável inclui categorias especiais, não apenas candidato. Votos brutos não são votos válidos. `nao_instaladas` representa eleitores de seções não instaladas, não quantidade de seções. Total de votos não equivale sempre a pessoas; não somar cargos ou turnos para estimar eleitorado.
+
+Percentual de cobertura: recortes aprovados / aplicáveis; percentual de controles: componentes aprovados / componentes esperados. Não equivale à porcentagem de votos corretos. Para catálogo governamental, ver [contratos GovBR](govbr.md).

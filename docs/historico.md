@@ -12,8 +12,8 @@ Anos no catálogo de resultados: 1933, 1934, 1945, 1947, 1950, 1954, 1955, 1958,
 - Perfil eleitoral: reconciliação implementada para 2018–2026; expansão anterior é pendente.
 
 ## Evidência de execução
-A carga de 1994 passou nos testes de votação e apuração (28.745 chaves; zero divergências nominais e de comparecimento), mas na última consulta a consolidação do workflow ainda não havia publicado os arquivos. Isso não garante ausência de lacunas históricas.
-1998: 3.648 divergências nominais; 2000: 766 nominais e 5 de comparecimento. 1996 apresentou medida negativa; 2002–2008 (anos pares) não forneceram a coluna de votos nominais válidos no leiaute observado. Não reclassificar votos nem sentinelas sem documentação oficial. Consulte os relatórios versionados para o estado mais recente.
+A carga de 1994 passou nos testes de votação e apuração (28.745 chaves; zero divergências nominais e de comparecimento), e o resumo versionado agora registra OK. Isso não garante ausência de lacunas históricas.
+1998: 3.648 divergências nominais; 2000: 766 nominais e 5 de comparecimento. 1996 está DIVERGENTE; 2002–2014 (sete anos pares) estão MEDIDA_NAO_COMPARAVEL por falta de votos nominais válidos. 2022 também está OK no resumo municipal. Não reclassificar votos nem sentinelas sem documentação oficial. Consulte os relatórios versionados para o estado mais recente.
 
 ## Fontes e relatórios
 - https://dadosabertos.tse.jus.br/group/resultados
@@ -21,3 +21,7 @@ A carga de 1994 passou nos testes de votação e apuração (28.745 chaves; zero
 - https://basedosdados.org/dataset/eef764df-bde8-4905-b115-6fc23b6ba9d6
 - [Catálogo](../public_data/historico/recursos_tse.csv), [cobertura](../public_data/historico/cobertura_tse.csv), [integridade](../public_data/historico/aquisicao_1933_1990.csv).
 - [Matriz de votação histórica](https://github.com/hugosgama/brasil-eleitoral/actions/runs/48992174922).
+
+## Escopo adicional desde 2018
+
+A matriz nacional detalhada por UF/ano, zona e seção é independente da série municipal histórica. No consolidado de 13/12/2026, 119/133 recortes e 643/665 controles aprovados. A aprovação de um componente moderno não corrige retroativamente o resumo histórico. Ver [status](status.md) e [reconciliação](reconciliacao.md).

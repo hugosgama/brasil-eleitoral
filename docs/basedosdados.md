@@ -20,3 +20,7 @@ Base dos Dados e Brasil Eleitoral usam TSE como origem. Diferenças de versão, 
 
 ## Fontes adicionais
 O script `catalog_basedosdados.py` consulta metadados públicos e só solicita downloads explicitamente abertos com tamanho inferior a 100 MiB e até 200 mil linhas. O `audit_party_reference.py` usa os arquivos originais TSE indicados pela BD como terceira referência para a votação nominal válida, sem redistribuir votos a candidatos. Relatórios em `public_data/basedosdados/`. Consultas adicionais de apuração, partidos, perfil e diretórios em [SQL](../sql/bd_referencias_adicionais.sql). Uma coincidência agregada não comprova igualdade por candidato. O catálogo BD e os resultados de triangulação são distintos da consulta autenticada ao BigQuery.
+
+## Estado documental atual
+
+A triangulação via arquivos originais TSE e os manifestos em `public_data/basedosdados/` não demonstram ingestão integral da tabela materializada do BigQuery. O novo detalhe nacional usa as fontes diretas TSE e não agrega automaticamente resultados BD ou GovBR como fatos adicionais. Qualquer comparação precisa registrar data de extração, versão, medida e chaves, sem imputar diferenças. Ver [status](status.md).

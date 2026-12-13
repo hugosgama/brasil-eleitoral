@@ -1,28 +1,33 @@
 # Brasil Eleitoral
 
-Observatório público de dados eleitorais e demográficos brasileiros, com aprofundamento no Rio de Janeiro. Código aberto; fontes públicas e rastreabilidade. Sem apuração em tempo real.
+Observatório aberto de dados eleitorais, demográficos e territoriais brasileiros, com aprofundamento no Rio de Janeiro. Projeto de engenharia de dados em Python e SQL, arquitetura medalhão e publicação em Streamlit. Não é um sistema de apuração em tempo real.
 
-**[Acessar dashboard](https://brasil-eleitoral.streamlit.app/)** · [Pipelines](../../actions) · [Issues](../../issues) · [Documentação](docs/)
+[Dashboard](https://brasil-eleitoral.streamlit.app/) · [Pipelines](../../actions) · [Issues](../../issues) · [Estado e evidências](docs/status.md)
 
-## Cobertura e estado dos dados
+## Escopo e estado verificável
 
-O horizonte de pesquisa é 1889–2026; isso não significa uma série contínua conciliada. A consulta oficial ao TSE catalogou 1.861 recursos e 36 anos com resultados (1933–2026). A aquisição histórica verificou a integridade de 56 ZIPs em 19 anos (1933–1990). O pipeline de votação detalhada contempla 17 eleições regulares, de 1994 a 2026. A conciliação do perfil do eleitorado ainda está limitada aos cinco anos de 2018–2026. Acervos FGV e Base dos Dados são fontes complementares, ainda não integralmente importadas. A lacuna de 1992 no catálogo principal não indica ausência de eleição.
+Snapshot documental de 13/12/2026; os manifestos vinculados prevalecem sobre números estáticos.
 
-| Componente | Estado verificável |
+| Área | Cobertura e situação |
 |---|---|
+| Detalhamento eleitoral 2018–2026 | 133 recortes domésticos UF/ano processados; 119 integralmente aprovados; 14 pendentes |
+| Controles do detalhamento | 643/665 aprovados (96,69%); apuração por zona 133/133 |
+| Matriz municipal histórica 1994–2026 | 17 anos; 1994 e 2022 OK; oito divergentes; sete com medida não comparável |
+| Acervo histórico | Inventário principal: 1.861 recursos e 36 anos de resultados (1933–2026); 56 ZIPs históricos verificados em 19 anos |
+| Catálogo integral TSE | 190 conjuntos, 6.115 recursos; não equivale à ingestão |
+| dados.gov.br | 695 conjuntos; 287/287 detalhes selecionados consultados; 6.602 recursos catalogados; 10 em quarentena |
 | Censo 2022 | 5.570 municípios, 27 UFs e Brasil; 5.598 verificações aprovadas |
-| Mapas IBGE 2022 | 27 UFs e 5.570 municípios; 28 GeoJSONs |
-| Correspondência TSE–IBGE | 5.571 registros; não implica cobertura histórica perfeita |
-| Catálogo e aquisição histórica | Publicados; arquivos originais disponíveis na fonte e em artefatos temporários |
-| Resultados nominais e apuração | Publicação por ano condicionada a testes de integridade e conciliação |
-| Perfil demográfico eleitoral | Publicação condicionada a conciliação territorial |
-| FGV, Base dos Dados, IPP, ISP | Integração pendente |
+| Contexto IBGE e ISP/RJ | Manifestos OK; PIB, alfabetização, rendimento e séries municipais de segurança RJ 2014–2025 |
+| Capital RJ | 5 APs, 33 RAs, 165 bairros; 79 verificações aprovadas no Censo 2022 |
+| Perfil, locais, correspondência territorial, BD/FGV | Cobertura parcial; consultar relatórios e limites por fonte |
 
-Os relatórios dinâmicos estão em [public_data](public_data/): [catálogo](public_data/historico/cobertura_tse.csv), [aquisição histórica](public_data/historico/aquisicao_1933_1990.csv), [qualidade dos resultados](public_data/results/summary.csv), [reconciliação territorial](public_data/reconciliation_summary.csv). Consulte o manifesto do ano e a existência dos agregados: êxito de um job não garante aprovação integral do dado.
+O horizonte de pesquisa é 1889–2026, não uma série contínua conciliada. O DF não tem eleição municipal; o exterior é excluído do novo agregado doméstico. Dados históricos, cadastrais e votos por seção têm critérios distintos. O sucesso de CI não implica aprovação integral de dados nem deploy confirmado.
 
-## Interface
+## Como utilizar
 
-A aplicação pública usa `public_app.py`: visão geral, resultados eleitorais, acervo histórico, perfil eleitoral, Censo e territórios, Rio de Janeiro e fontes/qualidade. KPIs, percentuais, mapas, filtros por região/UF/município/cargo/turno/partido/candidato e grafo de vínculos partidários são habilitados conforme os dados publicados. O painel não baixa microdados durante a navegação.
+A entrada pública é `public_app.py`, não a aplicação legada `app.py`. Selecione Resultados eleitorais, ano, turno, região, UF, município, zona e seção. Escolha a eleição e o cargo; partido e candidatura restringem a votação, não o denominador oficial. As abas incluem perfil, Censo, território RJ e qualidade. A seção exibe votos brutos de urna quando aprovados; não presume validade jurídica individual. Componentes completos são exibidos independentemente dos demais; recortes não disponíveis ficam sinalizados.
+
+[Exemplo: RJ 2024, primeiro turno](https://brasil-eleitoral.streamlit.app/?pagina=resultados&ano=2024&uf=RJ&turno=1)
 
 ## Execução local
 
@@ -36,39 +41,37 @@ python -m unittest discover -s tests -v
 streamlit run public_app.py
 ```
 
-Para engenharia de dados local:
+Engenharia de dados (os downloads podem ser grandes):
 ```sh
 python pipeline.py seed
 python pipeline.py censo
 python pipeline.py parquet
 dbt build --project-dir analytics --profiles-dir analytics
-python historical_catalog.py
-python historical_archive.py
-python reconcile.py --ibge
-python reconcile.py --ano 2024
-python build_results.py --ano 2024 --out reconciliation_results
-python publish_results.py
+python build_explorer_detail.py --ano 2024 --uf RJ --out data/detail/2024/RJ
+python national_detail_batch.py --ano 2024 --regiao Sudeste --out data/national-work
+python catalog_govbr.py
 ```
-Os downloads podem ser grandes. A aplicação detalhada legada `app.py` usa o snapshot SQLite local; não é a interface pública. Para o ambiente Docker, consulte a configuração antes de montar os dados.
+O lote nacional local escreve em `--out`; o workflow publica em `public_data/explorer_detail`. `python build_national_summary.py` lê as partições já publicadas. Não mover partições reprovadas para Gold manualmente. Para o legado SQLite, consultar a arquitetura e o deploy.
 
-## Arquitetura e documentação
+## Documentação
 
-- [Arquitetura e fluxos](docs/arquitetura.md)
-- [Dicionário de dados](docs/dicionario.md)
-- [Exploração multidimensional, zonas e contexto territorial](docs/granularidade.md)
-- [Reconciliação e limites](docs/reconciliacao.md)
-- [Acervo histórico e operação](docs/historico.md)
-- [Deploy](docs/deploy.md)
-- [Backlog](docs/roadmap.md)
+| Documento | Conteúdo |
+|---|---|
+| [Arquitetura](docs/arquitetura.md) | Medalhão, componentes e fluxos |
+| [Dicionário](docs/dicionario.md) | Chaves, medidas, arquivos e contratos |
+| [Fontes](docs/fontes.md) | Proveniência e limites |
+| [Catálogo dados.gov.br](docs/govbr.md) | Autenticação, recursos e quarentena |
+| [Filtros e granularidade](docs/granularidade.md) | Hierarquia e compatibilidade |
+| [Conciliação](docs/reconciliacao.md) | Testes, estados e interpretação |
+| [TSE e turnos](docs/tse_turnos.md) | Catálogo integral e apuração |
+| [Histórico](docs/historico.md) | Acervo e lacunas |
+| [Base dos Dados](docs/basedosdados.md) | Triangulação e BigQuery |
+| [Deploy e operação](docs/deploy.md) | CI/CD, recuperação e segurança |
+| [Status](docs/status.md) | Indicadores, pendências e evidências |
+| [Roadmap](docs/roadmap.md) | Critérios de aceite para 100% |
 
-Bronze preserva arquivos e hashes; Silver normaliza chaves e medidas sem imputar votos; Gold publica agregados aprovados e relatórios de qualidade. O GitHub armazena código e snapshots leves, não um data lake durável de microdados. Não somar fontes sobrepostas, anos, cargos ou turnos indiscriminadamente. Não inferir preferências individuais a partir de distribuições demográficas.
+## Relatórios vivos
 
-## Portal Brasileiro de Dados Abertos
+[Conciliação nacional](public_data/national_detail/manifest.json) · [Cobertura por UF/ano](public_data/national_detail/cobertura.csv) · [Matriz histórica](public_data/results/summary.csv) · [Perfil e Censo](public_data/reconciliation_summary.csv) · [Auditoria seção/candidatura](public_data/section_audit/) · [Catálogo governamental](public_data/govbr/manifest.json).
 
-A página Fontes e qualidade apresenta referências verificadas em dados.gov.br e o último catálogo recuperado pela API. Execute `python catalog_govbr.py` para sincronizar. Se o portal exigir autenticação, configure `DADOS_GOV_BR_TOKEN` como secret do GitHub Actions; nunca publique o token. A descoberta não implica ingestão dos arquivos. A auditoria seção/zona/candidatura publica manifestos em `public_data/section_audit` mesmo quando os controles de qualidade reprovam os dados.
-
-A especificação OpenAPI de dados.gov.br usa a chave no cabeçalho `chave-api-dados-abertos`, não Bearer. Gere a chave de consumidor em Minha Conta no portal e configure o secret `DADOS_GOV_BR_TOKEN`. O status 401 permanece visível até uma consulta real autorizada. Para eleições históricas, `OK_AGREGADO_HISTORICO` é um controle separado de nulos agregados e não certifica a decomposição técnica. A quantidade de seções principais é diagnóstica, não substitui a verificação de identidade de seção.
-
-## Detalhamento nacional
-
-O workflow `national_detail.yml` processa as cinco eleições de 2018–2026 em lotes por ano e região (133 recortes domésticos aplicáveis, DF municipal excluído). Publica cada UF individualmente, preserva snapshots aprovados e gera agregados compactos por UF. O dashboard só utiliza agregados regionais/domésticos quando todas as UFs aplicáveis do recorte estão presentes. Exterior permanece separado. Os votos brutos de seção são particionados por zona quando excedem o limite de arquivo. Consulte Cobertura e qualidade para acompanhar cada UF/ano/componente. Uma nova execução retoma recortes pendentes; `force` permite reprocessar aprovados.
+Bronze registra fontes e hashes, Silver normaliza chaves e medidas, Gold disponibiliza snapshots e diagnósticos. Não somar fontes sobrepostas, cargos ou turnos. Não inferir voto individual de características demográficas. Credenciais ficam fora do Git; `DADOS_GOV_BR_TOKEN` é um secret de Actions. O GitHub não substitui um data lake durável.

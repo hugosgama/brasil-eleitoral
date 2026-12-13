@@ -11,6 +11,10 @@ Em 12/12/2026 foram catalogados 190 conjuntos e 6.115 recursos. O catálogo inte
 - Interface: seleção explícita 1º/2º turno compartilhada entre votação, apuração e qualidade. Perfil cadastral e Censo não ganham uma dimensão de turno artificial. Locais e seções de segundo turno não devem exibir registros do primeiro. Cargos e eleições selecionados individualmente; não somar aptos entre cargos/turnos.
 
 ## Pendências
-Integração detalhada de candidaturas, votação por seção, boletins de urna, eleições suplementares e prestação de contas ainda requer ingestão, contrato de chaves e reconciliação próprios. O catálogo contém os links oficiais. Resultados históricos anteriores a 1994 exigem leiaute específico. Não publicar dados pessoais de eleitores nem inferir voto individual.
+Candidaturas, votação por zona/partido e seção já têm pipelines próprios para 2018–2026, com cobertura parcial. Boletins de urna, eleições suplementares e prestação de contas ainda requerem ingestão e reconciliação próprias. O catálogo contém os links oficiais. Resultados históricos anteriores a 1994 exigem leiaute específico. Não publicar dados pessoais de eleitores nem inferir voto individual.
 
 Relatórios: [catálogo](../public_data/tse/catalogo_integral.csv), [qualidade por turno](../public_data/tse/resumo_turnos.csv), [detalhe por UF e cargo](../public_data/tse/qualidade_turnos.csv).
+
+## Novo detalhe e seleção de turno
+
+`build_explorer_detail.py` usa votacao_candidato_munzona, votacao_partido_munzona, detalhe_votacao_munzona, detalhe_votacao_secao e votacao_secao. `national_detail.yml` publica por UF/ano/componente; `national_detail_batch.py` retoma pendências; `build_national_summary.py` agrega por UF. O campo NR_TURNO é obrigatório nos fatos, junto a eleição/cargo. Ao mudar turno, os filtros locais e eleitorais são reinicializados. Votação bruta por seção não é classificação de voto válido. Ver [reconciliação](reconciliacao.md) e [status](status.md).

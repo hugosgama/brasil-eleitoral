@@ -1,11 +1,35 @@
 # Roadmap e critérios de aceite
 
-- [x] Repositório, fonte seed, pipeline Bronze/Silver/Gold, testes unitários, painel Streamlit.
-- [ ] Executar ingestão real TSE 2018–2026 e reconciliar com SIG por escopo. Acrescentar candidaturas, comparecimento, abstenção, votos brancos/nulos e legenda.
-- [ ] Validar exportações FGV e BD, criar adaptadores específicos e reconciliar. Acesso BigQuery pode exigir projeto de faturamento.
-- [ ] Validar carga IBGE 4714; acrescentar indicadores de renda, raça, idade, escolaridade e correspondência IBGE/TSE.
-- [ ] Obter arquivos históricos IPP e coordenadas públicas TSE, validar junção geográfica e publicar indicadores por AP/RA.
-- [ ] Dados de segurança: obter séries agregadas e documentação de uso; não publicar microterritórios sensíveis ou cruzamentos individualizados.
-- [ ] Executar DuckDB/Parquet/dbt e testes de integração com dados reais; medir volume e custo.
-- [ ] Validar CI/CD, persistência dos dados, atualização incremental e alertas.
-- [ ] Deploy do dashboard: definir hospedagem e política de acesso antes de publicar. Repositório privado não implica dashboard privado.
+Aprovação é evidência verificável, não mera existência de código. Estado quantitativo em [status.md](status.md).
+
+## P0 — Integridade eleitoral e disponibilização
+- [x] Processar 133 recortes domésticos de 2018–2026; excluir DF municipal como não aplicável.
+- [x] Apuração por zona aprovada em 133/133 no consolidado inicial.
+- [x] Implementar publicação independente por UF/componente e conservação no particionamento.
+- [x] Corrigir caminho de exportação DuckDB de SP 2022 e adicionar testes de regressão; CI aprovado.
+- [ ] Confirmar reprocessamento real de SP e investigar demais divergências por chave, fonte, versão e classificação jurídica.
+- [ ] Obter 665/665 controles aprovados e 133/133 recortes OK_COMPONENTES, sem divergências inexplicadas; manter estados não comparáveis explícitos.
+- [ ] Conferir agregados domésticos/regionais e somas por turno/cargo com cobertura integral; tratar exterior separadamente.
+- [ ] Validar identidade e cobertura cadastral de seções, partido/candidatura e destinação dos votos quando a fonte oferecer referência comparável.
+
+## P1 — Dados complementares e histórico
+- [x] Catálogo integral TSE, catálogo GovBR autenticado e detalhamento dos 287 conjuntos selecionados.
+- [ ] Investigar 10 recursos GovBR em quarentena; validar URLs/conteúdo, licenças, contratos e ingestão seletiva sem duplicar TSE/IBGE.
+- [ ] Resolver perfil 2018/2022/2026 contra locais e as diferenças cadastrais de zona 2020/2024.
+- [ ] Reconciliar matriz municipal histórica; sete anos com medidas brutas não comparáveis exigem documentação e referência própria, nunca imputação.
+- [ ] Interpretar formatos 1933–1990, pesquisar lacunas via FGV e validar BD/BigQuery quando autorizado.
+- [x] Censo 2022, limites AP/RA/bairro da capital e contexto agregado IBGE/ISP publicados com controles próprios.
+- [ ] Validar pontes temporais TSE–IBGE e espacial de locais para AP/RA/bairro; ampliar demografia e socioeconomia com universo/ano definidos.
+- [ ] Segurança agregada nacional e pesquisa territorial Geni/UFF conforme licença e metodologia, sem inferência individual.
+
+## P1 — Aplicação e operação
+- [x] Filtros de ano/turno/região/UF/município/zona/seção/eleição/cargo/partido/candidato e testes automatizados.
+- [ ] Teste em navegador público, mobile, exportações, recortes sem dados, mudanças de turno e denominadores.
+- [ ] Benchmark de memória, latência, clone e concorrência; definir armazenamento versionado de snapshots e backup durável.
+- [ ] Auditoria de dependências, permissões, secrets, recuperação e alertas; não divulgar credenciais.
+- [ ] Confirmar atualização do Streamlit em cada release relevante.
+
+## P2 — Governança
+- [ ] Definir periodicidade, responsáveis, política de retenção, versionamento de fontes e evidências de aceite.
+- [ ] Documentar limitações e exceções oficiais; atualizar manifestos e este status quando um recorte mudar.
+- [ ] Separar 100% de cobertura aplicável, 100% de execução, 100% de controles comparáveis e conclusão de todo o projeto. Nenhuma delas é automaticamente equivalente às outras.
