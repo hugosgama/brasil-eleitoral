@@ -8,11 +8,11 @@
     },
     "votacao_candidato_munzona_2026": {
       "url": "https://cdn.tse.jus.br/estatistica/sead/odsele/votacao_candidato_munzona/votacao_candidato_munzona_2026.zip",
-      "sha256": "3f28e03705f1b49ed894635ebeb104bcf48bf8962ef549696f13ec5e44b7760e"
+      "sha256": "9be4b89fcfe9d5645d5dd16bbd11f7d43afd1c52503a1cb88bc8a37f47b66346"
     },
     "votacao_partido_munzona_2026": {
       "url": "https://cdn.tse.jus.br/estatistica/sead/odsele/votacao_partido_munzona/votacao_partido_munzona_2026.zip",
-      "sha256": "da1e5360b17b897330aba8826a013b39a7c121230d38ce4d7082e07d17eabf83"
+      "sha256": "4f6aaf88eaaeec2e9fc9a1e4e5ec3103666c8102e767552867e6ef0c0043ce28"
     },
     "detalhe_votacao_secao_2026": {
       "url": "https://cdn.tse.jus.br/estatistica/sead/odsele/detalhe_votacao_secao/detalhe_votacao_secao_2026.zip",
