@@ -1,0 +1,12 @@
+resources:
+  apps:
+    brasil_eleitoral:
+      name: ${var.app_name}
+      description: Observatório Brasil Eleitoral (Streamlit)
+      source_code_path: ../..
+      resources:
+        - name: dados
+          uc_securable:
+            securable_full_name: ${resources.volumes.public_data.catalog_name}.${resources.volumes.public_data.schema_name}.${resources.volumes.public_data.name}
+            securable_type: VOLUME
+            permission: READ_VOLUME

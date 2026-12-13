@@ -1,0 +1,7 @@
+# Databricks Apps: o Streamlit lê os snapshots do volume declarado como recurso "dados".
+command: ['streamlit', 'run', 'public_app.py']
+env:
+  - name: BRASIL_ELEITORAL_VOLUME
+    valueFrom: dados
+  - name: STREAMLIT_BROWSER_GATHER_USAGE_STATS
+    value: 'false'

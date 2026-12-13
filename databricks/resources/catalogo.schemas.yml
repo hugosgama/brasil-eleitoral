@@ -1,0 +1,26 @@
+# O catálogo é criado pelo workflow de deploy (CREATE CATALOG exige privilégio no metastore).
+resources:
+  schemas:
+    arquivos:
+      catalog_name: ${var.catalog}
+      name: arquivos
+      comment: Snapshots públicos versionados (public_data) em volume
+    silver:
+      catalog_name: ${var.catalog}
+      name: silver
+      comment: Dados normalizados (lakehouse/rules.json)
+    gold:
+      catalog_name: ${var.catalog}
+      name: gold
+      comment: Fatos agregados e curados (lakehouse/rules.json)
+    governanca:
+      catalog_name: ${var.catalog}
+      name: governanca
+      comment: Manifestos, diagnósticos, cobertura e catálogos
+  volumes:
+    public_data:
+      catalog_name: ${resources.schemas.arquivos.catalog_name}
+      schema_name: ${resources.schemas.arquivos.name}
+      name: public_data
+      volume_type: MANAGED
+      comment: Espelho de public_data/ com _indice.json (sha256 por arquivo)

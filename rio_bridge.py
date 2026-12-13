@@ -87,6 +87,8 @@ def render(year, turn, fmt, bars, csv_table, map_chart):
         map_chart(q.rename(columns={'chave': 'codigo'}), DATA / 'rio' / f'{level}.geojson', title='Eleitores aptos')
         csv_table(q, f'rio_eleitorado_{level}')
     root = DATA / 'explorer_detail' / str(year) / 'RJ'
+    import datastore
+    datastore.ensure_detail(year, 'RJ')
     mf = root / 'manifest.json'
     status = json.loads(mf.read_text()).get('componentes', {}).get('votos_secao_brutos', {}).get('status') if mf.exists() else None
     files = [root / 'votos_secao_brutos.parquet'] if (root / 'votos_secao_brutos.parquet').exists() else sorted((root / 'votos_secao_brutos').glob('zona_*.parquet'))

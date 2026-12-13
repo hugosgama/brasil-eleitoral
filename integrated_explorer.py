@@ -311,6 +311,7 @@ def integrated(UF,pop,profile,municipal,history,fmt,pct,bars,csv_table,focus='Ex
     if term and uf!=ALL and not search_options(list(opts),opts,term): st.warning('Município não encontrado no estado selecionado.')
     if term and mun==ALL and uf!=ALL: st.caption('Selecione um município encontrado para aplicar o recorte.')
     detail_dir=DATA/'explorer_detail'/str(year)/uf
+    import datastore;datastore.ensure_detail(year,uf)
     detail_index=part(detail_dir,'indice_zonas.parquet') if uf!=ALL else pd.DataFrame()
     section_index=pd.DataFrame()
     if uf!=ALL:

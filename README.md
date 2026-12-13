@@ -53,6 +53,10 @@ python catalog_govbr.py
 ```
 O lote nacional local escreve em `--out`; o workflow publica em `public_data/explorer_detail`. `python build_national_summary.py` lê as partições já publicadas. Não mover partições reprovadas para Gold manualmente. O SQLite Gold é etapa interna do pipeline (`public_snapshot.py`).
 
+## Databricks
+
+O projeto também roda no Databricks: dados no Unity Catalog (`brasil_eleitoral`), app no Databricks Apps e jobs serverless. Configuração e funcionamento em [docs/databricks.md](docs/databricks.md).
+
 ## Camada visual
 
 `charts.py` concentra a apresentação: tema Altair único (tipografia, paleta neutra sem cores partidárias, números e eixos no padrão pt-BR via `config.locale`), `ranked_bars` (ranking com rótulos de valor e participação; cauda longa agrupada ou citada na legenda), `share_bar` (composição 100%), `status_bar` e `table` (tabelas com códigos sem separador, contagens localizadas e percentuais). Mapas coropléticos (`dashboard_analytics.map_chart`) usam classes por quintil para contagens muito assimétricas e escala contínua para percentuais. A cobertura do detalhamento eleitoral aparece como matriz UF × ano. Todo gráfico novo deve passar por `charts.show()`.
