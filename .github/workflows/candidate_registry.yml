@@ -1,0 +1,74 @@
+name: Cadastro oficial de candidaturas
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/candidate_registry.yml','build_candidate_registry.py']
+permissions:
+  contents: read
+jobs:
+  registry:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        ano: [1994,1996,1998,2000,2002,2004,2006,2008,2010,2012,2014,2016,2018,2020,2022,2024,2026]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install 'pandas>=2.2,<3' 'duckdb>=1.2,<2'
+      - run: python build_candidate_registry.py --ano ${{ matrix.ano }} --out registry_output
+      - if: failure()
+        run: |
+          mkdir -p registry_output
+          test -f registry_output/manifest_${{ matrix.ano }}.json || echo '{"ano":${{ matrix.ano }},"status":"ERRO_TECNICO"}' > registry_output/manifest_${{ matrix.ano }}.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: registry-${{ matrix.ano }}
+          path: registry_output/
+          retention-days: 7
+  publish:
+    if: always()
+    needs: registry
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: registry-*
+          merge-multiple: true
+          path: registry_output
+      - run: |
+          python - <<'PY'
+          import json,shutil
+          from pathlib import Path
+          src=Path('registry_output');out=Path('public_data/tse/candidaturas');out.mkdir(parents=True,exist_ok=True)
+          for f in src.glob('manifest_*.json'):
+              m=json.loads(f.read_text());y=m['ano']
+              for p in out.glob(f'cadastro_{y}_*.parquet'):p.unlink()
+              (out/f'resumo_{y}.csv').unlink(missing_ok=True)
+              if m['status']=='VALIDACAO_CADASTRAL_OK':
+                  files=list(src.glob(f'cadastro_{y}_*.parquet'))
+                  if not files or not (src/f'resumo_{y}.csv').exists():m['status']='ERRO_PUBLICACAO'
+                  else:
+                      for p in files+[src/f'resumo_{y}.csv']:shutil.copy2(p,out/p.name)
+              (out/f.name).write_text(json.dumps(m,ensure_ascii=False,indent=2))
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public_data/tse/candidaturas
+          if ! git diff --cached --quiet; then
+            git commit -m "data: cadastro público de candidaturas por ano e UF"
+            git pull --rebase origin main
+            git push origin HEAD:main
+          fi
