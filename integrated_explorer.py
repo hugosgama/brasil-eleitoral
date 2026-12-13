@@ -229,6 +229,8 @@ def official_apuracao(year,region,uf,mun,zone,turn,region_map,walk,fmt,pct,bars,
     if not q.valor.isna().any():distribution(q,'categoria','valor','Contagem de votos','ix_apuracao_chart')
     st.caption('A composição soma apenas as categorias apresentadas; não equivale necessariamente ao comparecimento, por exemplo em eleições com múltiplos votos por cargo ou anulações.')
     csv_table(a,'ix_apuracao_detalhe')
+    if party_detail is not None and not party_detail.empty:
+        party_table(select_vote(party_detail,turn,e,c),a,csv_table)
 def round_quality(year,region,uf,turn,region_map,fmt,pct,csv_table,election=None,cargo=None):
     f=DATA/'tse'/'qualidade_turnos.csv'
     if not f.exists():return
