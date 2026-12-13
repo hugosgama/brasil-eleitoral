@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: [audit_rio_locations.py, audit_historical_layout.py, .github/workflows/complementary_audits.yml]
+    paths: [audit_rio_locations.py, rio_bridge.py, audit_historical_layout.py, .github/workflows/complementary_audits.yml]
 permissions:
   contents: read
 jobs:
@@ -40,10 +40,52 @@ jobs:
         with:
           python-version: '3.12'
       - run: pip install -r requirements.txt
-      - run: python audit_rio_locations.py --ano ${{ matrix.year }} --out data/ponte_rio
+      - run: python audit_rio_locations.py --ano ${{ matrix.year }} --out data/ponte_rio/${{ matrix.year }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: ponte-rio-${{ matrix.year }}
           path: data/ponte_rio/
           retention-days: 30
+  publish-rio:
+    # Publica somente anos com OK_PONTE_LOCAL; um ano reprovado não sobrescreve o aprovado.
+    needs: rio
+    if: ${{ always() && !cancelled() && github.ref == 'refs/heads/main' }}
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: ponte-rio-*
+          path: ${{ runner.temp }}/ponte
+          merge-multiple: true
+      - name: Publicar ponte aprovada
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          for attempt in 1 2 3 4 5; do
+            git fetch origin main
+            git reset --hard origin/main
+            python - <<'PY'
+          import json,os,pathlib,shutil
+          src=pathlib.Path(os.environ['RUNNER_TEMP'])/'ponte'
+          for m in src.glob('*/manifest.json'):
+              info=json.loads(m.read_text())
+              if info.get('status')!='OK_PONTE_LOCAL':
+                  print('NAO_PUBLICADO',info.get('ano'),info.get('status'),info.get('motivo'));continue
+              y=str(info['ano']);assert y in ('2020','2024')
+              dest=pathlib.Path('public_data/rio/ponte')/y;dest.mkdir(parents=True,exist_ok=True)
+              for f in ('manifest.json','secoes_ipp.csv','locais_ipp.csv'):shutil.copy2(m.parent/f,dest/f)
+              print('PUBLICADO',y,info['secoes_ok'],'seções')
+          PY
+            git add public_data/rio/ponte
+            if git diff --cached --quiet; then exit 0; fi
+            git commit -m 'data: ponte local de votação → bairro IPP (capital RJ)'
+            if git push origin HEAD:main; then exit 0; fi
+            sleep "$attempt"
+          done
+          exit 1

@@ -37,3 +37,21 @@ Preservar hash, chave original, versão, valor observado e referência; classifi
 ## Revisão posterior
 
 CI e materialização medalhão aprovadas (100 testes e 37 views). Os 115 erros técnicos do mart de validação foram associados ao campo opcional `nao_instaladas`, ausente em snapshots históricos. Corrigida a leitura para registrar `MEDIDA_NAO_DISPONIVEL` e `SEM_REFERENCIA` quando a comparação não é possível; não significa que o controle foi aprovado. Novos diagnósticos de cobertura por chave e composição partidária acompanham o reprocessamento. Não reatribuir votos entre eleições, municípios, zonas ou partidos para forçar igualdade. Não substituir um recorte parcialmente aprovado por uma versão que perca algum componente aprovado.
+
+## Diagnóstico de causa raiz — 13/12/2026
+
+Extração somente leitura das linhas originais do TSE (`diagnose_detail_keys.py`, workflow `diagnose_detail.yml`) para cada chave divergente.
+
+| Recorte | Causa | Classe | Tratamento |
+|---|---|---|---|
+| 2018 AM partidos | PDT listado duas vezes por zona (Partido isolado e Coligação "EU VOTO NO AMAZONAS I") com a mesma legenda; excesso de 7.048 = legenda do PDT | Transformação | `agg_party` conta a legenda repetida uma vez, só se zerar as divergências. Revalidado: 0 divergências |
+| 2022 AM apuração por seção | Seção 797 (Manaus, zona 68) não instalada: aptos 81/84 iguais ao total de não instaladas da zona; o arquivo por seção não tem a coluna | Transformação | `classify_not_installed`, com igualdade exata contra a zona. Revalidado: 0 divergências |
+| 2020 SP partidos (Itajobi) | MDB com 784 votos nominais convertidos em legenda no arquivo de partidos; o detalhe da apuração os registra como anulados sub judice (807 = 784 + 23) | Fonte | Pendente; arquivos do TSE classificam os mesmos votos de forma diferente |
+| 2020 BA, 2024 GO/MA/PA/PI, 2026 AP | Arquivo de candidatos sem nenhuma linha para as chaves com votos nominais na apuração; arquivo de partidos com nominal 0 | Fonte | Pendente; reprocessar quando o TSE republicar |
+| 2024 SE | Linhas de candidatos ausentes em 4 de 7 chaves | Fonte | Pendente |
+| 2018/2022 PE (Fernando de Noronha, cargo 25) | Universos diferentes: a chave existe só na apuração (2018) ou só nos votos por seção (2022) | Fonte | Pendente; exige referência distrital independente |
+| 2018 MT Senado, zona 43 | Soma bruta por seção abaixo do total oficial em Sorriso e Nova Ubiratã; a zona tem 28.973 votos anulados | Em análise | Pendente |
+
+Ponte local de votação → bairro IPP (capital RJ): 2020 e 2024 com 100% das seções localizadas (`audit_rio_locations.py`). O workflow `complementary_audits.yml` passa a publicar a ponte aprovada em `public_data/rio/ponte/ANO`, e a aba AP, RA e bairros mostra eleitorado e votos brutos por local de votação.
+
+Dependem de credenciais ou contas do mantenedor: validação BigQuery autenticada da Base dos Dados (secret de conta de serviço) e armazenamento durável fora do Git para `public_data` (por exemplo, bucket de objetos ou dataset versionado).

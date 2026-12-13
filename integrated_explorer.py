@@ -86,7 +86,7 @@ def zone_scope(d,z):
     if d.empty or z==ALL:return d
     if 'zona' not in d:return d.iloc[:0]
     return d[d.zona.astype(str).map(code)==z]
-def rio_panel(fmt,bars,csv_table):
+def rio_panel(fmt,bars,csv_table,year=None,turn='1'):
     folder=DATA/'rio';mf=folder/'manifest.json'
     if not mf.exists():
         st.info('AP, RA e bairros: carga oficial IPP em validação.')
@@ -113,7 +113,9 @@ def rio_panel(fmt,bars,csv_table):
     bars(g.sort_values('valor',ascending=False),'nome','valor','População residente',limit=20)
     map_chart(g,folder/f'{layer}.geojson',title='População residente')
     csv_table(bb,'rio_bairros')
-    st.caption('Não há cruzamento eleitoral AP/RA/bairro sem correspondência espacial de locais de votação validada.')
+    st.divider()
+    import rio_bridge
+    rio_bridge.render(year,turn,fmt,bars,csv_table,map_chart)
 def context_panel(region,uf,mun,zone,uf_codes,fmt,bars,csv_table):
     folder=DATA/'context'
     if zone!=ALL:
@@ -594,7 +596,7 @@ def integrated(UF,pop,profile,municipal,history,fmt,pct,bars,csv_table,focus='Ex
             st.caption('Distribuição marginal do eleitorado; não identifica como grupos demográficos votaram.')
     with tab_rio:
         if uf=='RJ' and mun=='I:3304557' and zone==ALL:
-            rio_panel(fmt,bars,csv_table)
+            rio_panel(fmt,bars,csv_table,year,turn)
         else:
             st.info('AP, RA e bairros são divisões da capital. Selecione RJ → município Rio de Janeiro, sem filtro de zona.')
             def capital():
