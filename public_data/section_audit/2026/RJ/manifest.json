@@ -1,0 +1,58 @@
+{
+  "ano": 2026,
+  "uf": "RJ",
+  "fontes": {
+    "votacao_candidato_munzona_2026": {
+      "url": "https://cdn.tse.jus.br/estatistica/sead/odsele/votacao_candidato_munzona/votacao_candidato_munzona_2026.zip",
+      "sha256": "277f425c8cb3fbf550fbd9c0fafb024676f16bf20ce4ad733d9e7cf354e61945"
+    },
+    "detalhe_votacao_munzona_2026": {
+      "url": "https://cdn.tse.jus.br/estatistica/sead/odsele/detalhe_votacao_munzona/detalhe_votacao_munzona_2026.zip",
+      "sha256": "6de39842f98f275904e2f1a5ab1963f6fb7ab084d7638539a53d85d6d69a1921"
+    },
+    "cadastro": {
+      "ano": 2026,
+      "status": "VALIDACAO_CADASTRAL_OK",
+      "fonte": "https://cdn.tse.jus.br/estatistica/sead/odsele/consulta_cand/consulta_cand_2026.zip",
+      "sha256": "8f2c9a7fb3fb8a4b1390f12b5174dba91992b711e8aa01d6e53992d6dea0b106",
+      "linhas_origem": 21017,
+      "candidaturas": 21017,
+      "chaves_conflitantes": 0,
+      "ufs_ausentes": [],
+      "ufs_invalidas": [],
+      "observacao": "Cadastro de candidaturas, não votação. Não possui turno de votação nem prova que o candidato disputou ambos os turnos."
+    },
+    "votacao_secao_2026_RJ": {
+      "url": "https://cdn.tse.jus.br/estatistica/sead/odsele/votacao_secao/votacao_secao_2026_RJ.zip",
+      "sha256": "ec93c020ae1f0088216de92e5acc5d3211aefaf1fa589b961132bbf471ee3cf5"
+    },
+    "votacao_secao_2026_BR": {
+      "url": "https://cdn.tse.jus.br/estatistica/sead/odsele/votacao_secao/votacao_secao_2026_BR.zip",
+      "sha256": "c928321f63f2d095706fca73d4607c048d2ada23bda6876455d6911aaf1bc9c1"
+    }
+  },
+  "status": "OK_COMPARACOES",
+  "observacao": "Comparação de votos brutos seção/zona e válidos zona/apuração. Nulos técnicos conciliados somente no agregado zona/cargo/turno, não por destinação individual. OK_AGREGADO_HISTORICO comprova apenas saldo agregado de nulos quando a decomposição técnica não fecha. Quantidade de seções principais é controle diagnóstico separado, não cobertura de identidades. Não certifica votos válidos por seção nem legenda por partido.",
+  "chaves_por_status": {
+    "NAO_NOMINAL": 11788,
+    "NULOS_TECNICOS_CONCILIADOS_ZONA": 1194,
+    "OK": 193243,
+    "OK_ZERO": 161228
+  },
+  "pendencias_nulos_nao_explicados": 0,
+  "chaves_nulos_agregados_historicos": 0,
+  "divergencias_quantidade_secoes": 0,
+  "chaves_secoes_sem_referencia": 0,
+  "secoes_por_turno_eleicao": 113025,
+  "linhas_secao_invalidas": 0,
+  "chaves_secao_repetidas": 0,
+  "pendencias_candidato_zona": 0,
+  "pendencias_nominais_validos_zona": 0,
+  "pendencias_total_votos_zona": 0,
+  "pendencias_nulos_tecnicos_zona": 0,
+  "chaves_nulos_tecnicos_conciliados": 1194,
+  "linhas_votacao_zona": 354471,
+  "linhas_apuracao_zona": 1098,
+  "linhas_votacao_secao": 7269939,
+  "run_id": "49049331679"
+}

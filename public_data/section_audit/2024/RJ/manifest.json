@@ -1,0 +1,54 @@
+{
+  "ano": 2024,
+  "uf": "RJ",
+  "fontes": {
+    "votacao_candidato_munzona_2024": {
+      "url": "https://cdn.tse.jus.br/estatistica/sead/odsele/votacao_candidato_munzona/votacao_candidato_munzona_2024.zip",
+      "sha256": "a9f931895fe544c718a24b12a39fb9f7d44ae8d88ae7e62cc556e9aef6c6bbad"
+    },
+    "detalhe_votacao_munzona_2024": {
+      "url": "https://cdn.tse.jus.br/estatistica/sead/odsele/detalhe_votacao_munzona/detalhe_votacao_munzona_2024.zip",
+      "sha256": "fee1521e959dbd344cc1773bd2f3ee2c0cbbf948edec8e4a20a6d8943f4f1c19"
+    },
+    "cadastro": {
+      "ano": 2024,
+      "status": "VALIDACAO_CADASTRAL_OK",
+      "fonte": "https://cdn.tse.jus.br/estatistica/sead/odsele/consulta_cand/consulta_cand_2024.zip",
+      "sha256": "c3260d223f06b131e4af582792ea4c5976d8019b2c073f04a16cd0a635249210",
+      "linhas_origem": 463935,
+      "candidaturas": 463935,
+      "chaves_conflitantes": 0,
+      "ufs_ausentes": [],
+      "ufs_invalidas": [],
+      "observacao": "Cadastro de candidaturas, não votação. Não possui turno de votação nem prova que o candidato disputou ambos os turnos."
+    },
+    "votacao_secao_2024_RJ": {
+      "url": "https://cdn.tse.jus.br/estatistica/sead/odsele/votacao_secao/votacao_secao_2024_RJ.zip",
+      "sha256": "d803c3b60f929605f9a439738ac37d8b077cfc1b53c0b96fb60cb19642b609e7"
+    }
+  },
+  "status": "OK_COMPARACOES",
+  "observacao": "Comparação de votos brutos seção/zona e válidos zona/apuração. Nulos técnicos conciliados somente no agregado zona/cargo/turno, não por destinação individual. OK_AGREGADO_HISTORICO comprova apenas saldo agregado de nulos quando a decomposição técnica não fecha. Quantidade de seções principais é controle diagnóstico separado, não cobertura de identidades. Não certifica votos válidos por seção nem legenda por partido.",
+  "chaves_por_status": {
+    "NAO_NOMINAL": 4425,
+    "NULOS_TECNICOS_CONCILIADOS_ZONA": 631,
+    "OK": 69480,
+    "OK_ZERO": 11231
+  },
+  "pendencias_nulos_nao_explicados": 0,
+  "chaves_nulos_agregados_historicos": 0,
+  "divergencias_quantidade_secoes": 0,
+  "chaves_secoes_sem_referencia": 0,
+  "secoes_por_turno_eleicao": 38832,
+  "linhas_secao_invalidas": 0,
+  "chaves_secao_repetidas": 0,
+  "pendencias_candidato_zona": 0,
+  "pendencias_nominais_validos_zona": 0,
+  "pendencias_total_votos_zona": 0,
+  "pendencias_nulos_tecnicos_zona": 0,
+  "chaves_nulos_tecnicos_conciliados": 631,
+  "linhas_votacao_zona": 80711,
+  "linhas_apuracao_zona": 375,
+  "linhas_votacao_secao": 3386236,
+  "run_id": "49049331679"
+}
