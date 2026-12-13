@@ -54,7 +54,8 @@
     },
     "apuracao_secao": {
       "status": "OK_APURACAO_SECAO",
-      "linhas": 118782
+      "linhas": 118782,
+      "secoes_nao_instaladas_conciliadas": 0
     },
     "votos_secao_brutos": {
       "status": "DIVERGENTE",
