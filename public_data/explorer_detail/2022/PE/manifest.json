@@ -8,11 +8,11 @@
     },
     "votacao_candidato_munzona_2022": {
       "url": "https://cdn.tse.jus.br/estatistica/sead/odsele/votacao_candidato_munzona/votacao_candidato_munzona_2022.zip",
-      "sha256": "0927f96f62bcd498120b81a0a2575fea3fdafd92c1ae09ca672e08641f678ec7"
+      "sha256": "273092fe6eafd502defb7facece7a10b4755a79d1d9be68e2b8f8aaa5880d991"
     },
     "votacao_partido_munzona_2022": {
       "url": "https://cdn.tse.jus.br/estatistica/sead/odsele/votacao_partido_munzona/votacao_partido_munzona_2022.zip",
-      "sha256": "c7013bc09ff0f8d0cc4448e32cdbf5da4b68f93ca4dd969a96b0e43f65dcd150"
+      "sha256": "0b4282842ce2fa49e56202cd8bd94083e3b39af8a0ab27888c81f2a5cf980186"
     },
     "detalhe_votacao_secao_2022": {
       "url": "https://cdn.tse.jus.br/estatistica/sead/odsele/detalhe_votacao_secao/detalhe_votacao_secao_2022.zip",
