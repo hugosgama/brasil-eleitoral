@@ -161,13 +161,43 @@ def run(year,out):
         manifest['medidas_obrigatorias_ausentes']=missing_required
         manifest['candidaturas_medida_ausente']=missing_candidates
         manifest['status']='OK' if not bad and not turnout_bad and not manifest['ufs_ausentes'] and not manifest['cargos_ausentes'] and not missing_required and not missing_candidates else 'DIVERGENTE'
+        if manifest['status']=='OK':
+            try:
+                manifest['particoes']=export_approved(con,out,year,ufs)
+                manifest['status_publicacao']='EXPORTADO_VERIFICADO'
+            except Exception as exc:
+                manifest['status']='ERRO_TECNICO'
+                manifest['motivo']='Falha de exportação: '+str(exc)
+                for path in out.glob('*.parquet'):path.unlink()
+                (out/f'manifest_{year}.json').write_text(json.dumps(manifest,ensure_ascii=False,indent=2))
+                raise
         (out/f'manifest_{year}.json').write_text(json.dumps(manifest,ensure_ascii=False,indent=2))
         print(manifest,flush=True)
-        if manifest['status']!='OK': return
-        for uf in sorted(ufs):
-            for table,prefix in [('v_gold','votos'),('d_gold','apuracao')]:
-                con.execute(f"COPY (SELECT * FROM {table} WHERE uf=?) TO ? (FORMAT PARQUET,COMPRESSION ZSTD)",[uf,str(out/f'{prefix}_{year}_{uf}.parquet')])
-        con.execute("COPY (SELECT ano,eleicao,turno,cargo_id,cargo,uf,partido,candidato_id,candidato,SUM(votos)::BIGINT votos FROM v_gold GROUP BY ALL) TO ? (FORMAT PARQUET,COMPRESSION ZSTD)",[str(out/f'votos_uf_{year}.parquet')])
-        con.execute("COPY (SELECT ano,eleicao,turno,cargo_id,cargo,uf,"+','.join(f'SUM({m})::BIGINT AS {m}' for m in MEAS)+" FROM d_gold GROUP BY ALL) TO ? (FORMAT PARQUET,COMPRESSION ZSTD)",[str(out/f'apuracao_uf_{year}.parquet')])
+def export_approved(con,out,year,ufs):
+    """Write explicit paths using relation API; independently read every output back."""
+    import hashlib
+    out=Path(out);out.mkdir(parents=True,exist_ok=True)
+    files=[]
+    def export(sql,path):
+        relation=con.sql(sql)
+        expected=relation.count('*').fetchone()[0]
+        relation.write_parquet(str(path.resolve()),compression='zstd')
+        if not path.is_file():raise ValueError(f'Arquivo não criado: {path}')
+        actual=con.read_parquet(str(path.resolve())).count('*').fetchone()[0]
+        if actual!=expected:raise ValueError(f'Linhas divergentes: {path.name}, {expected}, {actual}')
+        size=path.stat().st_size
+        if size>95*1024**2:raise ValueError(f'Partição excede 95 MiB: {path.name}: {size}')
+        digest=hashlib.sha256()
+        with path.open('rb') as f:
+            for chunk in iter(lambda:f.read(1024*1024),b''):digest.update(chunk)
+        files.append(dict(arquivo=path.name,linhas=actual,bytes=size,sha256=digest.hexdigest()))
+        print('PARTICAO_VERIFICADA',path.name,actual,size,flush=True)
+    for uf in sorted(ufs):
+        if uf not in territorial_codes(year):raise ValueError('UF inválida na exportação')
+        for table,prefix in [('v_gold','votos'),('d_gold','apuracao')]:
+            export(f"SELECT * FROM {table} WHERE uf='{uf}'",out/f'{prefix}_{year}_{uf}.parquet')
+    export("SELECT ano,eleicao,turno,cargo_id,cargo,uf,partido,candidato_id,candidato,SUM(votos)::BIGINT votos FROM v_gold GROUP BY ALL",out/f'votos_uf_{year}.parquet')
+    export("SELECT ano,eleicao,turno,cargo_id,cargo,uf,"+','.join(f'SUM({m})::BIGINT AS {m}' for m in MEAS)+" FROM d_gold GROUP BY ALL",out/f'apuracao_uf_{year}.parquet')
+    return files
 if __name__=='__main__':
     a=argparse.ArgumentParser();a.add_argument('--ano',type=int,required=True,choices=HISTORICAL_YEARS);a.add_argument('--out',type=Path,default=ROOT/'public_data'/'results');x=a.parse_args();run(x.ano,x.out)
