@@ -1,0 +1,50 @@
+{
+  "ano": 2024,
+  "uf": "TO",
+  "fontes": {
+    "detalhe_votacao_munzona_2024": {
+      "url": "https://cdn.tse.jus.br/estatistica/sead/odsele/detalhe_votacao_munzona/detalhe_votacao_munzona_2024.zip",
+      "sha256": "fee1521e959dbd344cc1773bd2f3ee2c0cbbf948edec8e4a20a6d8943f4f1c19"
+    },
+    "votacao_candidato_munzona_2024": {
+      "url": "https://cdn.tse.jus.br/estatistica/sead/odsele/votacao_candidato_munzona/votacao_candidato_munzona_2024.zip",
+      "sha256": "a9f931895fe544c718a24b12a39fb9f7d44ae8d88ae7e62cc556e9aef6c6bbad"
+    },
+    "votacao_partido_munzona_2024": {
+      "url": "https://cdn.tse.jus.br/estatistica/sead/odsele/votacao_partido_munzona/votacao_partido_munzona_2024.zip",
+      "sha256": "44334af30d472bb78c865e87c6677da17cde54a813b00ce65e4f4e21ce0ed0cc"
+    },
+    "detalhe_votacao_secao_2024": {
+      "url": "https://cdn.tse.jus.br/estatistica/sead/odsele/detalhe_votacao_secao/detalhe_votacao_secao_2024.zip",
+      "sha256": "6bfb31880fd5d178df01998dc9a30724174fd40defa85ac57614dcc7f44029e9"
+    },
+    "votacao_secao_2024_TO": {
+      "url": "https://cdn.tse.jus.br/estatistica/sead/odsele/votacao_secao/votacao_secao_2024_TO.zip",
+      "sha256": "2e2f10ed11fcb5aebdc040c6b92c13932d39c5574622c6c6f4f49fcd6736ff24"
+    }
+  },
+  "componentes": {
+    "apuracao_zona": {
+      "status": "OK_APURACAO",
+      "linhas": 282
+    },
+    "candidatos_zona": {
+      "status": "OK_NOMINAIS_VALIDOS",
+      "linhas": 6807
+    },
+    "partidos_zona": {
+      "status": "OK_PARTIDOS",
+      "linhas": 1204
+    },
+    "apuracao_secao": {
+      "status": "OK_APURACAO_SECAO",
+      "linhas": 9005
+    },
+    "votos_secao_brutos": {
+      "status": "OK_BRUTOS_ZONA",
+      "linhas": 272850
+    }
+  },
+  "observacao": "Votos válidos por zona e votos brutos por seção são medidas diferentes.",
+  "status": "OK_COMPONENTES"
+}
