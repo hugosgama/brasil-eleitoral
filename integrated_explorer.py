@@ -280,11 +280,20 @@ def integrated(UF,pop,profile,municipal,history,fmt,pct,bars,csv_table,focus='Ex
     st.caption('Turno aplica-se à votação, apuração e auditoria. Censo e perfil cadastral não são duplicados por turno; locais e seções ainda têm referência do primeiro turno.')
     full_e=municipal[municipal.ano==year].copy() if not municipal.empty else pd.DataFrame()
     v=d=pd.DataFrame()
-    if year in good:
-        v=read_parquet(folder/f'votos_uf_{year}.parquet')
-        d=read_parquet(folder/f'apuracao_uf_{year}.parquet')
+    round_folder=DATA/'tse'/'turnos'/str(year)/str(turn)
+    round_manifest=round_folder/'manifest.json'
+    partial=False
+    if year not in good and round_manifest.exists():
+        m=json.loads(round_manifest.read_text())
+        annual=folder/f'manifest_{year}.json'
+        latest=json.loads(annual.read_text()) if annual.exists() else {}
+        partial=m.get('status')=='OK_TURNO' and m.get('fontes')==latest.get('fontes') and all((round_folder/f'{p}_uf_{year}.parquet').exists() for p in ('votos','apuracao'))
+    vote_folder=round_folder if partial else folder
+    if year in good or partial:
+        v=read_parquet(vote_folder/f'votos_uf_{year}.parquet')
+        d=read_parquet(vote_folder/f'apuracao_uf_{year}.parquet')
         if uf!=ALL:
-            vp=folder/f'votos_{year}_{uf}.parquet';dp=folder/f'apuracao_{year}_{uf}.parquet'
+            vp=vote_folder/f'votos_{year}_{uf}.parquet';dp=vote_folder/f'apuracao_{year}_{uf}.parquet'
             if vp.exists() and dp.exists(): v=read_parquet(vp);d=read_parquet(dp)
             else: v=scope(v,region,uf,region_map);d=scope(d,region,uf,region_map)
         else: v=scope(v,region,uf,region_map);d=scope(d,region,uf,region_map)
@@ -413,8 +422,10 @@ def integrated(UF,pop,profile,municipal,history,fmt,pct,bars,csv_table,focus='Ex
     with tab_vote:
         if not d.empty:d=d[d.turno.astype(str)==turn]
         if not v.empty:v=v[v.turno.astype(str)==turn]
-        if year not in good:
-            st.info('Votação por candidato e partido indisponível para este ano: a publicação depende de conciliação integral.')
+        if partial:
+            st.caption(f'{turn}º turno conciliado independentemente. O ano completo ainda possui pendências. Os resultados abaixo não representam outros turnos.')
+        if year not in good and not partial:
+            st.info('Votação por candidato e partido indisponível para este turno: publicação condicionada à conciliação.')
             if good:
                 st.caption('Anos com votação aprovada: '+', '.join(map(str,good)))
                 def go_approved(): st.session_state.ix_year=good[0]
@@ -533,7 +544,7 @@ def integrated(UF,pop,profile,municipal,history,fmt,pct,bars,csv_table,focus='Ex
             ['Censo 2022','Brasil → região → UF → município','Disponível no recorte' if not p.empty else 'Sem dado'],
             ['Eleitorado apto','Brasil → região → UF → município','Disponível no recorte' if not e.empty else 'Sem dado'],
             ['Perfil marginal','Brasil → região → UF','Disponível conforme ano' if not profile.empty and year in set(profile.ano) else 'Sem dado'],
-            ['Votação e apuração','Brasil → região → UF → município; eleição → turno → cargo → partido → candidato','Ano aprovado' if year in good else 'Aguardando aprovação'],
+            ['Votação e apuração','Brasil → região → UF → município; eleição → turno → cargo → partido → candidato','Ano aprovado' if year in good else 'Turno aprovado independentemente' if partial else 'Aguardando aprovação'],
             ['Zona eleitoral','UF + município + número de zona','Eleitorado aprovado' if zone_approved(zfolder,year) else 'Aguardando conciliação'],
             ['Votação por zona','Ano, eleição, turno, cargo, UF, município, zona e candidato','Aprovado' if zone_approved(zfolder,year,'results_manifest') and year in good else 'Aguardando conciliação'],
             ['Seção e local de votação','Eleitorado por local no primeiro turno','Consulte manifesto: aprovação municipal não implica igualdade por zona'],
