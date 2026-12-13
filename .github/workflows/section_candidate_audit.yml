@@ -1,0 +1,52 @@
+name: Conciliação seção zona candidatura
+on:
+  workflow_dispatch:
+    inputs:
+      uf:
+        description: UF a auditar
+        required: true
+        default: RJ
+  push:
+    branches: [main]
+    paths: [audit_section_candidate.py, .github/workflows/section_candidate_audit.yml]
+permissions:
+  contents: read
+concurrency:
+  group: section-candidate-${{ inputs.uf || 'RJ' }}
+  cancel-in-progress: false
+jobs:
+  audit:
+    strategy:
+      fail-fast: false
+      matrix:
+        year: [2018, 2020, 2022, 2024, 2026]
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      UF: ${{ inputs.uf || 'RJ' }}
+      YEAR: ${{ matrix.year }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install 'duckdb>=1.2,<2' 'pandas>=2.2,<3'
+      - run: python -m py_compile audit_section_candidate.py
+      - run: |
+          python audit_section_candidate.py --ano "$YEAR" --uf "$UF" --out "audit-output/$YEAR/$UF"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: conciliacao-${{ matrix.year }}-${{ env.UF }}
+          path: audit-output/
+          if-no-files-found: error
+      - name: Verificar resultado
+        run: |
+          python - <<'PY'
+          import os,json,pathlib
+          p=pathlib.Path('audit-output')/os.environ['YEAR']/os.environ['UF']/'manifest.json'
+          m=json.loads(p.read_text())
+          print(json.dumps(m,ensure_ascii=False,indent=2))
+          if m['status']!='OK_COMPARACOES':
+              raise SystemExit('Auditoria não aprovada; consultar artefatos')
+          PY
