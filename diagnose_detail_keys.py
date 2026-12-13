@@ -85,7 +85,7 @@ def run(year, uf, detail, out):
     print(json.dumps(report, ensure_ascii=False)[:4000], flush=True)
 
 
-if __name__ == '__main__' and not __import__('os').environ.get('EXPLICAR'):
+if __name__ == '__main__' and not __import__('os').environ.get('EXPLICAR') and not __import__('os').environ.get('FOCO'):
     a = argparse.ArgumentParser()
     a.add_argument('--ano', type=int, required=True)
     a.add_argument('--uf', required=True)
@@ -133,5 +133,40 @@ def explain(year, uf, detail):
         print('SECOES_COMPARECIMENTO_TOTAL', m[tot + ['votos_secao']].sum().to_json(), flush=True)
 
 
-if __name__ == '__main__' and __import__('os').environ.get('EXPLICAR'):
+if __name__ == '__main__' and __import__('os').environ.get('EXPLICAR') and not __import__('os').environ.get('FOCO'):
     explain(int(__import__('os').environ['ANO']), __import__('os').environ['UF'], ROOT / 'public_data/explorer_detail' / __import__('os').environ['ANO'] / __import__('os').environ['UF'])
+
+
+def focus(year, uf):
+    """Terceira passada: linhas brutas de um partido/chave e conferência seção a seção."""
+    sources = {}
+    if (year, uf) == (2018, 'AM'):
+        raw = acquire(year, 'votacao_partido_munzona', f'votacao_partido_munzona_{year}', sources)
+        keys = pd.DataFrame({'codigo_tse': ['2550', '2038'], 'zona': ['2', '33']})
+        r, _ = scan(raw, uf, keys)
+        r = r[(r.CD_CARGO == '6') & r.NR_ZONA.str.lstrip('0').isin(['2', '33'])]
+        print('PDT_LINHAS', r[r.SG_PARTIDO == 'PDT'].to_csv(index=False), flush=True)
+        dup = r.drop(columns=['_membro']).duplicated(keep=False)
+        print('DUPLICADAS_EXATAS', int(dup.sum()), 'DE', len(r), flush=True)
+        g = r.groupby(['_membro', 'NR_ZONA', 'SG_PARTIDO']).size()
+        print('PARTIDO_REPETIDO', g[g > 1].to_csv(), flush=True)
+    if (year, uf) == (2018, 'MT'):
+        keys = pd.DataFrame({'codigo_tse': ['90883', '98930'], 'zona': ['43', '43']})
+        v, _ = scan(acquire(year, 'votacao_secao', f'votacao_secao_{year}_{uf}', sources), uf, keys, True)
+        s, _ = scan(acquire(year, 'detalhe_votacao_secao', f'detalhe_votacao_secao_{year}', sources), uf, keys, True)
+        v, s = v[v.CD_CARGO == '5'], s[s.CD_CARGO == '5']
+        v['QT_VOTOS'] = pd.to_numeric(v.QT_VOTOS)
+        q = [c for c in s if c.startswith('QT_')]
+        for c in q: s[c] = pd.to_numeric(s[c])
+        a = v.groupby(['CD_MUNICIPIO', 'NR_SECAO']).QT_VOTOS.sum().rename('bruto')
+        b = s.drop_duplicates(['CD_MUNICIPIO', 'NR_SECAO']).set_index(['CD_MUNICIPIO', 'NR_SECAO'])[q]
+        m = b.join(a, how='outer')
+        m['esperado_2x'] = 2 * m.QT_COMPARECIMENTO
+        bad = m[m.bruto.fillna(-1) != m.esperado_2x]
+        print('MT_SECOES', len(m), 'DIVERGENTES', len(bad), 'SOMA_BRUTO', m.bruto.sum(), 'SOMA_2X', m.esperado_2x.sum(), flush=True)
+        print('MT_DIV', bad.to_csv(), flush=True)
+        print('MT_VOTAVEIS', v.groupby(['NR_VOTAVEL', 'NM_VOTAVEL']).QT_VOTOS.sum().to_csv(), flush=True)
+
+
+if __name__ == '__main__' and __import__('os').environ.get('FOCO'):
+    focus(int(__import__('os').environ['ANO']), __import__('os').environ['UF'])
