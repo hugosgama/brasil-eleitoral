@@ -40,13 +40,21 @@ jobs:
           name: conciliacao-${{ matrix.year }}-${{ env.UF }}
           path: audit-output/
           if-no-files-found: error
-      - name: Verificar resultado
+      - name: Verificar resultado e distinguir falha técnica de qualidade
         run: |
           python - <<'PY'
           import os,json,pathlib
           p=pathlib.Path('audit-output')/os.environ['YEAR']/os.environ['UF']/'manifest.json'
           m=json.loads(p.read_text())
           print(json.dumps(m,ensure_ascii=False,indent=2))
+          with open(os.environ['GITHUB_STEP_SUMMARY'],'a',encoding='utf-8') as f:
+              f.write(f"## {m['ano']} / {m['uf']} — {m['status']}\n\n")
+              for k in ('pendencias_candidato_zona','pendencias_nominais_validos_zona','pendencias_total_votos_zona','chaves_secao_repetidas','motivo'):
+                  f.write(f"- {k}: {m.get(k,'não calculado')}\n")
+          if m['status']=='FONTE_INDISPONIVEL':
+              raise SystemExit('FONTE INDISPONÍVEL: consultar URL e código HTTP')
+          if m['status']=='ERRO_TECNICO':
+              raise SystemExit('ERRO TÉCNICO: consultar motivo')
           if m['status']!='OK_COMPARACOES':
-              raise SystemExit('Auditoria não aprovada; consultar artefatos')
+              raise SystemExit('REPROVAÇÃO DE QUALIDADE: consultar artefatos')
           PY
