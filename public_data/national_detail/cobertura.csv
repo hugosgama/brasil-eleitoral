@@ -76,7 +76,7 @@ ano,regiao,uf,status,apuracao_zona,candidatos_zona,partidos_zona,apuracao_secao,
 2022,Sudeste,ES,OK,OK,OK,OK,OK,OK
 2022,Sudeste,MG,OK,OK,OK,OK,OK,OK
 2022,Sudeste,RJ,OK,OK,OK,OK,OK,OK
-2022,Sudeste,SP,PENDENTE,OK,OK,OK,OK,PENDENTE
+2022,Sudeste,SP,OK,OK,OK,OK,OK,OK
 2022,Sul,PR,OK,OK,OK,OK,OK,OK
 2022,Sul,RS,OK,OK,OK,OK,OK,OK
 2022,Sul,SC,OK,OK,OK,OK,OK,OK
