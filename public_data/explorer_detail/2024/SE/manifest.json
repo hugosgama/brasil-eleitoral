@@ -4,15 +4,15 @@
   "fontes": {
     "detalhe_votacao_munzona_2024": {
       "url": "https://cdn.tse.jus.br/estatistica/sead/odsele/detalhe_votacao_munzona/detalhe_votacao_munzona_2024.zip",
-      "sha256": "fee1521e959dbd344cc1773bd2f3ee2c0cbbf948edec8e4a20a6d8943f4f1c19"
+      "sha256": "af4eb639b339aa09c2268ba508c2b9dcdb02256737caa99526eb8c3e77d48c39"
     },
     "votacao_candidato_munzona_2024": {
       "url": "https://cdn.tse.jus.br/estatistica/sead/odsele/votacao_candidato_munzona/votacao_candidato_munzona_2024.zip",
-      "sha256": "a9f931895fe544c718a24b12a39fb9f7d44ae8d88ae7e62cc556e9aef6c6bbad"
+      "sha256": "963eec9ce37326f840016cb2f7fec66be6f31ad55ae8f5b96a3f707c01e4215e"
     },
     "votacao_partido_munzona_2024": {
       "url": "https://cdn.tse.jus.br/estatistica/sead/odsele/votacao_partido_munzona/votacao_partido_munzona_2024.zip",
-      "sha256": "44334af30d472bb78c865e87c6677da17cde54a813b00ce65e4f4e21ce0ed0cc"
+      "sha256": "2cecb37c22c054b10cd48294e6c5b47f6b03b3e58da1610e0b1919989d1ead45"
     },
     "detalhe_votacao_secao_2024": {
       "url": "https://cdn.tse.jus.br/estatistica/sead/odsele/detalhe_votacao_secao/detalhe_votacao_secao_2024.zip",
