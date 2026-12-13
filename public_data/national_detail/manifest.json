@@ -1,7 +1,7 @@
 {
   "status": "PARCIAL",
   "recortes_esperados": 133,
-  "recortes_pendentes": 13,
+  "recortes_pendentes": 11,
   "anos": {
     "2018": {
       "ufs_esperadas": [
@@ -102,6 +102,7 @@
         "partidos": {
           "ufs": [
             "AC",
+            "AM",
             "AP",
             "PA",
             "RO",
@@ -128,9 +129,7 @@
             "RS",
             "SC"
           ],
-          "pendentes": [
-            "AM"
-          ]
+          "pendentes": []
         }
       }
     },

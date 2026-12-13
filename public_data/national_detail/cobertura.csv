@@ -1,6 +1,6 @@
 ano,regiao,uf,status,apuracao_zona,candidatos_zona,partidos_zona,apuracao_secao,votos_secao_brutos
 2018,Norte,AC,OK,OK,OK,OK,OK,OK
-2018,Norte,AM,PENDENTE,OK,OK,PENDENTE,OK,OK
+2018,Norte,AM,OK,OK,OK,OK,OK,OK
 2018,Norte,AP,OK,OK,OK,OK,OK,OK
 2018,Norte,PA,OK,OK,OK,OK,OK,OK
 2018,Norte,RO,OK,OK,OK,OK,OK,OK
@@ -54,7 +54,7 @@ ano,regiao,uf,status,apuracao_zona,candidatos_zona,partidos_zona,apuracao_secao,
 2020,Sul,RS,OK,OK,OK,OK,OK,OK
 2020,Sul,SC,OK,OK,OK,OK,OK,OK
 2022,Norte,AC,OK,OK,OK,OK,OK,OK
-2022,Norte,AM,PENDENTE,OK,OK,OK,PENDENTE,OK
+2022,Norte,AM,OK,OK,OK,OK,OK,OK
 2022,Norte,AP,OK,OK,OK,OK,OK,OK
 2022,Norte,PA,OK,OK,OK,OK,OK,OK
 2022,Norte,RO,OK,OK,OK,OK,OK,OK

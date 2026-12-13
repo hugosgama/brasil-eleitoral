@@ -97,6 +97,7 @@
     "partidos": {
       "ufs": [
         "AC",
+        "AM",
         "AP",
         "PA",
         "RO",
@@ -123,9 +124,7 @@
         "RS",
         "SC"
       ],
-      "pendentes": [
-        "AM"
-      ]
+      "pendentes": []
     }
   }
 }
