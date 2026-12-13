@@ -34,11 +34,31 @@
     },
     "candidatos_zona": {
       "status": "DIVERGENTE",
-      "divergencias": 36
+      "linhas": 504,
+      "divergencias": 36,
+      "representacao": "PADRAO",
+      "alternativa": {
+        "membros": [
+          "votacao_candidato_munzona_2026_AP.csv",
+          "votacao_candidato_munzona_2026_BR.csv"
+        ],
+        "linhas": 504,
+        "divergencias": 36
+      }
     },
     "partidos_zona": {
       "status": "DIVERGENTE",
-      "divergencias": 36
+      "linhas": 1044,
+      "divergencias": 36,
+      "representacao": "PADRAO",
+      "alternativa": {
+        "membros": [
+          "votacao_partido_munzona_2026_AP.csv",
+          "votacao_partido_munzona_2026_BR.csv"
+        ],
+        "linhas": 1044,
+        "divergencias": 36
+      }
     },
     "apuracao_secao": {
       "status": "OK_APURACAO_SECAO",
