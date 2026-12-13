@@ -1,15 +1,15 @@
 {
   "ano": 2020,
-  "status": "OK_MUNICIPAL",
+  "status": "OK",
   "fonte": "https://cdn.tse.jus.br/estatistica/sead/odsele/eleitorado_locais_votacao/eleitorado_local_votacao_2020.zip",
   "sha256": "ae71d2f1fafdac239e785cabc026f0cea66a60646750d9ad0d585402f4a72b30",
   "ufs": 26,
   "secoes": 483665,
   "locais_chaves": 94279,
   "zonas_verificadas": 6083,
-  "divergencias_zona": 597,
+  "divergencias_zona": 0,
   "municipios_verificados": 5568,
   "divergencias_municipio": 0,
   "locais_com_aliases": 0,
-  "observacao": "Eleitorado no local de votação, não votos. OK_MUNICIPAL indica igualdade municipal e divergência cadastral por zona; não significa aprovação do cruzamento por zona. Chave de local por UF, município, zona e número."
+  "observacao": "Eleitorado total da seção (QT_ELEITOR_SECAO), primeiro turno, não aptos por cargo nem votos. OK_MUNICIPAL indica igualdade municipal e divergência cadastral por zona; não significa aprovação do cruzamento por zona. Chave de local por UF, município, zona e número."
 }
