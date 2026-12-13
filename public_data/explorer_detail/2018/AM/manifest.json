@@ -34,11 +34,23 @@
     },
     "candidatos_zona": {
       "status": "OK_NOMINAIS_VALIDOS",
-      "linhas": 54464
+      "linhas": 54464,
+      "divergencias": 0,
+      "representacao": "PADRAO"
     },
     "partidos_zona": {
       "status": "DIVERGENTE",
-      "divergencias": 74
+      "linhas": 7062,
+      "divergencias": 74,
+      "representacao": "PADRAO",
+      "alternativa": {
+        "membros": [
+          "votacao_partido_munzona_2018_AM.csv",
+          "votacao_partido_munzona_2018_BR.csv"
+        ],
+        "linhas": 7062,
+        "divergencias": 74
+      }
     },
     "apuracao_secao": {
       "status": "OK_APURACAO_SECAO",
