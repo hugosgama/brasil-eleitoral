@@ -1,0 +1,49 @@
+name: Auditoria de acervo histórico e ponte territorial RJ
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [audit_rio_locations.py, audit_historical_layout.py, .github/workflows/complementary_audits.yml]
+permissions:
+  contents: read
+jobs:
+  historical:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements.txt
+      - run: python audit_historical_layout.py --out data/auditoria_historica
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: leiautes-historicos
+          path: data/auditoria_historica/
+          retention-days: 30
+  rio:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        year: [2020, 2024]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements.txt
+      - run: python audit_rio_locations.py --ano ${{ matrix.year }} --out data/ponte_rio
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ponte-rio-${{ matrix.year }}
+          path: data/ponte_rio/
+          retention-days: 30
