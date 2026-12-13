@@ -1,0 +1,54 @@
+{
+  "ano": 2018,
+  "uf": "MT",
+  "fontes": {
+    "detalhe_votacao_munzona_2018": {
+      "url": "https://cdn.tse.jus.br/estatistica/sead/odsele/detalhe_votacao_munzona/detalhe_votacao_munzona_2018.zip",
+      "sha256": "df68c258a2261dff37b379f65ea5f2e8de7b3d824bb2340d8f4830274a3fabb5"
+    },
+    "votacao_candidato_munzona_2018": {
+      "url": "https://cdn.tse.jus.br/estatistica/sead/odsele/votacao_candidato_munzona/votacao_candidato_munzona_2018.zip",
+      "sha256": "f880848ef4ba340b15cb91ff0754aa370d34ca7b7e605d6607c0f2a75009adc8"
+    },
+    "votacao_partido_munzona_2018": {
+      "url": "https://cdn.tse.jus.br/estatistica/sead/odsele/votacao_partido_munzona/votacao_partido_munzona_2018.zip",
+      "sha256": "c3ab9e78efd8d11033d650451252cb5c019a699e79bec7e04371a3a4022143df"
+    },
+    "detalhe_votacao_secao_2018": {
+      "url": "https://cdn.tse.jus.br/estatistica/sead/odsele/detalhe_votacao_secao/detalhe_votacao_secao_2018.zip",
+      "sha256": "de35b08db427ee0c3089d88317e6166ea5dea33630f5b1dabdccf3304de48f70"
+    },
+    "votacao_secao_2018_MT": {
+      "url": "https://cdn.tse.jus.br/estatistica/sead/odsele/votacao_secao/votacao_secao_2018_MT.zip",
+      "sha256": "16342cf83dec151b732cb25c35b133ea09865f0fbd4a0a03a9ae3140daf9bccb"
+    },
+    "votacao_secao_2018_BR": {
+      "url": "https://cdn.tse.jus.br/estatistica/sead/odsele/votacao_secao/votacao_secao_2018_BR.zip",
+      "sha256": "dde2250058a7efa3b7ee336520556905456cb75d7debf99ea4badfc4d598a48c"
+    }
+  },
+  "componentes": {
+    "apuracao_zona": {
+      "status": "OK_APURACAO",
+      "linhas": 1022
+    },
+    "candidatos_zona": {
+      "status": "OK_NOMINAIS_VALIDOS",
+      "linhas": 70080
+    },
+    "partidos_zona": {
+      "status": "OK_PARTIDOS",
+      "linhas": 14453
+    },
+    "apuracao_secao": {
+      "status": "OK_APURACAO_SECAO",
+      "linhas": 50115
+    },
+    "votos_secao_brutos": {
+      "status": "DIVERGENTE",
+      "divergencias": 2
+    }
+  },
+  "observacao": "Votos válidos por zona e votos brutos por seção são medidas diferentes.",
+  "status": "PUBLICADO_PARCIAL"
+}
