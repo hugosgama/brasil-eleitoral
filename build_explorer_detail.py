@@ -128,7 +128,7 @@ def classify_not_installed(c,keys):
     quando a soma de seus aptos é exatamente igual ao total oficial de não instaladas
     da mesma chave na apuração por zona (tabela d). Sem igualdade exata, nada muda e o
     controle continua reprovando. Retorna o número de linhas classificadas."""
-    cand=f"nao_instaladas IS NULL AND comparecimento=0 AND abstencoes=0 AND aptos>0"
+    cand="nao_instaladas IS NULL AND comparecimento=0 AND abstencoes=0 AND aptos>0"
     c.execute(f"""CREATE OR REPLACE TEMP TABLE _ni AS
         SELECT {keys} FROM (SELECT {keys},SUM(aptos) aptos_ni FROM sd WHERE {cand} GROUP BY ALL) s
         JOIN d USING({keys}) WHERE d.nao_instaladas IS NOT NULL AND d.nao_instaladas=s.aptos_ni""")
@@ -136,6 +136,19 @@ def classify_not_installed(c,keys):
     n=c.execute(f"SELECT COUNT(*) FROM sd WHERE {cand} AND EXISTS (SELECT 1 FROM _ni WHERE {match})").fetchone()[0]
     if n:c.execute(f"UPDATE sd SET nao_instaladas=aptos WHERE {cand} AND EXISTS (SELECT 1 FROM _ni WHERE {match})")
     return int(n)
+def agg_party(c,dedup_legend=False):
+    """Agrega o arquivo de partidos por chave e partido. Com dedup_legend, um partido que
+    aparece em várias linhas da mesma chave com o MESMO voto de legenda e voto nominal em no
+    máximo uma delas (padrão "Partido isolado" + "Coligação" do TSE) tem a legenda contada uma vez."""
+    if not dedup_legend:
+        agg(c,'pz','party',K+['numero_partido'],['municipio','cargo','partido'],['nominais_validos','legenda_validos']);return
+    k=','.join(K+['numero_partido'])
+    c.execute(f"""CREATE TABLE party AS SELECT {k},MIN(municipio) municipio,MIN(cargo) cargo,MIN(partido) partido,
+        CASE WHEN COUNT(nominais_validos)=COUNT(*) AND MIN(nominais_validos)>=0 THEN SUM(nominais_validos)::BIGINT END nominais_validos,
+        CASE WHEN COUNT(legenda_validos)<>COUNT(*) OR MIN(legenda_validos)<0 THEN NULL
+             WHEN COUNT(*)>1 AND COUNT(DISTINCT legenda_validos)=1 AND COUNT(*) FILTER(WHERE nominais_validos<>0)<=1 THEN MIN(legenda_validos)::BIGINT
+             ELSE SUM(legenda_validos)::BIGINT END legenda_validos
+        FROM pz GROUP BY {k}""")
 def run(year,uf,out):
     out.mkdir(parents=True,exist_ok=True)
     m=dict(ano=year,uf=uf,fontes={},componentes={},observacao='Votos válidos por zona e votos brutos por seção são medidas diferentes.')
@@ -209,7 +222,7 @@ def run(year,uf,out):
                 for t in ('pz','party'):c.execute('DROP TABLE IF EXISTS '+t)
                 n=load(c,raw,year,uf,'pz',mapping,optional=('QT_TOTAL_VOTOS_LEG_VALIDOS','QT_VOTOS_LEGENDA_VALIDOS','QT_VOTOS_NOM_CONVR_LEG_VALIDOS','QT_VOTOS_NOMINAIS_CONVR_LEG'),members=members)
                 c.execute('UPDATE pz SET legenda_validos=legenda_direta+convertidos WHERE legenda_validos<0 AND legenda_direta>=0 AND convertidos>=0')
-                agg(c,'pz','party',K+['numero_partido'],['municipio','cargo','partido'],['nominais_validos','legenda_validos'])
+                agg_party(c,dedup_legend)
                 bad=diagnostics(c,f"""WITH a AS (SELECT {keys},SUM(nominais_validos) n,SUM(legenda_validos) l,COUNT(*) FILTER(WHERE nominais_validos IS NULL OR legenda_validos IS NULL) invalid FROM party WHERE cargo_id IN (6,7,8,13) GROUP BY ALL),
                   b AS (SELECT * FROM d WHERE cargo_id IN (6,7,8,13))
                   SELECT {keys},a.n nominais_partidos,b.nominais_validos nominal_oficial,a.n-b.nominais_validos diferenca_nominal,
@@ -217,7 +230,18 @@ def run(year,uf,out):
                   a.invalid registros_invalidos,b.municipio,b.cargo
                   FROM a FULL JOIN b USING({keys}) WHERE b.ano IS NULL OR b.nominais_validos IS NULL OR b.legenda_validos IS NULL OR COALESCE(a.invalid,0)>0 OR COALESCE(a.n,0)<>b.nominais_validos OR COALESCE(a.l,0)<>b.legenda_validos""",out,'partidos_zona')
                 return n,bad
+            dedup_legend=False
             meta=mirror_retry(raw,'partidos_zona',build)
+            if meta['divergencias']:
+                # Mesmo partido listado como "isolado" e na coligação, repetindo o voto de legenda.
+                # A legenda é contada uma vez só se isso fechar exatamente com a apuração oficial.
+                dedup_legend=True
+                n2,bad2=build(None)
+                if not bad2:
+                    repeated=c.execute(f'SELECT COUNT(*) FROM (SELECT {keys},numero_partido FROM pz GROUP BY ALL HAVING COUNT(*)>1)').fetchone()[0]
+                    meta=dict(linhas=n2,divergencias=0,representacao='LEGENDA_REPETIDA_CONTADA_UMA_VEZ',divergencias_padrao=meta['divergencias'],chaves_partido_repetidas=int(repeated))
+                else:
+                    dedup_legend=False;build(None)
             if meta['divergencias']:
                 key_evidence(c,'party','(SELECT * FROM d WHERE cargo_id IN (6,7,8,13))',K,'nominais_validos',out,'partidos_zona')
                 diagnostics(c,f'''SELECT {keys},SUM(legenda_direta) legenda_direta,SUM(convertidos) convertidos,SUM(legenda_validos) legenda_total FROM pz WHERE cargo_id IN (6,7,8,13) GROUP BY ALL HAVING SUM(legenda_direta)>=0 AND SUM(convertidos)>=0 AND SUM(legenda_direta)+SUM(convertidos)<>SUM(legenda_validos)''',out,'partidos_zona_composicao')
