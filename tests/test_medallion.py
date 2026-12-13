@@ -1,0 +1,22 @@
+import tempfile,unittest
+from pathlib import Path
+from build_medallion import classify,build
+class MedallionTests(unittest.TestCase):
+    def test_source_semantics(self):
+        self.assertEqual(classify("explorer_detail/2024/RJ/votos_secao_brutos/zona_10.parquet")["layer"],"silver")
+        self.assertEqual(classify("explorer_detail/2024/RJ/candidatos_zona.parquet")["layer"],"gold")
+        self.assertEqual(classify("tse/candidaturas/cadastro_2024_RJ.parquet")["layer"],"silver")
+        self.assertEqual(classify("tse/candidaturas/resumo_2024.csv")["layer"],"gold")
+        self.assertEqual(classify("govbr/recursos_quarentena.csv")["layer"],"governanca")
+        self.assertEqual(classify("results/quality_2024.csv")["layer"],"governanca")
+    def test_unknown(self):
+        with self.assertRaises(ValueError):classify("novo.csv")
+    def test_materialize_without_copy(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root=Path(temp);source=root/"public_data";source.mkdir()
+            p=source/"nacional.csv";p.write_text("ano,eleitores\n2024,10\n")
+            out=root/"lake";m=build(source,out,materialize=True)
+            link=out/"gold/fato_eleitorado_nacional/nacional.csv"
+            self.assertTrue(link.is_symlink());self.assertEqual(link.resolve(),p.resolve())
+            self.assertEqual(m["arquivos_publicados"],1)
+            self.assertTrue(p.exists())

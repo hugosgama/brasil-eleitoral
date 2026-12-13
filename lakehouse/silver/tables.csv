@@ -1,0 +1,13 @@
+tabela,arquivos,bytes,tratamento,padrao
+"ponte_tse_ibge","1","957676","Correspondência territorial atual, não histórica","^crosswalk\.csv$"
+"fato_apuracao_secao","132","64865603","Apuração detalhada oficial normalizada","^explorer_detail/\d{4}/[A-Z]{2}/apuracao_secao\.parquet$"
+"dim_secao_votacao","133","25402963","Índice de seções da votação","^explorer_detail/\d{4}/[A-Z]{2}/indice_secoes\.parquet$"
+"dim_secao_apuracao","133","26961024","Índice de seções da apuração","^explorer_detail/\d{4}/[A-Z]{2}/indice_secoes_apuracao\.parquet$"
+"dim_zona","133","831439","Índice territorial de zonas","^explorer_detail/\d{4}/[A-Z]{2}/indice_zonas\.parquet$"
+"fato_voto_secao_bruto","522","1177059232","Votos brutos por seção e número votável; sem inferir validade","^explorer_detail/\d{4}/[A-Z]{2}/votos_secao_brutos(?:\.parquet|/zona_\d+\.parquet)$"
+"dim_malhas_ibge","28","5838180","Malhas simplificadas e padronizadas","^maps/[^/]+\.geojson$"
+"dim_municipio","1","836208","Dimensão IBGE padronizada","^municipios\.csv$"
+"dim_malhas_rio","3","921459","Geometrias administrativas padronizadas","^rio/(?:ap|ra|bairro)\.geojson$"
+"dim_local_secao","52","76695437","Cadastro por seção e local; validade municipal não prova igualdade por zona","^sections/secoes_\d{4}_[A-Z]{2}\.csv$"
+"fato_apuracao_tse_municipal","9","3457219","Referência oficial municipal, distinta dos votos por candidato","^tse/apuracao/apuracao_\d{4}\.parquet$"
+"dim_candidatura","460","55315842","Cadastro normalizado por candidatura e unidade eleitoral","^tse/candidaturas/cadastro_\d{4}_[A-Z]{2}\.parquet$"

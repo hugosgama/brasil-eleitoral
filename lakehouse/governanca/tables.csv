@@ -1,0 +1,8 @@
+tabela,arquivos,bytes,tratamento,padrao
+"catalogos","10","6019349","Metadados catalogados, não microdados","^(?:govbr|rj_open_data|historico|basedosdados)/|^tse/catalogo_integral\.csv$"
+"comparacao_externa","9","11475289","Comparação externa","^basedosdados/(?:diretorio_comparacao|partido_comparacao_)|^rj_open_data/validacao_ipp\.csv$"
+"manifestos","237","466243","Evidência de execução e qualidade","(?:^|/)(?:manifest[^/]*|[^/]*_manifest[^/]*|manifesto[^/]*)\.json$"
+"cobertura","5","11489","Cobertura e qualidade, não fatos","(?:^|/)(?:cobertura[^/]*|summary|resumo_turnos)\.csv$"
+"diagnosticos","107","24860383","Diagnóstico de divergências","(?:^|/)(?:diagnostico[^/]*|quality[^/]*|qualidade[^/]*)\.(?:csv|json)$"
+"catalogo_quarentena","2","9888","Recursos não aprovados","(?:^|/)[^/]*quarentena[^/]*\.csv$"
+"reconciliacao","7","12383688","Conciliação entre fontes","^reconciliation/|^reconciliation_summary\.csv$"

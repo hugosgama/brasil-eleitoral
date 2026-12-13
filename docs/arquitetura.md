@@ -51,3 +51,7 @@ flowchart TD
 ## Modelo e segurança
 
 Fatos de votação, perfil, Censo e segurança têm grãos e universos diferentes. Códigos TSE/IBGE não são equivalentes. Limites 2022 não representam todos os pleitos. Não imputar valores, não inferir voto individual, não cruzar dados pessoais de eleitores. Secrets são disponibilizados apenas ao job que precisa deles. Ver [dicionário](dicionario.md), [conciliação](reconciliacao.md) e [operação](deploy.md).
+
+## Catálogo e materialização das camadas
+
+Consultar [organização medalhão](../lakehouse/README.md). `public_data` é a interface de publicação, não uma camada homogênea. O inventário classifica cada arquivo por tratamento e conserva o status da fonte. `build_medallion.py` gera a estrutura física local por links e schemas DuckDB separados. Governança é transversal, fora das três camadas.

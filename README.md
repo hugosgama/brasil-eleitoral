@@ -77,3 +77,7 @@ O lote nacional local escreve em `--out`; o workflow publica em `public_data/exp
 Bronze registra fontes e hashes, Silver normaliza chaves e medidas, Gold disponibiliza snapshots e diagnósticos. Não somar fontes sobrepostas, cargos ou turnos. Não inferir voto individual de características demográficas. Credenciais ficam fora do Git; `DADOS_GOV_BR_TOKEN` é um secret de Actions. O GitHub não substitui um data lake durável.
 
 Fontes estaduais adicionais: [Dados Abertos RJ e validação territorial](docs/dados_abertos_rj.md). [Governança e release](docs/governanca.md).
+
+## Camadas medalhão
+
+[Catálogo por camada e materialização local](lakehouse/README.md). Execute `python build_medallion.py --materialize --db data/lakehouse/catalog.duckdb` para organizar os snapshots existentes sem duplicação de dados. A pasta `public_data` continua como interface de publicação compatível.

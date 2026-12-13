@@ -1,0 +1,284 @@
+[
+  {
+    "layer": "governanca",
+    "table": "manifestos",
+    "pattern": "(?:^|/)(?:manifest[^/]*|[^/]*_manifest[^/]*|manifesto[^/]*)\\.json$",
+    "treatment": "Evidência de execução e qualidade"
+  },
+  {
+    "layer": "governanca",
+    "table": "diagnosticos",
+    "pattern": "(?:^|/)(?:diagnostico[^/]*|quality[^/]*|qualidade[^/]*)\\.(?:csv|json)$",
+    "treatment": "Diagnóstico de divergências"
+  },
+  {
+    "layer": "governanca",
+    "table": "reconciliacao",
+    "pattern": "^reconciliation/|^reconciliation_summary\\.csv$",
+    "treatment": "Conciliação entre fontes"
+  },
+  {
+    "layer": "governanca",
+    "table": "auditoria_secao",
+    "pattern": "^section_audit/",
+    "treatment": "Auditoria de seções"
+  },
+  {
+    "layer": "governanca",
+    "table": "cobertura",
+    "pattern": "(?:^|/)(?:cobertura[^/]*|summary|resumo_turnos)\\.csv$",
+    "treatment": "Cobertura e qualidade, não fatos"
+  },
+  {
+    "layer": "governanca",
+    "table": "comparacao_externa",
+    "pattern": "^basedosdados/(?:diretorio_comparacao|partido_comparacao_)|^rj_open_data/validacao_ipp\\.csv$",
+    "treatment": "Comparação externa"
+  },
+  {
+    "layer": "governanca",
+    "table": "catalogo_quarentena",
+    "pattern": "(?:^|/)[^/]*quarentena[^/]*\\.csv$",
+    "treatment": "Recursos não aprovados"
+  },
+  {
+    "layer": "governanca",
+    "table": "catalogos",
+    "pattern": "^(?:govbr|rj_open_data|historico|basedosdados)/|^tse/catalogo_integral\\.csv$",
+    "treatment": "Metadados catalogados, não microdados"
+  },
+  {
+    "layer": "silver",
+    "table": "dim_candidatura",
+    "pattern": "^tse/candidaturas/cadastro_\\d{4}_[A-Z]{2}\\.parquet$",
+    "treatment": "Cadastro normalizado por candidatura e unidade eleitoral"
+  },
+  {
+    "layer": "silver",
+    "table": "fato_voto_secao_bruto",
+    "pattern": "^explorer_detail/\\d{4}/[A-Z]{2}/votos_secao_brutos(?:\\.parquet|/zona_\\d+\\.parquet)$",
+    "treatment": "Votos brutos por seção e número votável; sem inferir validade"
+  },
+  {
+    "layer": "silver",
+    "table": "fato_apuracao_secao",
+    "pattern": "^explorer_detail/\\d{4}/[A-Z]{2}/apuracao_secao\\.parquet$",
+    "treatment": "Apuração detalhada oficial normalizada"
+  },
+  {
+    "layer": "silver",
+    "table": "dim_zona",
+    "pattern": "^explorer_detail/\\d{4}/[A-Z]{2}/indice_zonas\\.parquet$",
+    "treatment": "Índice territorial de zonas"
+  },
+  {
+    "layer": "silver",
+    "table": "dim_secao_votacao",
+    "pattern": "^explorer_detail/\\d{4}/[A-Z]{2}/indice_secoes\\.parquet$",
+    "treatment": "Índice de seções da votação"
+  },
+  {
+    "layer": "silver",
+    "table": "dim_secao_apuracao",
+    "pattern": "^explorer_detail/\\d{4}/[A-Z]{2}/indice_secoes_apuracao\\.parquet$",
+    "treatment": "Índice de seções da apuração"
+  },
+  {
+    "layer": "silver",
+    "table": "fato_apuracao_tse_municipal",
+    "pattern": "^tse/apuracao/apuracao_\\d{4}\\.parquet$",
+    "treatment": "Referência oficial municipal, distinta dos votos por candidato"
+  },
+  {
+    "layer": "silver",
+    "table": "dim_local_secao",
+    "pattern": "^sections/secoes_\\d{4}_[A-Z]{2}\\.csv$",
+    "treatment": "Cadastro por seção e local; validade municipal não prova igualdade por zona"
+  },
+  {
+    "layer": "silver",
+    "table": "dim_municipio",
+    "pattern": "^municipios\\.csv$",
+    "treatment": "Dimensão IBGE padronizada"
+  },
+  {
+    "layer": "silver",
+    "table": "ponte_tse_ibge",
+    "pattern": "^crosswalk\\.csv$",
+    "treatment": "Correspondência territorial atual, não histórica"
+  },
+  {
+    "layer": "silver",
+    "table": "dim_malhas_ibge",
+    "pattern": "^maps/[^/]+\\.geojson$",
+    "treatment": "Malhas simplificadas e padronizadas"
+  },
+  {
+    "layer": "silver",
+    "table": "dim_malhas_rio",
+    "pattern": "^rio/(?:ap|ra|bairro)\\.geojson$",
+    "treatment": "Geometrias administrativas padronizadas"
+  },
+  {
+    "layer": "gold",
+    "table": "fato_apuracao_zona",
+    "pattern": "^explorer_detail/\\d{4}/[A-Z]{2}/apuracao_zona\\.parquet$",
+    "treatment": "Apuração agregada por zona, cargo e turno"
+  },
+  {
+    "layer": "gold",
+    "table": "fato_candidato_zona",
+    "pattern": "^explorer_detail/\\d{4}/[A-Z]{2}/candidatos_zona\\.parquet$",
+    "treatment": "Votos nominais válidos agregados por candidato e zona"
+  },
+  {
+    "layer": "gold",
+    "table": "fato_partido_zona",
+    "pattern": "^explorer_detail/\\d{4}/[A-Z]{2}/partidos_zona\\.parquet$",
+    "treatment": "Nominais e legenda válidos agregados por partido e zona"
+  },
+  {
+    "layer": "gold",
+    "table": "fato_apuracao_uf",
+    "pattern": "^national_detail/\\d{4}/apuracao_uf\\.parquet$",
+    "treatment": "Agregado doméstico por UF e cargo; cobertura por componente"
+  },
+  {
+    "layer": "gold",
+    "table": "fato_candidato_uf",
+    "pattern": "^national_detail/\\d{4}/votos_uf\\.parquet$",
+    "treatment": "Agregado doméstico por candidato e UF; cobertura por componente"
+  },
+  {
+    "layer": "gold",
+    "table": "fato_partido_uf",
+    "pattern": "^national_detail/\\d{4}/partidos_uf\\.parquet$",
+    "treatment": "Agregado doméstico por partido e UF; cobertura por componente"
+  },
+  {
+    "layer": "gold",
+    "table": "fato_apuracao_historica_uf",
+    "pattern": "^results/apuracao_uf_\\d{4}\\.parquet$",
+    "treatment": "Apuração histórica agregada por UF"
+  },
+  {
+    "layer": "gold",
+    "table": "fato_voto_historico_uf",
+    "pattern": "^results/votos_uf_\\d{4}\\.parquet$",
+    "treatment": "Voto nominal histórico agregado por UF"
+  },
+  {
+    "layer": "gold",
+    "table": "fato_apuracao_historica_municipal",
+    "pattern": "^results/apuracao_\\d{4}_[A-Z]{2}\\.parquet$",
+    "treatment": "Apuração histórica municipal por cargo e turno"
+  },
+  {
+    "layer": "gold",
+    "table": "fato_voto_historico_municipal",
+    "pattern": "^results/votos_\\d{4}_[A-Z]{2}\\.parquet$",
+    "treatment": "Voto nominal histórico municipal por candidato"
+  },
+  {
+    "layer": "gold",
+    "table": "fato_apuracao_turno_uf",
+    "pattern": "^tse/turnos/\\d{4}/[12]/apuracao_uf_\\d{4}\\.parquet$",
+    "treatment": "Apuração agregada por UF e turno aprovado"
+  },
+  {
+    "layer": "gold",
+    "table": "fato_voto_turno_uf",
+    "pattern": "^tse/turnos/\\d{4}/[12]/votos_uf_\\d{4}\\.parquet$",
+    "treatment": "Votação nominal por UF e turno aprovado"
+  },
+  {
+    "layer": "gold",
+    "table": "fato_apuracao_turno_municipal",
+    "pattern": "^tse/turnos/\\d{4}/[12]/apuracao_\\d{4}_[A-Z]{2}\\.parquet$",
+    "treatment": "Apuração municipal por turno aprovado"
+  },
+  {
+    "layer": "gold",
+    "table": "fato_voto_turno_municipal",
+    "pattern": "^tse/turnos/\\d{4}/[12]/votos_\\d{4}_[A-Z]{2}\\.parquet$",
+    "treatment": "Votação nominal municipal por turno aprovado"
+  },
+  {
+    "layer": "gold",
+    "table": "fato_apuracao_tse_uf",
+    "pattern": "^tse/apuracao/apuracao_uf_\\d{4}\\.csv$",
+    "treatment": "Agregado oficial por UF"
+  },
+  {
+    "layer": "gold",
+    "table": "fato_resumo_candidaturas",
+    "pattern": "^tse/candidaturas/resumo_\\d{4}\\.csv$",
+    "treatment": "Contagem de candidaturas por UF/cargo/partido"
+  },
+  {
+    "layer": "gold",
+    "table": "fato_eleitorado_nacional",
+    "pattern": "^nacional\\.csv$",
+    "treatment": "Eleitorado nacional oficial"
+  },
+  {
+    "layer": "gold",
+    "table": "fato_eleitorado_municipal",
+    "pattern": "^eleitorado_municipal\\.csv$",
+    "treatment": "Eleitorado agregado por município"
+  },
+  {
+    "layer": "gold",
+    "table": "fato_eleitorado_zona",
+    "pattern": "^zones/eleitorado_\\d{4}\\.csv$",
+    "treatment": "Eleitorado agregado por zona"
+  },
+  {
+    "layer": "gold",
+    "table": "fato_perfil_uf",
+    "pattern": "^perfil\\.csv$",
+    "treatment": "Marginais demográficas por UF; não microdados"
+  },
+  {
+    "layer": "gold",
+    "table": "fato_perfil_zona",
+    "pattern": "^zones/perfil_\\d{4}_[A-Z]{2}\\.csv$",
+    "treatment": "Marginais demográficas por zona"
+  },
+  {
+    "layer": "gold",
+    "table": "fato_populacao",
+    "pattern": "^populacao\\.csv$",
+    "treatment": "População residente do Censo por território"
+  },
+  {
+    "layer": "gold",
+    "table": "fato_contexto_ibge",
+    "pattern": "^context/ibge\\.csv$",
+    "treatment": "Indicadores socioeconômicos curados"
+  },
+  {
+    "layer": "gold",
+    "table": "fato_contexto_isp",
+    "pattern": "^context/isp\\.csv$",
+    "treatment": "Indicadores anuais municipais de segurança"
+  },
+  {
+    "layer": "gold",
+    "table": "fato_censo_ap",
+    "pattern": "^rio/ap\\.csv$",
+    "treatment": "População e domicílios por AP"
+  },
+  {
+    "layer": "gold",
+    "table": "fato_censo_ra",
+    "pattern": "^rio/ra\\.csv$",
+    "treatment": "População e domicílios por RA"
+  },
+  {
+    "layer": "gold",
+    "table": "fato_censo_bairro",
+    "pattern": "^rio/bairro\\.csv$",
+    "treatment": "População e domicílios por bairro"
+  }
+]
