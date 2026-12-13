@@ -4,7 +4,7 @@
   "fontes": {
     "detalhe_votacao_munzona_2022": {
       "url": "https://cdn.tse.jus.br/estatistica/sead/odsele/detalhe_votacao_munzona/detalhe_votacao_munzona_2022.zip",
-      "sha256": "a65661b12e0616a09a4a068c129d595e6fb9ce78e269b8bbb29a179cb6f85b56"
+      "sha256": "6757b033af6017cbe7894956b52b08e82cbcd24a18c4bca2ccf18695b7c7f825"
     },
     "votacao_candidato_munzona_2022": {
       "url": "https://cdn.tse.jus.br/estatistica/sead/odsele/votacao_candidato_munzona/votacao_candidato_munzona_2022.zip",
@@ -45,8 +45,9 @@
       "representacao": "PADRAO"
     },
     "apuracao_secao": {
-      "status": "DIVERGENTE",
-      "divergencias": 7
+      "status": "OK_APURACAO_SECAO",
+      "linhas": 52178,
+      "secoes_nao_instaladas_conciliadas": 7
     },
     "votos_secao_brutos": {
       "status": "OK_BRUTOS_ZONA",
@@ -54,5 +55,5 @@
     }
   },
   "observacao": "Votos válidos por zona e votos brutos por seção são medidas diferentes.",
-  "status": "PUBLICADO_PARCIAL"
+  "status": "OK_COMPONENTES"
 }
