@@ -1,0 +1,50 @@
+{
+  "ano": 2020,
+  "uf": "PB",
+  "fontes": {
+    "detalhe_votacao_munzona_2020": {
+      "url": "https://cdn.tse.jus.br/estatistica/sead/odsele/detalhe_votacao_munzona/detalhe_votacao_munzona_2020.zip",
+      "sha256": "9d6ffc73b024e2b27ff984a600008aab7e4cdc1fdd72707128dc4dc05b4fd591"
+    },
+    "votacao_candidato_munzona_2020": {
+      "url": "https://cdn.tse.jus.br/estatistica/sead/odsele/votacao_candidato_munzona/votacao_candidato_munzona_2020.zip",
+      "sha256": "a8a32d46e813dfd2c3ba032b0df4faaa57fc567ef3c4a5a73fc50d9a5e680763"
+    },
+    "votacao_partido_munzona_2020": {
+      "url": "https://cdn.tse.jus.br/estatistica/sead/odsele/votacao_partido_munzona/votacao_partido_munzona_2020.zip",
+      "sha256": "f827862ff624bb1b3518c7ea809ce04ff6a98cac5600bef851d0e43498d993a0"
+    },
+    "detalhe_votacao_secao_2020": {
+      "url": "https://cdn.tse.jus.br/estatistica/sead/odsele/detalhe_votacao_secao/detalhe_votacao_secao_2020.zip",
+      "sha256": "10a50a467763dce73d44eee9023ffeeb3ebe6279756edb6b437203eb2bc71a30"
+    },
+    "votacao_secao_2020_PB": {
+      "url": "https://cdn.tse.jus.br/estatistica/sead/odsele/votacao_secao/votacao_secao_2020_PB.zip",
+      "sha256": "f2ee18275c812ce42a43aa7c685848f6dfaa0b667475ce81d700a0b3ee32e4a5"
+    }
+  },
+  "componentes": {
+    "apuracao_zona": {
+      "status": "OK_APURACAO",
+      "linhas": 471
+    },
+    "candidatos_zona": {
+      "status": "OK_NOMINAIS_VALIDOS",
+      "linhas": 14519
+    },
+    "partidos_zona": {
+      "status": "OK_PARTIDOS",
+      "linhas": 1859
+    },
+    "apuracao_secao": {
+      "status": "OK_APURACAO_SECAO",
+      "linhas": 18286
+    },
+    "votos_secao_brutos": {
+      "status": "OK_BRUTOS_ZONA",
+      "linhas": 617740
+    }
+  },
+  "observacao": "Votos válidos por zona e votos brutos por seção são medidas diferentes.",
+  "status": "OK_COMPONENTES"
+}
