@@ -33,3 +33,11 @@ Aprovação é evidência verificável, não mera existência de código. Estado
 - [ ] Definir periodicidade, responsáveis, política de retenção, versionamento de fontes e evidências de aceite.
 - [ ] Documentar limitações e exceções oficiais; atualizar manifestos e este status quando um recorte mudar.
 - [ ] Separar 100% de cobertura aplicável, 100% de execução, 100% de controles comparáveis e conclusão de todo o projeto. Nenhuma delas é automaticamente equivalente às outras.
+
+## Execução adicional de 13/12/2026
+- [x] Confirmar manifesto SP 2022: 19.974.281 registros de seção, OK_COMPONENTES.
+- [x] Implementar testes de representações alternativas TSE sem duplicação.
+- [x] Implementar auditoria independente de agregados, navegador e dependências; confirmar resultados dos jobs antes de marcar os critérios completos.
+- [x] Implementar inventário de leiautes históricos e auditoria espacial de locais públicos RJ.
+- [x] Incorporar referências estaduais CEPERJ/ISP e conector CKAN RJ, comparação de códigos/hierarquia IPP atual x Censo 2022 e painel de qualidade.
+- [ ] Confirmar resultados das novas execuções, resolver diferenças identificadas e validar conteúdo dos recursos estaduais selecionados.

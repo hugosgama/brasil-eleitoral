@@ -296,6 +296,28 @@ else:
         with st.expander('Recursos com metadados inválidos na origem'):
             st.caption('Registros excluídos dos links navegáveis; não contam como recursos válidos ou ingeridos.')
             csv_table(gq,'govbr_quarentena')
+    st.markdown('**Dados Abertos do Estado do RJ e cartografia municipal**')
+    rjref=load('rj_open_data/referencias')
+    if not rjref.empty:
+        st.dataframe(rjref,hide_index=True,use_container_width=True,column_config={'pagina':st.column_config.LinkColumn('Fonte oficial')})
+    rjm=ROOT/'public_data/rj_open_data/manifest.json'
+    if rjm.exists():
+        rjmeta=json.loads(rjm.read_text())
+        st.caption('Última consulta: '+str(rjmeta.get('consultado_em','—')))
+        st.write({k:v.get('status') for k,v in rjmeta.get('componentes',{}).items()})
+    else:st.info('Primeira execução do catálogo estadual e da comparação IPP ainda não publicada.')
+    rjcat=load('rj_open_data/catalogo')
+    if not rjcat.empty:
+        term=st.text_input('Buscar fonte estadual RJ',key='rj_open_search')
+        if term:rjcat=rjcat[rjcat.titulo.str.contains(term,case=False,regex=False,na=False)|rjcat.orgao.str.contains(term,case=False,regex=False,na=False)]
+        st.caption('Metadados do portal estadual; não equivalem à ingestão das bases.')
+        st.dataframe(rjcat,hide_index=True,use_container_width=True,column_config={'pagina':st.column_config.LinkColumn('Dataset')})
+        csv_table(rjcat,'rj_open_catalogo')
+    rjquality=load('rj_open_data/validacao_ipp')
+    if not rjquality.empty:
+        st.caption('AP/RA/bairro: códigos e hierarquia atuais comparados ao Censo 2022. Diferenças de versão não alteram automaticamente a malha histórica.')
+        st.dataframe(rjquality,hide_index=True,use_container_width=True)
+        csv_table(rjquality,'rj_open_ipp')
     gc=load('govbr/catalogo_api')
     gov_catalog_available=not gc.empty
     if gov_catalog_available:

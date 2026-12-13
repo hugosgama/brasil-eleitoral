@@ -75,3 +75,5 @@ O lote nacional local escreve em `--out`; o workflow publica em `public_data/exp
 [Conciliação nacional](public_data/national_detail/manifest.json) · [Cobertura por UF/ano](public_data/national_detail/cobertura.csv) · [Matriz histórica](public_data/results/summary.csv) · [Perfil e Censo](public_data/reconciliation_summary.csv) · [Auditoria seção/candidatura](public_data/section_audit/) · [Catálogo governamental](public_data/govbr/manifest.json).
 
 Bronze registra fontes e hashes, Silver normaliza chaves e medidas, Gold disponibiliza snapshots e diagnósticos. Não somar fontes sobrepostas, cargos ou turnos. Não inferir voto individual de características demográficas. Credenciais ficam fora do Git; `DADOS_GOV_BR_TOKEN` é um secret de Actions. O GitHub não substitui um data lake durável.
+
+Fontes estaduais adicionais: [Dados Abertos RJ e validação territorial](docs/dados_abertos_rj.md). [Governança e release](docs/governanca.md).

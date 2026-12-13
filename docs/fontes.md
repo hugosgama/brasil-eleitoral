@@ -30,3 +30,6 @@ Consultar via BigQuery com projeto de faturamento próprio e limite de bytes. O 
 | BD/FGV | [Metodologia](basedosdados.md) e acervos | Consulta BigQuery integral e normalização histórica ainda pendentes |
 
 Geni/UFF é referência de pesquisa, não uma base de controle territorial já certificada no dashboard. O catálogo governamental pode espelhar TSE/IBGE; evitar duplicar fatos.
+
+## Portal de Dados Abertos do Estado do RJ
+Ver [dados_abertos_rj.md](dados_abertos_rj.md). CEPERJ e ISP são fontes estaduais complementares; IPP é referência municipal de AP/RA/RP/bairros. A validação por código e a ponte espacial são controles independentes.

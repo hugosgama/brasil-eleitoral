@@ -1,0 +1,54 @@
+name: Dados abertos RJ e validação territorial IPP
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '30 11 * * 1'
+  push:
+    branches: [main]
+    paths: [build_rj_open_data.py, .github/workflows/rj_open_data.yml]
+permissions:
+  contents: write
+concurrency:
+  group: rj-open-data
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install 'pandas>=2.2,<3'
+      - name: Consultar e validar
+        id: data
+        continue-on-error: true
+        run: python build_rj_open_data.py --out "$RUNNER_TEMP/rj-open"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rj-open-data
+          path: ${{ runner.temp }}/rj-open/
+          retention-days: 30
+      - name: Publicar relatórios sem apagar último catálogo válido
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          for attempt in 1 2 3 4 5; do
+            git fetch --depth=1 origin main
+            git reset --hard origin/main
+            mkdir -p public_data/rj_open_data
+            cp -a "$RUNNER_TEMP/rj-open/." public_data/rj_open_data/
+            git add public_data/rj_open_data
+            if git diff --cached --quiet; then exit 0; fi
+            git commit -m 'data: catálogo estadual RJ e diagnóstico territorial IPP'
+            if git push origin HEAD:main; then exit 0; fi
+            sleep "$((attempt*3))"
+          done
+          exit 1
+      - name: Gate de qualidade
+        if: steps.data.outcome != 'success'
+        run: exit 1
