@@ -27,3 +27,12 @@ class MedallionTests(unittest.TestCase):
             (root/'maps/manifest.json').write_text('[{"arquivo":"RJ_Municipios_2022.geojson","sha256":"abc"}]')
             p=Path('maps/RJ_Municipios_2022.geojson')
             self.assertEqual(quality(p,classify(p),root)[0],'INVENTARIADO_COM_HASH')
+
+    def test_manifest_list(self):
+        import json
+        from build_medallion import quality
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp);(root/"maps").mkdir()
+            p=Path("maps/BR_UF_2022.geojson")
+            (root/"maps/manifest.json").write_text(json.dumps([{"arquivo":p.name,"sha256":"x"}]))
+            self.assertEqual(quality(p,classify(p),root),("FONTE_INVENTARIADA","maps/manifest.json"))

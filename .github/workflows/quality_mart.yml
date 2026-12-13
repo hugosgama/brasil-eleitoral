@@ -1,0 +1,39 @@
+name: Data mart de qualidade eleitoral
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['build_quality_mart.py','sql/quality_mart.sql','tests/test_quality_mart.py','national_coverage.py','audit_section_grain.py','.github/workflows/quality_mart.yml']
+permissions:
+  contents: read
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    timeout-minutes: 100
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install 'duckdb>=1.2,<2' 'pandas>=2.2,<3'
+      - run: python -m unittest discover -s tests -p test_quality_mart.py -v
+      - run: python build_quality_mart.py --out data/quality_mart
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: quality-mart
+          path: |
+            data/quality_mart/silver/
+            data/quality_mart/gold/
+            data/quality_mart/governanca/
+            data/quality_mart/manifest.json
+          if-no-files-found: error
+          retention-days: 30
+      - name: Gate de qualidade (não equivale a sucesso de processamento)
+        run: |
+          python - <<'PY'
+          import json
+          m=json.load(open('data/quality_mart/manifest.json'))
+          print(m)
+          if m['status']!='OK_CONTROLES':raise SystemExit('Controles pendentes: consultar artefato')
+          PY

@@ -61,3 +61,7 @@ Percentual de cobertura: recortes aprovados / aplicáveis; percentual de control
 ## Mart de validação
 
 Ver [contratos do mart de validação](mart_validacao.md): dimensões por pleito, ponte candidatura/partido, fatos de cobertura, execução, conciliação por seção/zona e integridade cadastral; agregados por município e UF.
+
+## Modelo dimensional de qualidade
+
+Ver [data mart de qualidade e saneamento](data_quality_mart.md) para contratos de 18 tabelas físicas e 14 controles adicionais.

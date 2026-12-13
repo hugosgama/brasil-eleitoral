@@ -24,3 +24,7 @@ CSV é exposto como texto para preservar códigos e zeros à esquerda; converter
 O workflow medallion.yml verifica a classificação e publica catálogos atualizados como artefatos; não publica nova aprovação eleitoral.
 
 Relatórios de Governança têm schemas distintos e não são unidos em uma única view de fatos: `governanca.catalogo` mantém seus caminhos individuais e permite localizar cada evidência.
+
+## Data mart de qualidade
+
+O comando `python build_quality_mart.py --out data/quality_mart` cria dimensões e fatos auxiliares em schemas Silver, Gold e Governança, com exportações Parquet. Ver [contratos](../docs/data_quality_mart.md).
