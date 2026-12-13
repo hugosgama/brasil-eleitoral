@@ -1,0 +1,67 @@
+name: Auditoria integral de schemas e conciliacao
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['audit_schema_contracts.py','audit_source_schemas.py','tests/test_schema_contracts.py','.github/workflows/schema_contracts.yml']
+permissions:
+  contents: read
+jobs:
+  snapshots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install 'duckdb>=1.2,<2' 'pandas>=2.2,<3' 'pyarrow>=15'
+      - run: python -m unittest discover -s tests -p test_schema_contracts.py -v
+      - run: python audit_schema_contracts.py --out schema_output --strict
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: schema-snapshots
+          path: schema_output/
+          retention-days: 30
+  sources:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        ano: [2018, 2020, 2022, 2024, 2026]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            pipeline.py
+            audit_source_schemas.py
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python audit_source_schemas.py --ano ${{ matrix.ano }} --out schema_sources
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: schema-fontes-${{ matrix.ano }}
+          path: schema_sources/
+          retention-days: 30
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install 'duckdb>=1.2,<2' 'pandas>=2.2,<3'
+      - run: python audit_project.py --out release_output --strict
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: schema-release-reconciliation
+          path: release_output/
+          retention-days: 30
