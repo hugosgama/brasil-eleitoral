@@ -2,6 +2,7 @@
 import json
 import pandas as pd
 import streamlit as st
+from charts import show,share_bar,table
 from filter_contract import code,complete_sum,select_vote
 from dashboard_analytics import read_parquet
 ALL='Todos'
@@ -42,6 +43,10 @@ def summary_metrics(d,fmt,pct,raw=False):
         cols=st.columns(3)
         for col,k,label in zip(cols,('nominais_brutos','legenda_bruta','nulos_brutos'),('Nominais brutos','Legenda bruta','Nulos brutos')):col.metric(label,show(n[k]))
         st.caption('Medidas brutas por seção não comprovam a destinação jurídica final do voto.')
+    parts=[('Nominais válidos',n['nominais_validos']),('Legenda válida',n['legenda_validos']),('Brancos',n['brancos']),('Nulos',n['nulos'])]
+    if all(v is not None for _,v in parts) and n['total'] is not None and sum(v for _,v in parts)==n['total'] and n['total']>0:
+        st.markdown('**Composição do total de votos**')
+        share_bar(parts)
     st.caption('Comparecimento e abstenção: percentual sobre aptos. Brancos e nulos não são abstenções; votos não equivalem necessariamente a pessoas. — = medida não publicada.')
     return n
 def party_table(p,d,csv_table,party=ALL):
@@ -59,7 +64,7 @@ def party_table(p,d,csv_table,party=ALL):
     q['percentual_validos']=100*q.votos_validos_partido/total if total else None
     if party!=ALL:q=q[q.partido.eq(party)]
     q=q.sort_values('votos_validos_partido',ascending=False)
-    st.markdown('**Votos por partido: nominais + legenda**');st.dataframe(q,hide_index=True,use_container_width=True);csv_table(q,'ix_partidos_legenda')
+    st.markdown('**Votos por partido: nominais + legenda**');table(q,hide_index=True,width='stretch');csv_table(q,'ix_partidos_legenda')
 def raw_section_panel(root,sec,turn,choose,fmt,pct,bars,csv_table):
     a=select_vote(section_scope(part(root,'apuracao_secao.parquet','apuracao_secao'),sec),turn)
     m,z,s=map(int,sec.split(' / '))
@@ -90,10 +95,10 @@ def raw_section_panel(root,sec,turn,choose,fmt,pct,bars,csv_table):
     if not cand.empty:
         q=cand.groupby(['nome_votavel','partido','numero'],as_index=False).votos.sum();q['rotulo']=q.nome_votavel+' · '+q.partido
         st.metric('Votos brutos das candidaturas selecionadas',fmt(complete_sum(cand,'votos')))
-        bars(q,'rotulo','votos','Votos brutos',limit=15);st.dataframe(q,hide_index=True,use_container_width=True);csv_table(q,'ix_secao_candidatos')
+        bars(q,'rotulo','votos','Votos brutos',limit=15);table(q,hide_index=True,width='stretch');csv_table(q,'ix_secao_candidatos')
         st.markdown('**Votos brutos nominais por partido**');csv_table(cand.groupby('partido',as_index=False).votos.sum(),'ix_secao_partidos')
     st.markdown('**Demais votáveis: legenda, brancos, nulos e códigos especiais**')
     other=v.loc[v.candidato_id.le(0),['numero','nome_votavel','votos']]
-    st.dataframe(other,hide_index=True,use_container_width=True)
+    table(other,hide_index=True,width='stretch')
     csv_table(other,'ix_secao_outros')
     csv_table(v,'ix_secao_todos_votos')

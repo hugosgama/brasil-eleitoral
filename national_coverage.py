@@ -34,7 +34,6 @@ def coverage(data,year=None,region='Todos',uf='Todos'):
 def national_parts(data,year,region):
     """Do not treat a subset of UFs as a national or regional total."""
     from dashboard_analytics import read_parquet
-    from dashboard_analytics import read_parquet
     empty=pd.DataFrame()
     root=data/'national_detail'/str(year);mf=root/'manifest.json'
     wanted=expected_ufs(year,region)
@@ -51,7 +50,7 @@ def national_parts(data,year,region):
     return d,load_complete('votos'),load_complete('partidos')
 def render_coverage(data,csv_table,year=None,region='Todos',uf='Todos',key='national'):
     import streamlit as st
-    import streamlit as st
+    from charts import table
     q=coverage(data,year,region,uf)
     if q.empty:return
     st.markdown('**Cobertura do detalhamento eleitoral por UF**')
@@ -60,5 +59,34 @@ def render_coverage(data,csv_table,year=None,region='Todos',uf='Todos',key='nati
     a,b,c=st.columns(3)
     a.metric('Recortes aplicáveis',len(applicable));b.metric('Componentes aprovados por UF/ano',int(good));c.metric('Recortes pendentes',len(applicable)-int(good))
     st.caption('O DF não tem eleição municipal. Exterior não integra os agregados domésticos. A aprovação de uma UF não representa aprovação nacional.')
-    st.dataframe(q,hide_index=True,use_container_width=True)
+    coverage_heatmap(q)
+    with st.expander('Tabela de cobertura por componente'):
+        table(q,hide_index=True,width='stretch')
     csv_table(q,key+'_coverage')
+LABELS={'apuracao_zona':'Apuração/zona','candidatos_zona':'Candidatos/zona','partidos_zona':'Partidos/zona','apuracao_secao':'Apuração/seção','votos_secao_brutos':'Votos/seção'}
+def _cell(status):
+    s=str(status)
+    if s=='NAO_APLICAVEL':return 'Não aplicável'
+    if s.startswith('OK'):return 'Aprovado'
+    return 'Pendente'
+def coverage_heatmap(q):
+    """Matriz UF × ano (ou UF × componente, com um único ano) com status semântico."""
+    import altair as alt
+    from charts import show,table
+    order=[u for g in GROUPS for u in sorted(GROUPS[g])]
+    if q.ano.nunique()>1:
+        d=q.assign(coluna=q.ano.astype(str),situacao=q.status.map(_cell))
+        d['pendentes']=d.apply(lambda r:', '.join(LABELS[c] for c in COMPONENTS if not str(r[c]).startswith('OK') and r[c]!='NAO_APLICAVEL') or '—',axis=1)
+        cols=sorted(d.coluna.unique());title=None
+    else:
+        d=q.melt(id_vars=['ano','regiao','uf'],value_vars=list(COMPONENTS),var_name='comp',value_name='st')
+        d=d.assign(coluna=d.comp.map(LABELS),situacao=d.st.map(_cell),pendentes=d.st)
+        cols=[LABELS[c] for c in COMPONENTS];title=None
+    ufs=[u for u in order if u in set(d.uf)]
+    base=alt.Chart(d).encode(
+        x=alt.X('coluna:N',sort=cols,title=title,axis=alt.Axis(orient='top',labelAngle=0,domain=False,ticks=False)),
+        y=alt.Y('uf:N',sort=ufs,title=None,axis=alt.Axis(domain=False,ticks=False)),
+        tooltip=[alt.Tooltip('uf:N',title='UF'),alt.Tooltip('regiao:N',title='Região'),alt.Tooltip('coluna:N',title='Recorte'),alt.Tooltip('situacao:N',title='Situação'),alt.Tooltip('pendentes:N',title='Pendências')])
+    rect=base.mark_rect(cornerRadius=3,stroke='white',strokeWidth=2).encode(color=alt.Color('situacao:N',title=None,scale=alt.Scale(domain=['Aprovado','Pendente','Não aplicável'],range=['#087F8C','#E3A546','#E2E8F0']),legend=alt.Legend(orient='top',direction='horizontal')))
+    show(rect.properties(height=alt.Step(26)))
+
