@@ -1,0 +1,31 @@
+name: Auditoria granular de secoes
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['audit_section_grain.py','tests/test_section_grain.py','.github/workflows/section_grain.yml']
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        ano: [2018, 2020, 2022, 2024, 2026]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install 'duckdb>=1.2,<2' 'pandas>=2.2,<3'
+      - run: python -m unittest discover -s tests -p test_section_grain.py -v
+      - run: python audit_section_grain.py --ano ${{ matrix.ano }} --out section_grain_output --strict
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: section-grain-${{ matrix.ano }}
+          path: section_grain_output/
+          retention-days: 30
