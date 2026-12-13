@@ -37,7 +37,7 @@ def summary_metrics(d,fmt,pct,raw=False):
     cols=st.columns(3)
     cols[0].metric('Votos válidos',show(valid));cols[1].metric('Votos nominais válidos',show(n['nominais_validos']));cols[2].metric('Votos de legenda válidos',show(n['legenda_validos']))
     cols=st.columns(3)
-    cols[0].metric('Votos brancos',show(n['brancos']));cols[1].metric('Votos nulos (total oficial)',show(n['nulos']));cols[2].metric('Total de votos (fonte)',show(n['total']))
+    cols[0].metric('Votos brancos',show(n['brancos']),delta=rate(n['brancos'],n['total']),delta_color='off');cols[1].metric('Votos nulos (total oficial)',show(n['nulos']),delta=rate(n['nulos'],n['total']),delta_color='off');cols[2].metric('Total de votos (fonte)',show(n['total']))
     if raw:
         cols=st.columns(3)
         for col,k,label in zip(cols,('nominais_brutos','legenda_bruta','nulos_brutos'),('Nominais brutos','Legenda bruta','Nulos brutos')):col.metric(label,show(n[k]))
@@ -85,8 +85,10 @@ def raw_section_panel(root,sec,turn,choose,fmt,pct,bars,csv_table):
     if not cand.empty:
         q=cand.groupby(['nome_votavel','partido','numero'],as_index=False).votos.sum();q['rotulo']=q.nome_votavel+' · '+q.partido
         st.metric('Votos brutos das candidaturas selecionadas',fmt(complete_sum(cand,'votos')))
-        bars(q,'rotulo','votos','Votos brutos',limit=15);csv_table(q,'ix_secao_candidatos')
+        bars(q,'rotulo','votos','Votos brutos',limit=15);st.dataframe(q,hide_index=True,use_container_width=True);csv_table(q,'ix_secao_candidatos')
         st.markdown('**Votos brutos nominais por partido**');csv_table(cand.groupby('partido',as_index=False).votos.sum(),'ix_secao_partidos')
     st.markdown('**Demais votáveis: legenda, brancos, nulos e códigos especiais**')
-    csv_table(v.loc[v.candidato_id.le(0),['numero','nome_votavel','votos']],'ix_secao_outros')
+    other=v.loc[v.candidato_id.le(0),['numero','nome_votavel','votos']]
+    st.dataframe(other,hide_index=True,use_container_width=True)
+    csv_table(other,'ix_secao_outros')
     csv_table(v,'ix_secao_todos_votos')

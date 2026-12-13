@@ -16,7 +16,7 @@ def norm(x):
 def search_options(options,labels,term):
     tokens=norm(term).split()
     return [k for k in options if all(t in norm(str(k)+' '+labels.get(k,'')) for t in tokens)]
-def choose(label,options,key,labels=None,reset=()):
+def choose(label,options,key,labels=None,reset=(),disabled=False):
     """Invalidate only selections incompatible with the parent filter."""
     labels=labels or {}
     options=list(options)
@@ -26,7 +26,7 @@ def choose(label,options,key,labels=None,reset=()):
     if st.session_state.get(key) not in options:
         if key in st.session_state:clear_dependents()
         st.session_state[key]=options[0]
-    return st.selectbox(label,options,key=key,format_func=lambda v:labels.get(v,str(v)),on_change=clear_dependents if reset else None)
+    return st.selectbox(label,options,key=key,format_func=lambda v:labels.get(v,str(v)),on_change=clear_dependents if reset else None,disabled=disabled)
 def reset_exploration():
     for key in list(st.session_state):
         if key.startswith('ix_') and key!='ix_reset': st.session_state.pop(key,None)
@@ -335,14 +335,19 @@ def integrated(UF,pop,profile,municipal,history,fmt,pct,bars,csv_table,focus='Ex
     zl={k:'Zona '+k for k in sorted(available,key=int)}
     za,zb=st.columns(2)
     with za:zt=st.text_input('Buscar zona eleitoral',key='ix_zone_search',disabled=uf==ALL,placeholder='Número da zona')
-    with zb:zone=choose('Zona eleitoral',[ALL]+search_options(list(zl),zl,zt) if uf!=ALL else [ALL],'ix_zone',zl|{ALL:'Todas as zonas'},reset=('ix_local','ix_local_search','ix_section','ix_section_search')+electoral_children)
-    if uf==ALL:st.caption('Selecione uma UF para identificar zonas eleitorais; o número da zona não é único nacionalmente.')
+    with zb:zone=choose('Zona eleitoral',[ALL]+search_options(list(zl),zl,zt) if uf!=ALL else [ALL],'ix_zone',zl|{ALL:'Todas as zonas'},reset=('ix_local','ix_local_search','ix_section','ix_section_search')+electoral_children,disabled=uf==ALL or not available)
+    if uf==ALL:
+        st.caption('Selecione uma UF para identificar zonas eleitorais; o número da zona não é único nacionalmente.')
+        def open_rj():
+            for k in territory_children:st.session_state.pop(k,None)
+            st.session_state.ix_region='Sudeste';st.session_state.ix_uf='RJ';st.session_state.ix_state_search=''
+        st.button('Selecionar Rio de Janeiro (RJ)',key='ix_open_rj',on_click=open_rj)
     elif not available:st.warning('Nenhuma zona publicada para este ano/UF. As bases de zona e seção têm cobertura própria.')
     elif zt and not search_options(list(zl),zl,zt):st.warning('Nenhuma zona encontrada.')
     sl=section_options(zone_scope(section_index,zone)) if zone!=ALL else {}
     sa,sb=st.columns(2)
     with sa:secterm=st.text_input('Buscar seção eleitoral',key='ix_section_search',disabled=zone==ALL,placeholder='Número da seção')
-    with sb:section=choose('Seção eleitoral',[ALL]+search_options(list(sl),sl,secterm),'ix_section',sl|{ALL:'Todas as seções'},reset=electoral_children)
+    with sb:section=choose('Seção eleitoral',[ALL]+search_options(list(sl),sl,secterm),'ix_section',sl|{ALL:'Todas as seções'},reset=electoral_children,disabled=not sl)
     if zone==ALL:st.caption('Selecione uma zona para listar as seções daquele território.')
     elif not sl:st.caption('Não há índice de seções publicado para este ano/turno/zona.')
     level='seção eleitoral' if section!=ALL else 'zona eleitoral' if zone!=ALL else 'município' if mun!=ALL else 'UF' if uf!=ALL else 'região' if region!=ALL else 'Brasil'
@@ -391,7 +396,7 @@ def integrated(UF,pop,profile,municipal,history,fmt,pct,bars,csv_table,focus='Ex
     tab_geo,tab_vote,tab_demo,tab_rio,tab_context,tab_sections,tab_quality=[tabs[x] for x in ['Território e mapas','Votação e candidaturas','Perfil demográfico','AP, RA e bairros','Socioeconomia e violência','Locais e seções','Cobertura e qualidade']]
     with tab_geo:
         st.markdown('**Distribuição territorial e detalhamento**')
-        if not z.empty and uf!=ALL:
+        if not z.empty and uf!=ALL and section==ALL:
             zz=zone_scope(z,zone).groupby('zona',as_index=False).eleitores.sum().sort_values('eleitores',ascending=False)
             zz['percentual']=100*zz.eleitores/zz.eleitores.sum() if zz.eleitores.sum() else None
             st.markdown('**Eleitorado por zona eleitoral**')
@@ -464,6 +469,7 @@ def integrated(UF,pop,profile,municipal,history,fmt,pct,bars,csv_table,focus='Ex
             cargo_names=dict(zip(d.cargo_id,d.cargo))
             with b: cargo=choose('Cargo',sorted(cargo_names,key=lambda k:norm(cargo_names[k])),'ix_cargo',cargo_names,reset=('ix_party','ix_party_search','ix_candidate','ix_candidate_search'))
             d=select_vote(d,turn,election,cargo);v=select_vote(v,turn,election,cargo)
+            summary_metrics(d,fmt,pct)
             check=vote_contract(v,d)
             st.caption('Conferência do recorte antes de aplicar partido/candidatura: '+check['status']+' · '+str(check['chaves'])+' chaves de apuração.')
             if check['status']!='OK':
@@ -491,7 +497,6 @@ def integrated(UF,pop,profile,municipal,history,fmt,pct,bars,csv_table,focus='Ex
             valid=nominal+legend if nominal is not None and legend is not None else None
             apt=sum_or_none(d,'aptos');turnout=sum_or_none(d,'comparecimento')
             selected_votes=sum_or_none(q,'votos')
-            summary_metrics(d,fmt,pct)
             a,b,c=st.columns(3);a.metric('Votos selecionados',fmtv(selected_votes));b.metric('% dos nominais válidos',pctv(share(selected_votes,nominal)));c.metric('% dos válidos totais',pctv(share(selected_votes,valid)))
             party_table(select_vote(new_p,turn,election,cargo),d,csv_table,party)
             st.caption('Aptos e comparecimento: universo do território, eleição, cargo e turno. Partido/candidato altera somente numeradores de votação. Ranking partidário exclui legenda.')
@@ -505,6 +510,7 @@ def integrated(UF,pop,profile,municipal,history,fmt,pct,bars,csv_table,focus='Ex
                 for frame in (parties,candidates): frame['pct_nominais']=100*frame.votos/nominal if nominal else None
                 st.markdown('**Votos nominais válidos por partido**')
                 distribution(parties,'partido','votos','Votos nominais válidos','ix_party_chart',limit=12)
+                st.dataframe(parties,hide_index=True,use_container_width=True)
                 csv_table(parties,'ix_partidos')
                 st.markdown('**Votos nominais válidos por candidato**')
                 distribution(candidates,'rotulo','votos','Votos nominais válidos','ix_candidate_chart',limit=15)
