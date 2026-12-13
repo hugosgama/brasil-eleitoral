@@ -51,6 +51,344 @@
   "cargos_ausentes": [],
   "medidas_obrigatorias_ausentes": 0,
   "candidaturas_medida_ausente": 0,
-  "status": "ERRO_TECNICO",
-  "motivo": "Agregados aprovados ausentes"
+  "status": "OK",
+  "particoes": [
+    {
+      "arquivo": "votos_1994_AC.parquet",
+      "linhas": 3023,
+      "bytes": 21288,
+      "sha256": "331c1b0dd16cb0f75926480518da5bbe2163622d7a23d61e7d7aa66e0394d43f"
+    },
+    {
+      "arquivo": "apuracao_1994_AC.parquet",
+      "linhas": 132,
+      "bytes": 6106,
+      "sha256": "d5cce0ab0855854b8734b792229cb747e039688f1405304ed6ad886b9a80a2d0"
+    },
+    {
+      "arquivo": "votos_1994_AL.parquet",
+      "linhas": 11539,
+      "bytes": 63077,
+      "sha256": "46de68275492ad729a7d5b4d248460e5e25185e5ff4b74604370a5ea8a9645e3"
+    },
+    {
+      "arquivo": "apuracao_1994_AL.parquet",
+      "linhas": 500,
+      "bytes": 11080,
+      "sha256": "1f4ad7d64cfe57f847f8458f0689e100cc67950d8b34fcde29def52337958e98"
+    },
+    {
+      "arquivo": "votos_1994_AM.parquet",
+      "linhas": 7698,
+      "bytes": 50775,
+      "sha256": "df53e1503dc6de0ebca984aefa777d5623b8701686fbd1dbc72a1d368a8f95ec"
+    },
+    {
+      "arquivo": "apuracao_1994_AM.parquet",
+      "linhas": 310,
+      "bytes": 8541,
+      "sha256": "a0a02dccbbd354898a7b1f00e7b8db5453d615fd50cf0aad10d237c06293d01e"
+    },
+    {
+      "arquivo": "votos_1994_AP.parquet",
+      "linhas": 2363,
+      "bytes": 17939,
+      "sha256": "60f8794031df30931d7db5217e1f3521d247d4970a4f8bf6e650921d15fe4eff"
+    },
+    {
+      "arquivo": "apuracao_1994_AP.parquet",
+      "linhas": 90,
+      "bytes": 5456,
+      "sha256": "5256629472bf73f94d1aaf867c0b64bbbecec6fbfe301128d325c40177c56704"
+    },
+    {
+      "arquivo": "votos_1994_BA.parquet",
+      "linhas": 95970,
+      "bytes": 483293,
+      "sha256": "2c4827721b2c36de7c08981c37ff6667b10a5367c865a98292b0278b44266063"
+    },
+    {
+      "arquivo": "apuracao_1994_BA.parquet",
+      "linhas": 2490,
+      "bytes": 38046,
+      "sha256": "692be924b827310569980b1093e1f6e1b9f1d3dc0bb5248b36bff94b0215533c"
+    },
+    {
+      "arquivo": "votos_1994_CE.parquet",
+      "linhas": 35266,
+      "bytes": 174753,
+      "sha256": "6b27a91034f2389a5511ebf29c90219f859eac86e683ddfd895cb95d13364005"
+    },
+    {
+      "arquivo": "apuracao_1994_CE.parquet",
+      "linhas": 920,
+      "bytes": 16582,
+      "sha256": "96da295d77c227b4591d0b8d885dde22ab99a041cf2de595ecbb2f2e72fc6dad"
+    },
+    {
+      "arquivo": "votos_1994_DF.parquet",
+      "linhas": 317,
+      "bytes": 9204,
+      "sha256": "86d49820bbfe6c59a391afaeeb23e34c1133766bdd075703756564bf516abe81"
+    },
+    {
+      "arquivo": "apuracao_1994_DF.parquet",
+      "linhas": 6,
+      "bytes": 3858,
+      "sha256": "81fc6200cad1f127983998817af9dece9b33bdfdecbe4638270a35c2d3d45d81"
+    },
+    {
+      "arquivo": "votos_1994_ES.parquet",
+      "linhas": 16029,
+      "bytes": 93885,
+      "sha256": "de61fa500b5862e4d99553b5a12dd7c9d14e8b9d6bcdf81144de930cb57524a7"
+    },
+    {
+      "arquivo": "apuracao_1994_ES.parquet",
+      "linhas": 426,
+      "bytes": 10094,
+      "sha256": "12de19378b1b6ad4bb06326a0380fdb757b068aa4ff2f16113c5755087cd8867"
+    },
+    {
+      "arquivo": "votos_1994_GO.parquet",
+      "linhas": 44553,
+      "bytes": 216799,
+      "sha256": "06a8a79c34e10e0d0bda90d616678b302ec1d71d62818b92b020c7e20fe83107"
+    },
+    {
+      "arquivo": "apuracao_1994_GO.parquet",
+      "linhas": 1392,
+      "bytes": 23161,
+      "sha256": "fa66b4beda8a4e4dabba7cc8fec60cbbbda44cd436be95f594c7f1c91b0320b7"
+    },
+    {
+      "arquivo": "votos_1994_MA.parquet",
+      "linhas": 27149,
+      "bytes": 140990,
+      "sha256": "daeb01fb3d188bf433ea1a0c5beea4734a4854785616d4b39125973bc4b0b560"
+    },
+    {
+      "arquivo": "apuracao_1994_MA.parquet",
+      "linhas": 816,
+      "bytes": 15544,
+      "sha256": "d2f39fd972b97aaec4b93280fe68ad2432f1e4e2e3cc394f74e3942a05b650a0"
+    },
+    {
+      "arquivo": "votos_1994_MG.parquet",
+      "linhas": 173664,
+      "bytes": 923147,
+      "sha256": "08fa6f3bbbd629ebeb26f947db5a5ca5b30ea1a9fac27e1bf0d5fbff976ef5c0"
+    },
+    {
+      "arquivo": "apuracao_1994_MG.parquet",
+      "linhas": 4536,
+      "bytes": 69418,
+      "sha256": "58c1cbcc704692d843148c01e6e94aeb30043ba370e3da85c910c151ff7ddb4c"
+    },
+    {
+      "arquivo": "votos_1994_MS.parquet",
+      "linhas": 9501,
+      "bytes": 53091,
+      "sha256": "622fcd805488f2ec6e5608fd0d1a523f07f11118e8981e1ccb3f1ffc15f9055e"
+    },
+    {
+      "arquivo": "apuracao_1994_MS.parquet",
+      "linhas": 385,
+      "bytes": 9453,
+      "sha256": "34a5e1e60432f84f7ba70d04064c3e9a569bbb798768b047b4551e64c51e5c59"
+    },
+    {
+      "arquivo": "votos_1994_MT.parquet",
+      "linhas": 10645,
+      "bytes": 61350,
+      "sha256": "75247edc0c52c37c361b0bb803afa5aca4b63b676a2e094a4bf08e8014a3bb51"
+    },
+    {
+      "arquivo": "apuracao_1994_MT.parquet",
+      "linhas": 585,
+      "bytes": 12354,
+      "sha256": "511000eb524c2fbf68baf22f6521400287fc92aec0923a9b66292f54b954704b"
+    },
+    {
+      "arquivo": "votos_1994_PA.parquet",
+      "linhas": 22760,
+      "bytes": 120913,
+      "sha256": "a086428c67345f2aebd0f35640ae6ef64739050c43715984199f3d50a2f4fce7"
+    },
+    {
+      "arquivo": "apuracao_1994_PA.parquet",
+      "linhas": 777,
+      "bytes": 14771,
+      "sha256": "00141a859c74b815f50801b0f7071a3688f8721544cedaafd7f288c70334e9a4"
+    },
+    {
+      "arquivo": "votos_1994_PB.parquet",
+      "linhas": 21961,
+      "bytes": 106157,
+      "sha256": "998d47aaed026d8f53599d2227b9a2b7213d230a0715518e1e1defc423fc2b2b"
+    },
+    {
+      "arquivo": "apuracao_1994_PB.parquet",
+      "linhas": 1026,
+      "bytes": 17649,
+      "sha256": "b35dc73abb2467bfb16217e1e072845f045a53060feacbc1a458ab1b35109fea"
+    },
+    {
+      "arquivo": "votos_1994_PE.parquet",
+      "linhas": 35795,
+      "bytes": 179548,
+      "sha256": "5cfd7c14268b218ffe46884793dfa119379d055f74ed4e2261e151f5ad3fbdde"
+    },
+    {
+      "arquivo": "apuracao_1994_PE.parquet",
+      "linhas": 885,
+      "bytes": 16253,
+      "sha256": "4653a5bbea086d557fc689ec6a3eeb889fc8b1c1ea23175fcee06472c22a9f89"
+    },
+    {
+      "arquivo": "votos_1994_PI.parquet",
+      "linhas": 17492,
+      "bytes": 90935,
+      "sha256": "c80395adda8ed9ebcc657012e650e07f3171a0a192762c375f77bd7ca711496d"
+    },
+    {
+      "arquivo": "apuracao_1994_PI.parquet",
+      "linhas": 1098,
+      "bytes": 18846,
+      "sha256": "6b094bbad09bc530a0f2350537385ce0f40f254503e8a02c8b7ee4964d6d5a4f"
+    },
+    {
+      "arquivo": "votos_1994_PR.parquet",
+      "linhas": 71166,
+      "bytes": 371373,
+      "sha256": "43152fdeaece5675db7a9abc6beb47be1333cf8127aee10595a41d19bbc02a69"
+    },
+    {
+      "arquivo": "apuracao_1994_PR.parquet",
+      "linhas": 1855,
+      "bytes": 30448,
+      "sha256": "ef9589fd151a9124c8ca0e9aba3dde8aeb5bc29b9900b0d0bbe1ac68f39f897d"
+    },
+    {
+      "arquivo": "votos_1994_RJ.parquet",
+      "linhas": 54811,
+      "bytes": 281905,
+      "sha256": "68ad0d69ffb2338fde2541e87bac353af18e77e7fddbe580948f9e746a319a0a"
+    },
+    {
+      "arquivo": "apuracao_1994_RJ.parquet",
+      "linhas": 486,
+      "bytes": 11363,
+      "sha256": "36c6806c2cd21a262505b430abda838a5a52026192b7b69bb650b04aeeb149f6"
+    },
+    {
+      "arquivo": "votos_1994_RN.parquet",
+      "linhas": 17232,
+      "bytes": 87711,
+      "sha256": "13f8afd2cb0bdb22851972c4511d6cfdc24fcdb2c55fa40ed60284dea3b8051f"
+    },
+    {
+      "arquivo": "apuracao_1994_RN.parquet",
+      "linhas": 805,
+      "bytes": 15166,
+      "sha256": "62de65c094632050c5adc50eab0858aa8659f0ae252f4faab685405c4fed5106"
+    },
+    {
+      "arquivo": "votos_1994_RO.parquet",
+      "linhas": 7682,
+      "bytes": 50281,
+      "sha256": "ca1fbcb527c30330b9a6b44ab7111b896058ead2a05af404f513ff27add1ae0e"
+    },
+    {
+      "arquivo": "apuracao_1994_RO.parquet",
+      "linhas": 240,
+      "bytes": 7614,
+      "sha256": "33c75e6f4a028834d6fa813b86a7676071c45ee2f1c8a58d59b052ca69425982"
+    },
+    {
+      "arquivo": "votos_1994_RR.parquet",
+      "linhas": 1309,
+      "bytes": 12817,
+      "sha256": "eb3d5b0789134c0cbab8d1bddbf7633c4aa83ca74d600e61e27539c954238ccd"
+    },
+    {
+      "arquivo": "apuracao_1994_RR.parquet",
+      "linhas": 48,
+      "bytes": 5005,
+      "sha256": "cccd7ebe966205b8020524a3911d439456db1b2c79335a994380714f65ab71cd"
+    },
+    {
+      "arquivo": "votos_1994_RS.parquet",
+      "linhas": 101615,
+      "bytes": 507463,
+      "sha256": "cc9a68d66b4ff6a789eab1f8be4094c3569167f8544efe8a19afb574dd395141"
+    },
+    {
+      "arquivo": "apuracao_1994_RS.parquet",
+      "linhas": 2562,
+      "bytes": 40856,
+      "sha256": "5c02d9a3c2738015a1384f79c924fe115bd0c1d6c127463f771e6ee379f31ef5"
+    },
+    {
+      "arquivo": "votos_1994_SC.parquet",
+      "linhas": 41185,
+      "bytes": 216224,
+      "sha256": "3e2db2f5885f459cab8a315daf32b08418356a3a2bda9d5b4c5271af3fd6ffd2"
+    },
+    {
+      "arquivo": "apuracao_1994_SC.parquet",
+      "linhas": 1560,
+      "bytes": 26236,
+      "sha256": "9e2d4710bd3e3f9264b5249ef68b39694f9afd828ccd6eff386062b009916e68"
+    },
+    {
+      "arquivo": "votos_1994_SE.parquet",
+      "linhas": 10025,
+      "bytes": 53280,
+      "sha256": "12e18247c3e20554dfbc404dcaf824b50de0e73bc604a2074dc06a5e57575221"
+    },
+    {
+      "arquivo": "apuracao_1994_SE.parquet",
+      "linhas": 450,
+      "bytes": 10322,
+      "sha256": "c90d94f586e8932b0080e3311587841db8f676ec323271b0754e93a7367c365e"
+    },
+    {
+      "arquivo": "votos_1994_SP.parquet",
+      "linhas": 255504,
+      "bytes": 1257008,
+      "sha256": "70280e6a70e861f00d80ca245806d1e1c46d032d1e39a4c29d867d19e0a76bd5"
+    },
+    {
+      "arquivo": "apuracao_1994_SP.parquet",
+      "linhas": 3750,
+      "bytes": 59158,
+      "sha256": "60925c018e426e8d71cdb3a54a7b8de57e193fee134b6b08bac880d81cb95352"
+    },
+    {
+      "arquivo": "votos_1994_TO.parquet",
+      "linhas": 11128,
+      "bytes": 61023,
+      "sha256": "4a9da5b0b46dbb3f4f7ec31e656ea7759fa887c8de52a8174d8b6ffde45fff80"
+    },
+    {
+      "arquivo": "apuracao_1994_TO.parquet",
+      "linhas": 615,
+      "bytes": 12535,
+      "sha256": "d5d4b91c6b647324ab481b5770e9b2aefe67559692a394ba750a5e5f7a8c5d0e"
+    },
+    {
+      "arquivo": "votos_uf_1994.parquet",
+      "linhas": 11588,
+      "bytes": 222811,
+      "sha256": "fb56a5858b0bd5adab2add78aafb09dca143d42d2c9514745ea4a2ecd5ac2db1"
+    },
+    {
+      "arquivo": "apuracao_uf_1994.parquet",
+      "linhas": 153,
+      "bytes": 4899,
+      "sha256": "1a61c2ca6b4b153452681b5e6f6a852a4e997aac9011893d1dde20431192299d"
+    }
+  ],
+  "status_publicacao": "PUBLICADO_VERIFICADO"
 }

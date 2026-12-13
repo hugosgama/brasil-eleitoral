@@ -52,6 +52,356 @@
   "cargos_ausentes": [],
   "medidas_obrigatorias_ausentes": 0,
   "candidaturas_medida_ausente": 0,
-  "status": "ERRO_TECNICO",
-  "motivo": "Agregados aprovados ausentes"
+  "status": "OK",
+  "particoes": [
+    {
+      "arquivo": "votos_2022_AC.parquet",
+      "linhas": 10758,
+      "bytes": 55230,
+      "sha256": "013c990079f4b569d5f03056ff0db490c8af60b84ee845a3936362f001702fd9"
+    },
+    {
+      "arquivo": "apuracao_2022_AC.parquet",
+      "linhas": 132,
+      "bytes": 6379,
+      "sha256": "1567c77d00781b6180c49b999d6c3833a7a8537fc44ab5411b5638b0c7d7fb05"
+    },
+    {
+      "arquivo": "votos_2022_AL.parquet",
+      "linhas": 43146,
+      "bytes": 175004,
+      "sha256": "888b2b67600decd1cb99cf5c850ba00340ad019202bd1cd24fafd9a84704bcc1"
+    },
+    {
+      "arquivo": "apuracao_2022_AL.parquet",
+      "linhas": 714,
+      "bytes": 15923,
+      "sha256": "d6e31b3b48744e6c46521f216a50f1673321388b12cc8684701806d55476fede"
+    },
+    {
+      "arquivo": "votos_2022_AM.parquet",
+      "linhas": 36766,
+      "bytes": 152843,
+      "sha256": "1f6740ede41b09db997dc5abffcfbc5ccfd76cdd37540baf99125dc99454b71f"
+    },
+    {
+      "arquivo": "apuracao_2022_AM.parquet",
+      "linhas": 434,
+      "bytes": 11403,
+      "sha256": "f25223244fae5c3938bafe79e4475c99d19c61e10e38670c8b0ae799c1b53fc9"
+    },
+    {
+      "arquivo": "votos_2022_AP.parquet",
+      "linhas": 7920,
+      "bytes": 44085,
+      "sha256": "bed95216222255f7c7522abe2a509d95c27f383c5bd7f9d6cbe456b47fcd886d"
+    },
+    {
+      "arquivo": "apuracao_2022_AP.parquet",
+      "linhas": 96,
+      "bytes": 5781,
+      "sha256": "183257823dd1b415a3cb975c2e8d79a2d03afabf6f6f157186aea2102aafea6d"
+    },
+    {
+      "arquivo": "votos_2022_BA.parquet",
+      "linhas": 643014,
+      "bytes": 2287112,
+      "sha256": "b0eb71d0d98e700d63b721a3091b8c843ab418d52284d244157dedebef20d84e"
+    },
+    {
+      "arquivo": "apuracao_2022_BA.parquet",
+      "linhas": 2919,
+      "bytes": 52586,
+      "sha256": "5e45a2d39fd32a5a438767d312756e80ab490444b2ae61f45fa5fd075f3be938"
+    },
+    {
+      "arquivo": "votos_2022_CE.parquet",
+      "linhas": 163024,
+      "bytes": 533775,
+      "sha256": "54ec170e603e26957f447a141020c00c8e3b22b0b43f4c0c15c463fa203b739b"
+    },
+    {
+      "arquivo": "apuracao_2022_CE.parquet",
+      "linhas": 1104,
+      "bytes": 22946,
+      "sha256": "d0334a2b633bc928eede7c81d1cc608b631336e07527ae30c89fd6ff872f46db"
+    },
+    {
+      "arquivo": "votos_2022_DF.parquet",
+      "linhas": 809,
+      "bytes": 14471,
+      "sha256": "9dbc8f5be7db2adc120597444154f74b182348b706663b9520a01add40254711"
+    },
+    {
+      "arquivo": "apuracao_2022_DF.parquet",
+      "linhas": 6,
+      "bytes": 3514,
+      "sha256": "3b6f46a625c03989670b4d14d5ca6a52edeea9db5c49a665169e08de639e1f94"
+    },
+    {
+      "arquivo": "votos_2022_ES.parquet",
+      "linhas": 56394,
+      "bytes": 217089,
+      "sha256": "7808e20a9b914185409facb5dd2002dd2aae9c1d30e6c25d5c71bfb2a2ce0b69"
+    },
+    {
+      "arquivo": "apuracao_2022_ES.parquet",
+      "linhas": 546,
+      "bytes": 13361,
+      "sha256": "971c9f70bb97db6442868eb018b09e8386bcc5133197e032319f1125494482d5"
+    },
+    {
+      "arquivo": "votos_2022_GO.parquet",
+      "linhas": 273060,
+      "bytes": 938088,
+      "sha256": "b5d3b7d20dd42be85774d0dd518d0f5189e3c133c6d1343e870e3f1682dc3760"
+    },
+    {
+      "arquivo": "apuracao_2022_GO.parquet",
+      "linhas": 1476,
+      "bytes": 28552,
+      "sha256": "8c0e032ed2437ecdbfedc4c754d12e4a12dbf5d6d391454e1575cde5710519b1"
+    },
+    {
+      "arquivo": "votos_2022_MA.parquet",
+      "linhas": 189224,
+      "bytes": 621654,
+      "sha256": "9d1f6ea925fc095b0efd1113ead20ad5f9d0de7d930a1464d510c4f9e5d764b7"
+    },
+    {
+      "arquivo": "apuracao_2022_MA.parquet",
+      "linhas": 1302,
+      "bytes": 26415,
+      "sha256": "6373ea23299a407638ce7c28aaed2c0ba304ad52330abf2d17d58199934bdeef"
+    },
+    {
+      "arquivo": "votos_2022_MG.parquet",
+      "linhas": 2064260,
+      "bytes": 7402371,
+      "sha256": "109540685e9b9086cd2dc930550f47e698d9655903f9850f4ab6e00e632a5dfa"
+    },
+    {
+      "arquivo": "apuracao_2022_MG.parquet",
+      "linhas": 5118,
+      "bytes": 95965,
+      "sha256": "ecb19e97c8a9b15cb097110f6d3622be6ca9cc6737b83263742f9aeb62a091c9"
+    },
+    {
+      "arquivo": "votos_2022_MS.parquet",
+      "linhas": 43292,
+      "bytes": 169099,
+      "sha256": "e7d96d1083485406fbadfac6f1c4433e290847f048b29af98d08c31307295e3d"
+    },
+    {
+      "arquivo": "apuracao_2022_MS.parquet",
+      "linhas": 553,
+      "bytes": 13269,
+      "sha256": "c7134ac24daeacc0e5f9d24e0f4a8b09747e728b460626e0badabd78f5b1bef7"
+    },
+    {
+      "arquivo": "votos_2022_MT.parquet",
+      "linhas": 63168,
+      "bytes": 231193,
+      "sha256": "d88aa2597608eb271c3d4924ffb521b9203391a7e2d975540419779af368d833"
+    },
+    {
+      "arquivo": "apuracao_2022_MT.parquet",
+      "linhas": 846,
+      "bytes": 18276,
+      "sha256": "0860f52e2b709fa6925d528204c545858465aadecb3ea9f3fba9daad9f4e54f8"
+    },
+    {
+      "arquivo": "votos_2022_PA.parquet",
+      "linhas": 133344,
+      "bytes": 448742,
+      "sha256": "691119f8c0339498904ca10a660232eac9cc5ba307a812caa457eead7aa89975"
+    },
+    {
+      "arquivo": "apuracao_2022_PA.parquet",
+      "linhas": 864,
+      "bytes": 18939,
+      "sha256": "80126c467cf425d9fc21ee62508a559b413303e428a6046e6d830b8e887ab2d4"
+    },
+    {
+      "arquivo": "votos_2022_PB.parquet",
+      "linhas": 142497,
+      "bytes": 440973,
+      "sha256": "f9ce737d40143483f8be9b12bdfbbe1c153e727a0253e9b17227450c3fb40d07"
+    },
+    {
+      "arquivo": "apuracao_2022_PB.parquet",
+      "linhas": 1561,
+      "bytes": 30811,
+      "sha256": "755c8de4cfcbcaebb5ce6a52c7738807e0b3fb211c3f15a4bf97dfd855c01b96"
+    },
+    {
+      "arquivo": "votos_2022_PE.parquet",
+      "linhas": 184445,
+      "bytes": 621493,
+      "sha256": "70943992ab01204fe10ea07000456e667408df0c443714da5c19bb48b76f5363"
+    },
+    {
+      "arquivo": "apuracao_2022_PE.parquet",
+      "linhas": 1295,
+      "bytes": 25637,
+      "sha256": "e5a923f21689c9488b5ff7f3084ef7f761d7550e1fe3d2ae727f09c0197b38c8"
+    },
+    {
+      "arquivo": "votos_2022_PI.parquet",
+      "linhas": 85344,
+      "bytes": 293048,
+      "sha256": "19ea8dc55addbbb7761e3caeba84090551f3cc5cfb9954f814fee36ccfdae284"
+    },
+    {
+      "arquivo": "apuracao_2022_PI.parquet",
+      "linhas": 1344,
+      "bytes": 25906,
+      "sha256": "1dc006accdbd8b8848c9d1218d106595af74a463f7f5f3fa4190d1e2cd7b43c5"
+    },
+    {
+      "arquivo": "votos_2022_PR.parquet",
+      "linhas": 595308,
+      "bytes": 2062839,
+      "sha256": "5118cd51be5a843f919c0ed8f157df892a15f772a05b558cc72f8482dbc5c25f"
+    },
+    {
+      "arquivo": "apuracao_2022_PR.parquet",
+      "linhas": 2394,
+      "bytes": 45392,
+      "sha256": "68e03d8a7e567694f7f658b3a4a4380728865f2668743821bff06b1a7b492ffa"
+    },
+    {
+      "arquivo": "votos_2022_RJ.parquet",
+      "linhas": 240672,
+      "bytes": 808515,
+      "sha256": "1efba43a11dc991733403d51fc27e28e6da74ac0551a2dc7a543d0d12871d4f2"
+    },
+    {
+      "arquivo": "apuracao_2022_RJ.parquet",
+      "linhas": 552,
+      "bytes": 14677,
+      "sha256": "77dbd9a0c4e0987a3e88bb0a58b7bb67e5f3795a808a4f42b5c4d9115d78d651"
+    },
+    {
+      "arquivo": "votos_2022_RN.parquet",
+      "linhas": 84836,
+      "bytes": 294820,
+      "sha256": "82214a3e9b356a858e2548b4d2581a144a65bf0dee53f89b241725796a5ede9b"
+    },
+    {
+      "arquivo": "apuracao_2022_RN.parquet",
+      "linhas": 1002,
+      "bytes": 20594,
+      "sha256": "1a97cdfe9630e8bba50435ab6f16b857f8ad762221f960e106adc7ade17dd4a5"
+    },
+    {
+      "arquivo": "votos_2022_RO.parquet",
+      "linhas": 29588,
+      "bytes": 122091,
+      "sha256": "19bd8867469d5a2cf799fde29e55fcdc21c6182fafd2079c43cc53fb53d91972"
+    },
+    {
+      "arquivo": "apuracao_2022_RO.parquet",
+      "linhas": 364,
+      "bytes": 9931,
+      "sha256": "a5129b57877b915617dd446933878d8f14d0f5d4babecbf5eb2a991f6b3580cb"
+    },
+    {
+      "arquivo": "votos_2022_RR.parquet",
+      "linhas": 8310,
+      "bytes": 44967,
+      "sha256": "e2cd00b175094c08766696831020a1e404db8c9f6411dfec8894702b886ab292"
+    },
+    {
+      "arquivo": "apuracao_2022_RR.parquet",
+      "linhas": 105,
+      "bytes": 5900,
+      "sha256": "e01ad493087a080f2e1277621e6e4424a8cd7ce96e00085dd43c4b72fb38d2bb"
+    },
+    {
+      "arquivo": "votos_2022_RS.parquet",
+      "linhas": 659519,
+      "bytes": 2362245,
+      "sha256": "af745514783dc25d2ab4eebcb20ec3365e982332a16129f4eac65e546acbf1ac"
+    },
+    {
+      "arquivo": "apuracao_2022_RS.parquet",
+      "linhas": 3479,
+      "bytes": 62529,
+      "sha256": "707e689fcb419b1d214bf599ba765134681a263d63be7d58e5a84b158996fdf3"
+    },
+    {
+      "arquivo": "votos_2022_SC.parquet",
+      "linhas": 267860,
+      "bytes": 914443,
+      "sha256": "39a013f73dd3509270297c85b431f91b0014e6d5a5a9c872240207b825c4620c"
+    },
+    {
+      "arquivo": "apuracao_2022_SC.parquet",
+      "linhas": 2065,
+      "bytes": 39189,
+      "sha256": "df7fa23ba27dd3a61281ac3f205b3049f1eaa5b0ad9bb1f657260f4feafaae21"
+    },
+    {
+      "arquivo": "votos_2022_SE.parquet",
+      "linhas": 36300,
+      "bytes": 152270,
+      "sha256": "7846f98e1ff51b62d0d6bb31b4863dae93c11d1c83a27ee144ed07f8507cd61e"
+    },
+    {
+      "arquivo": "apuracao_2022_SE.parquet",
+      "linhas": 525,
+      "bytes": 12948,
+      "sha256": "93ac6154c98f28c2b47ac078f6e6a47ec927ed8113c1dfc3ec5f818157322ea6"
+    },
+    {
+      "arquivo": "votos_2022_SP.parquet",
+      "linhas": 2185905,
+      "bytes": 7849469,
+      "sha256": "91b2fe0bc1e8cb65e667d8378a67f7ecca2f1eb93dc0fb0b1105b77d3492e6f2"
+    },
+    {
+      "arquivo": "apuracao_2022_SP.parquet",
+      "linhas": 4515,
+      "bytes": 88602,
+      "sha256": "1d35a6739053eb5e35921b8c97229be41cb3e6847c84fc8b4dac117a9edbc5f1"
+    },
+    {
+      "arquivo": "votos_2022_TO.parquet",
+      "linhas": 62967,
+      "bytes": 219311,
+      "sha256": "067e5e859a9fbbb4af8e199982a3b097f54c0a407f4c2aa091fb097b2b1785c1"
+    },
+    {
+      "arquivo": "apuracao_2022_TO.parquet",
+      "linhas": 834,
+      "bytes": 16960,
+      "sha256": "6036c9f7c14fecb0073551c1430b8e89fc5e6843540b438ccd8f51de6cf251e3"
+    },
+    {
+      "arquivo": "votos_2022_ZZ.parquet",
+      "linhas": 2353,
+      "bytes": 14100,
+      "sha256": "96fa3dd278d7ca7d1359661a94b1d4689b541a832638854e7dc9e6af3677e3c0"
+    },
+    {
+      "arquivo": "apuracao_2022_ZZ.parquet",
+      "linhas": 362,
+      "bytes": 10063,
+      "sha256": "430f9fbf003f1476a93d64fc80767dddc598c90c268355f9d20484ea8c640f21"
+    },
+    {
+      "arquivo": "votos_uf_2022.parquet",
+      "linhas": 26614,
+      "bytes": 379845,
+      "sha256": "c770ab9921e4a4420e11e1d988e853a15417e202a88b44134db585241334fb62"
+    },
+    {
+      "arquivo": "apuracao_uf_2022.parquet",
+      "linhas": 177,
+      "bytes": 6070,
+      "sha256": "718b5920a9a292c47978867afcf1460f5faa369b3aa2137849151a36dedaae47"
+    }
+  ],
+  "status_publicacao": "PUBLICADO_VERIFICADO"
 }
