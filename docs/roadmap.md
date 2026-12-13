@@ -41,3 +41,8 @@ Aprovação é evidência verificável, não mera existência de código. Estado
 - [x] Implementar inventário de leiautes históricos e auditoria espacial de locais públicos RJ.
 - [x] Incorporar referências estaduais CEPERJ/ISP e conector CKAN RJ, comparação de códigos/hierarquia IPP atual x Censo 2022 e painel de qualidade.
 - [ ] Confirmar resultados das novas execuções, resolver diferenças identificadas e validar conteúdo dos recursos estaduais selecionados.
+
+## Mart de validação e arquitetura
+- [x] Implementar dimensões por pleito, ponte candidatura/partido, fatos de controle e agregados de qualidade.
+- [ ] Confirmar execução em todos os anos, validar artefatos e corrigir divergências observadas.
+- [ ] Integrar resultados aprovados aos painéis de qualidade e ampliar controles de perfil, locais e histórico.

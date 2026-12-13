@@ -49,6 +49,10 @@ def quality(path,rule,public):
     ref=f.relative_to(public).as_posix()
     if f.suffix!=".json":return "CONSULTAR_RELATORIO",ref
     m=json.loads(f.read_text(encoding="utf-8"))
+    if isinstance(m,list):
+        matches=[x for x in m if isinstance(x,dict) and x.get("arquivo")==path.name]
+        return ("INVENTARIADO_COM_HASH" if len(matches)==1 and matches[0].get("sha256") else "CONSULTAR_MANIFESTO_LISTA"),ref
+    if not isinstance(m,dict):return "FORMATO_MANIFESTO_NAO_SUPORTADO",ref
     if s.startswith("national_detail/"):
         c=m.get("componentes",{}).get(component,{})
         return ("PARCIAL" if c.get("pendentes") else "COBERTURA_COMPONENTE_REGISTRADA" if c.get("ufs") else "SEM_STATUS"),ref

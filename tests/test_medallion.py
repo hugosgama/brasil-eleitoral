@@ -1,6 +1,6 @@
 import tempfile,unittest
 from pathlib import Path
-from build_medallion import classify,build
+from build_medallion import classify,build,quality
 class MedallionTests(unittest.TestCase):
     def test_source_semantics(self):
         self.assertEqual(classify("explorer_detail/2024/RJ/votos_secao_brutos/zona_10.parquet")["layer"],"silver")
@@ -20,3 +20,10 @@ class MedallionTests(unittest.TestCase):
             self.assertTrue(link.is_symlink());self.assertEqual(link.resolve(),p.resolve())
             self.assertEqual(m["arquivos_publicados"],1)
             self.assertTrue(p.exists())
+
+    def test_manifest_list(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root=Path(temp);(root/'maps').mkdir()
+            (root/'maps/manifest.json').write_text('[{"arquivo":"RJ_Municipios_2022.geojson","sha256":"abc"}]')
+            p=Path('maps/RJ_Municipios_2022.geojson')
+            self.assertEqual(quality(p,classify(p),root)[0],'INVENTARIADO_COM_HASH')

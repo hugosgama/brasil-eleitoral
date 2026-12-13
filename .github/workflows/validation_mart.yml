@@ -1,0 +1,31 @@
+name: Data mart de validacao eleitoral
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['build_validation_mart.py','tests/test_validation_mart.py','national_coverage.py','.github/workflows/validation_mart.yml']
+permissions:
+  contents: read
+jobs:
+  mart:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        ano: [2018, 2020, 2022, 2024, 2026]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install 'duckdb>=1.2,<2' 'pandas>=2.2,<3'
+      - run: python -m unittest discover -s tests -p test_validation_mart.py -v
+      - run: python build_validation_mart.py --ano ${{ matrix.ano }} --out validation_mart/${{ matrix.ano }} --strict
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: validation-mart-${{ matrix.ano }}
+          path: validation_mart/
+          retention-days: 30

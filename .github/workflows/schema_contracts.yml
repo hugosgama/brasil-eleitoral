@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['audit_schema_contracts.py','audit_source_schemas.py','tests/test_schema_contracts.py','.github/workflows/schema_contracts.yml']
+    paths: ['national_coverage.py','audit_schema_contracts.py','audit_source_schemas.py','tests/test_schema_contracts.py','.github/workflows/schema_contracts.yml']
 permissions:
   contents: read
 jobs:

@@ -57,3 +57,7 @@ Chave Z = ano, eleicao, turno, cargo_id, uf, codigo_tse, zona. Chave S = Z + sec
 Seção usa chave composta município/zona/seção, dentro de UF/ano. Número da seção isolado não é identidade nacional. Votável inclui categorias especiais, não apenas candidato. Votos brutos não são votos válidos. `nao_instaladas` representa eleitores de seções não instaladas, não quantidade de seções. Total de votos não equivale sempre a pessoas; não somar cargos ou turnos para estimar eleitorado.
 
 Percentual de cobertura: recortes aprovados / aplicáveis; percentual de controles: componentes aprovados / componentes esperados. Não equivale à porcentagem de votos corretos. Para catálogo governamental, ver [contratos GovBR](govbr.md).
+
+## Mart de validação
+
+Ver [contratos do mart de validação](mart_validacao.md): dimensões por pleito, ponte candidatura/partido, fatos de cobertura, execução, conciliação por seção/zona e integridade cadastral; agregados por município e UF.

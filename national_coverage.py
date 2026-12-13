@@ -2,8 +2,6 @@
 import json
 from pathlib import Path
 import pandas as pd
-import streamlit as st
-from dashboard_analytics import read_parquet
 GROUPS={
  'Norte':'AC AM AP PA RO RR TO'.split(),
  'Nordeste':'AL BA CE MA PB PE PI RN SE'.split(),
@@ -35,6 +33,7 @@ def coverage(data,year=None,region='Todos',uf='Todos'):
     return pd.DataFrame(rows)
 def national_parts(data,year,region):
     """Do not treat a subset of UFs as a national or regional total."""
+    from dashboard_analytics import read_parquet
     empty=pd.DataFrame()
     root=data/'national_detail'/str(year);mf=root/'manifest.json'
     wanted=expected_ufs(year,region)
@@ -50,6 +49,7 @@ def national_parts(data,year,region):
     if d.empty:return empty,empty,empty
     return d,load_complete('votos'),load_complete('partidos')
 def render_coverage(data,csv_table,year=None,region='Todos',uf='Todos',key='national'):
+    import streamlit as st
     q=coverage(data,year,region,uf)
     if q.empty:return
     st.markdown('**Cobertura do detalhamento eleitoral por UF**')
