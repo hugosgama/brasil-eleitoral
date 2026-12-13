@@ -14,7 +14,7 @@ jobs:
       fail-fast: false
       max-parallel: 4
       matrix:
-        case: ['2018 AM', '2018 PE', '2018 MT', '2020 BA', '2020 SP', '2022 AM', '2022 PE', '2024 GO', '2024 MA', '2024 PA', '2024 PI', '2024 SE', '2026 AP']
+        case: ['2018 AM', '2018 MT', '2020 SP', '2024 SE']
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -25,7 +25,7 @@ jobs:
         run: |
           set -- ${{ matrix.case }}
           echo "ANO=$1" >> "$GITHUB_ENV"; echo "UF=$2" >> "$GITHUB_ENV"
-          python diagnose_detail_keys.py --ano "$1" --uf "$2" --out "diag/$1/$2"
+          mkdir -p "diag/$1/$2"; ANO=$1 UF=$2 EXPLICAR=1 python diagnose_detail_keys.py | tee "diag/$1/$2/explicacao.txt"
       - uses: actions/upload-artifact@v4
         with:
           name: diag-${{ env.ANO }}-${{ env.UF }}

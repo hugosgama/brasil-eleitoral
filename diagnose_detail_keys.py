@@ -85,10 +85,53 @@ def run(year, uf, detail, out):
     print(json.dumps(report, ensure_ascii=False)[:4000], flush=True)
 
 
-if __name__ == '__main__':
+if __name__ == '__main__' and not __import__('os').environ.get('EXPLICAR'):
     a = argparse.ArgumentParser()
     a.add_argument('--ano', type=int, required=True)
     a.add_argument('--uf', required=True)
     a.add_argument('--out', type=Path, required=True)
     x = a.parse_args()
     run(x.ano, x.uf, ROOT / 'public_data/explorer_detail' / str(x.ano) / x.uf, x.out)
+
+
+def explain(year, uf, detail):
+    """Resumo compacto no log: cabeçalhos, decomposição partidária e seções sem par."""
+    sources = {}
+    keys = pd.concat([pd.read_csv(f, dtype=str) for f in detail.glob('diagnostico_*zona.csv')] +
+                     [pd.read_csv(f, dtype=str) for f in detail.glob('diagnostico_votos_secao_brutos.csv')], ignore_index=True)
+    keys = keys[['eleicao', 'turno', 'cargo_id', 'codigo_tse', 'zona']].drop_duplicates()
+    want = set(keys.cargo_id + '/' + keys.codigo_tse.str.lstrip('0') + '/' + keys.zona.str.lstrip('0'))
+    def rows(folder, name, by_zone=False):
+        raw = acquire(year, folder, name, sources)
+        r, h = scan(raw, uf, keys, by_zone)
+        r = r[~r._membro.str.upper().str.contains('BRASIL')] if r._membro.str.upper().str.contains('BRASIL').any() and r._membro.nunique() > 1 else r
+        r = r[(r.CD_CARGO + '/' + r.CD_MUNICIPIO.str.lstrip('0') + '/' + r.NR_ZONA.str.lstrip('0')).isin(want)]
+        return r, h
+    q = lambda d: [c for c in d.columns if c.startswith('QT_')]
+    for label, folder in (('partido', 'votacao_partido_munzona'), ('detalhe', 'detalhe_votacao_munzona')):
+        r, h = rows(folder, f'{folder}_{year}')
+        print('CABECALHO', label, json.dumps(next(iter(h.values()), []), ensure_ascii=False), flush=True)
+        for c in q(r): r[c] = pd.to_numeric(r[c], errors='coerce')
+        if label == 'partido':
+            g = r.groupby(['NR_PARTIDO', 'SG_PARTIDO'])[q(r)].sum()
+            print('PARTIDOS', g[g.abs().sum(axis=1) > 0].to_csv(), flush=True)
+        else:
+            print('DETALHE_TOTAIS', r[q(r)].sum().to_json(), flush=True)
+    if (detail / 'diagnostico_votos_secao_brutos.csv').exists():
+        v, h = rows('votacao_secao', f'votacao_secao_{year}_{uf}', True)
+        print('CABECALHO secao_votos', json.dumps(next(iter(h.values()), []), ensure_ascii=False), flush=True)
+        s, h2 = rows('detalhe_votacao_secao', f'detalhe_votacao_secao_{year}', True)
+        print('CABECALHO secao_detalhe', json.dumps(next(iter(h2.values()), []), ensure_ascii=False), flush=True)
+        v['QT_VOTOS'] = pd.to_numeric(v.QT_VOTOS)
+        a = v.groupby(['CD_MUNICIPIO', 'NR_ZONA', 'NR_SECAO', 'CD_CARGO']).QT_VOTOS.sum().rename('votos_secao')
+        for c in q(s): s[c] = pd.to_numeric(s[c], errors='coerce')
+        b = s.set_index(['CD_MUNICIPIO', 'NR_ZONA', 'NR_SECAO', 'CD_CARGO'])[q(s)]
+        m = b.join(a, how='outer')
+        tot = [c for c in ('QT_VOTOS', 'QT_COMPARECIMENTO') if c in m]
+        print('SECOES_TOTAL', len(m), 'SEM_VOTOS', int(m.votos_secao.isna().sum()), flush=True)
+        print('SECOES_SUSPEITAS', m[m.votos_secao.isna() | (m.votos_secao != m.get('QT_VOTOS', m.votos_secao))].head(40).to_csv(), flush=True)
+        print('SECOES_COMPARECIMENTO_TOTAL', m[tot + ['votos_secao']].sum().to_json(), flush=True)
+
+
+if __name__ == '__main__' and __import__('os').environ.get('EXPLICAR'):
+    explain(int(__import__('os').environ['ANO']), __import__('os').environ['UF'], ROOT / 'public_data/explorer_detail' / __import__('os').environ['ANO'] / __import__('os').environ['UF'])

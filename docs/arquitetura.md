@@ -46,7 +46,7 @@ flowchart TD
 - O workflow nacional usa 25 lotes (cinco anos × cinco regiões). DF municipal é não aplicável. Publicação por UF, tentativas de push sem sobrescrever um recorte integralmente aprovado com um reprovado.
 - `public_data/national_detail/` contém cobertura e agregados por UF. A interface exige todas as UFs aplicáveis do recorte para cada componente usado como total regional/doméstico. O exterior não está incluído.
 - Parquet de seção grande é repartido por zona, com verificação de conservação de linhas e votos. Limite operacional de 90 MiB por arquivo; o GitHub não é um data lake.
-- A interface não baixa microdados durante a navegação. O Streamlit público usa snapshots; o SQLite em `app.py` é legado.
+- A interface não baixa microdados durante a navegação. O Streamlit público (`public_app.py`) usa snapshots; o SQLite Gold permanece apenas como etapa do pipeline que gera esses snapshots.
 
 ## Modelo e segurança
 

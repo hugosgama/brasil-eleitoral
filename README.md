@@ -25,7 +25,7 @@ O horizonte de pesquisa é 1889–2026, não uma série contínua conciliada. O 
 
 ## Como utilizar
 
-A entrada pública é `public_app.py`, não a aplicação legada `app.py`. Selecione Resultados eleitorais, ano, turno, região, UF, município, zona e seção. Escolha a eleição e o cargo; partido e candidatura restringem a votação, não o denominador oficial. As abas incluem perfil, Censo, território RJ e qualidade. A seção exibe votos brutos de urna quando aprovados; não presume validade jurídica individual. Componentes completos são exibidos independentemente dos demais; recortes não disponíveis ficam sinalizados.
+A entrada pública é `public_app.py`. Selecione Resultados eleitorais, ano, turno, região, UF, município, zona e seção. Escolha a eleição e o cargo; partido e candidatura restringem a votação, não o denominador oficial. As abas incluem perfil, Censo, território RJ e qualidade. A seção exibe votos brutos de urna quando aprovados; não presume validade jurídica individual. Componentes completos são exibidos independentemente dos demais; recortes não disponíveis ficam sinalizados.
 
 [Exemplo: RJ 2024, primeiro turno](https://brasil-eleitoral.streamlit.app/?pagina=resultados&ano=2024&uf=RJ&turno=1)
 
@@ -51,7 +51,7 @@ python build_explorer_detail.py --ano 2024 --uf RJ --out data/detail/2024/RJ
 python national_detail_batch.py --ano 2024 --regiao Sudeste --out data/national-work
 python catalog_govbr.py
 ```
-O lote nacional local escreve em `--out`; o workflow publica em `public_data/explorer_detail`. `python build_national_summary.py` lê as partições já publicadas. Não mover partições reprovadas para Gold manualmente. Para o legado SQLite, consultar a arquitetura e o deploy.
+O lote nacional local escreve em `--out`; o workflow publica em `public_data/explorer_detail`. `python build_national_summary.py` lê as partições já publicadas. Não mover partições reprovadas para Gold manualmente. O SQLite Gold é etapa interna do pipeline (`public_snapshot.py`).
 
 ## Camada visual
 

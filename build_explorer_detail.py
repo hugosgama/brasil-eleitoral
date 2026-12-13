@@ -122,6 +122,20 @@ def key_evidence(c,source,reference,keys,measure,out,component):
         FROM missing r LEFT JOIN a s ON {alt} AND r.eleicao<>s.eleicao"""
     diagnostics(c,query,out,component+"_chaves_origem")
 
+def classify_not_installed(c,keys):
+    """Seções sem comparecimento nem abstenção, em arquivos por seção que não trazem
+    QT_ELEITORES_SECOES_NAO_INSTALADAS, são classificadas como não instaladas somente
+    quando a soma de seus aptos é exatamente igual ao total oficial de não instaladas
+    da mesma chave na apuração por zona (tabela d). Sem igualdade exata, nada muda e o
+    controle continua reprovando. Retorna o número de linhas classificadas."""
+    cand=f"nao_instaladas IS NULL AND comparecimento=0 AND abstencoes=0 AND aptos>0"
+    c.execute(f"""CREATE OR REPLACE TEMP TABLE _ni AS
+        SELECT {keys} FROM (SELECT {keys},SUM(aptos) aptos_ni FROM sd WHERE {cand} GROUP BY ALL) s
+        JOIN d USING({keys}) WHERE d.nao_instaladas IS NOT NULL AND d.nao_instaladas=s.aptos_ni""")
+    match=' AND '.join(f'sd.{k}=_ni.{k}' for k in keys.split(','))
+    n=c.execute(f"SELECT COUNT(*) FROM sd WHERE {cand} AND EXISTS (SELECT 1 FROM _ni WHERE {match})").fetchone()[0]
+    if n:c.execute(f"UPDATE sd SET nao_instaladas=aptos WHERE {cand} AND EXISTS (SELECT 1 FROM _ni WHERE {match})")
+    return int(n)
 def run(year,uf,out):
     out.mkdir(parents=True,exist_ok=True)
     m=dict(ano=year,uf=uf,fontes={},componentes={},observacao='Votos válidos por zona e votos brutos por seção são medidas diferentes.')
@@ -218,10 +232,11 @@ def run(year,uf,out):
             measures=[v for k,v in mapping.items() if k.startswith('QT_')]
             agg(c,'ds','sd',K+['secao'],['municipio','cargo'],measures)
             export(c,'SELECT DISTINCT ano,eleicao,turno,uf,codigo_tse,municipio,zona,secao FROM sd WHERE secao>0 AND zona>0',out,'indice_secoes_apuracao.parquet')
+            conciliated=classify_not_installed(c,keys)
             bad=diagnostics(c,'SELECT *,aptos-comparecimento-abstencoes diferenca FROM sd WHERE secao<=0 OR zona<=0 OR aptos IS NULL OR comparecimento IS NULL OR abstencoes IS NULL OR aptos-comparecimento-abstencoes<>COALESCE(nao_instaladas,0)',out,'apuracao_secao')
-            if bad:return dict(status='DIVERGENTE',divergencias=bad)
+            if bad:return dict(status='DIVERGENTE',divergencias=bad,secoes_nao_instaladas_conciliadas=conciliated)
             export(c,'SELECT * FROM sd ORDER BY turno,eleicao,cargo_id,codigo_tse,zona,secao',out,'apuracao_secao.parquet')
-            return dict(status='OK_APURACAO_SECAO',linhas=n)
+            return dict(status='OK_APURACAO_SECAO',linhas=n,secoes_nao_instaladas_conciliadas=conciliated)
         stage('apuracao_secao',section_detail)
         def section_votes():
             n=0
