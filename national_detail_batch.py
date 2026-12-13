@@ -31,6 +31,7 @@ def batch(year,group,out,force=False):
                 path.unlink(missing_ok=True)
                 (ROOT/'data/downloads'/path.name).unlink(missing_ok=True)
                 del _SOURCE_CACHE[key]
+    # Report all processed recortes, including source discrepancies, for reproducibility.
     (out/'batch.json').write_text(json.dumps(dict(ano=year,regiao=group,ufs=expected(year,group))))
 if __name__=='__main__':
     p=argparse.ArgumentParser();p.add_argument('--ano',type=int,required=True);p.add_argument('--regiao',choices=GROUPS,required=True);p.add_argument('--out',type=Path,required=True);p.add_argument('--force',action='store_true')

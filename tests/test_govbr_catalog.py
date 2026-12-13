@@ -27,3 +27,11 @@ class GovbrTest(unittest.TestCase):
         self.assertEqual(r[0]['situacao'],'RECURSO_CATALOGADO_NAO_BAIXADO')
         with self.assertRaises(ValueError):
             resource_rows(dataset,{'recursos':[{'titulo':'CSV','link':'file:///etc/passwd'}]})
+
+    def test_quarantine_preserves_valid_siblings(self):
+        from catalog_govbr import resource_rows
+        q=[]
+        r=resource_rows({'id':'1','titulo':'Resultados'},{'recursos':[{'titulo':'A','link':'https://example.org/a.zip'},{'titulo':'B','link':'file:///x'}]},q)
+        self.assertEqual(len(r),1)
+        self.assertEqual(len(q),1)
+        self.assertEqual(q[0]['posicao'],1)

@@ -81,6 +81,6 @@ jobs:
           m=json.loads((pathlib.Path(os.environ['RUNNER_TEMP'])/'govbr/manifest.json').read_text())
           if m['status']!='CATALOGO_API_ATUALIZADO':
               raise SystemExit(m['status']+': '+m.get('motivo','paginação limitada'))
-          if m.get('detalhes_com_erro') or m.get('detalhes_elegiveis',0)>m.get('detalhes_consultados',0):
+          if m.get('detalhes_com_erro') or m.get('recursos_quarentena') or m.get('detalhes_elegiveis',0)>m.get('detalhes_consultados',0):
               raise SystemExit('Metadados de recursos parciais; consultar manifesto')
           PY

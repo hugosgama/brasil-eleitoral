@@ -7,7 +7,7 @@ on:
         default: false
   push:
     branches: [main]
-    paths: [national_detail_batch.py, .github/workflows/national_detail.yml]
+    paths: [national_detail_batch.py, build_national_summary.py, .github/workflows/national_detail.yml]
 permissions:
   contents: write
 concurrency:

@@ -57,18 +57,43 @@ def cached_acquire(year,folder,name,sources):
     raw,meta=_SOURCE_CACHE[key]
     sources[name]=dict(meta)
     return raw
-def export_sections(c,query,out):
-    # Partition by zone batches to keep individual Git objects below the 100 MB limit.
+def export_sections(c,query,out,limit=90*1024**2):
+    """Avoid binding a WHERE parameter before the COPY destination (DuckDB binder bug).
+    Materialize once, partition by zone in a single scan, verify exact row conservation."""
     f=out/'votos_secao_brutos.parquet'
     c.execute('COPY ('+query+') TO ? (FORMAT PARQUET,COMPRESSION ZSTD,ROW_GROUP_SIZE 50000)',[str(f)])
-    if f.stat().st_size<90*1024**2:return
+    if f.stat().st_size<limit:return
     f.unlink()
     folder=out/'votos_secao_brutos';folder.mkdir()
-    zones=[r[0] for r in c.execute('SELECT DISTINCT zona FROM sv ORDER BY zona').fetchall()]
-    for z in zones:
-        path=folder/f'zona_{z}.parquet'
-        c.execute('COPY (SELECT * FROM ('+query+') q WHERE zona=?) TO ? (FORMAT PARQUET,COMPRESSION ZSTD,ROW_GROUP_SIZE 50000)',[z,str(path)])
-        if path.stat().st_size>=90*1024**2:raise ValueError(f'Zona {z} excede limite de arquivo')
+    tmp=out/'_section_partition_tmp'
+    try:
+        # PARTITION_BY creates directories zona=N; one scan instead of N full scans.
+        c.execute('COPY ('+query+') TO ? (FORMAT PARQUET,COMPRESSION ZSTD,ROW_GROUP_SIZE 50000,PARTITION_BY (zona))',[str(tmp)])
+        for d in sorted(tmp.glob('zona=*')):
+            z=int(d.name.split('=',1)[1])
+            files=list(d.glob('*.parquet'))
+            if not files:raise ValueError(f'Partição vazia: {z}')
+            path=folder/f'zona_{z}.parquet'
+            # Read with hive partitioning to restore the zone field omitted by COPY.
+            c.execute('COPY (SELECT * FROM read_parquet(?,hive_partitioning=true)) TO '+sql_literal(str(path))+' (FORMAT PARQUET,COMPRESSION ZSTD)',[[str(x) for x in files]])
+            if path.stat().st_size>=90*1024**2:raise ValueError(f'Zona {z} excede limite de arquivo')
+        paths=sorted(str(x) for x in folder.glob('zona_*.parquet'))
+        if not paths:raise ValueError('Nenhuma partição de seção')
+        expected=c.execute('SELECT COUNT(*),SUM(votos) FROM sv').fetchone()
+        actual=c.execute('SELECT COUNT(*),SUM(votos) FROM read_parquet(?)',[paths]).fetchone()
+        if actual!=expected:raise ValueError(f'Conservação de seções: {actual} != {expected}')
+    except Exception:
+        shutil.rmtree(folder,ignore_errors=True);raise
+    finally:shutil.rmtree(tmp,ignore_errors=True)
+def sql_literal(value):
+    return "'"+str(value).replace("'","''")+"'"
+def diagnostics(c,query,out,name):
+    """Preserve exact source keys and compared measures; do not adjust the reference."""
+    d=c.execute(query).df()
+    if not d.empty:
+        d.to_csv(out/('diagnostico_'+name+'.csv'),index=False)
+        print('DIVERGENCIAS',name,d.head(20).to_json(orient='records'),flush=True)
+    return len(d)
 def run(year,uf,out):
     out.mkdir(parents=True,exist_ok=True)
     m=dict(ano=year,uf=uf,fontes={},componentes={},observacao='Votos válidos por zona e votos brutos por seção são medidas diferentes.')
@@ -97,8 +122,10 @@ def run(year,uf,out):
         def candidates():
             n=load(c,get('votacao_candidato_munzona'),year,uf,'vz',common|VOTES)
             agg(c,'vz','v',K+['candidato_id'],['municipio','cargo','candidato','partido'],['votos'])
-            bad=c.execute(f"""WITH a AS (SELECT {keys},SUM(votos) n,COUNT(*) FILTER(WHERE votos IS NULL OR candidato_id<=0) invalid FROM v GROUP BY ALL)
-              SELECT COUNT(*) FROM a FULL JOIN d USING({keys}) WHERE d.nominais_validos IS NULL OR COALESCE(a.invalid,0)>0 OR COALESCE(a.n,0)<>d.nominais_validos""").fetchone()[0]
+            bad=diagnostics(c,f"""WITH a AS (SELECT {keys},SUM(votos) n,COUNT(*) FILTER(WHERE votos IS NULL OR candidato_id<=0) invalid FROM v GROUP BY ALL)
+              SELECT {keys},a.n votos_candidatos,d.nominais_validos nominal_oficial,
+              a.n-d.nominais_validos diferenca,a.invalid registros_invalidos,d.municipio,d.cargo
+              FROM a FULL JOIN d USING({keys}) WHERE d.nominais_validos IS NULL OR COALESCE(a.invalid,0)>0 OR COALESCE(a.n,0)<>d.nominais_validos""",out,'candidatos_zona')
             if bad:return dict(status='DIVERGENTE',divergencias=bad)
             export(c,'SELECT * FROM v ORDER BY turno,eleicao,cargo_id,codigo_tse,zona',out,'candidatos_zona.parquet')
             return dict(status='OK_NOMINAIS_VALIDOS',linhas=n)
@@ -108,9 +135,12 @@ def run(year,uf,out):
             n=load(c,get('votacao_partido_munzona'),year,uf,'pz',mapping,optional=('QT_TOTAL_VOTOS_LEG_VALIDOS','QT_VOTOS_LEGENDA_VALIDOS','QT_VOTOS_NOM_CONVR_LEG_VALIDOS'))
             c.execute('UPDATE pz SET legenda_validos=legenda_direta+convertidos WHERE legenda_validos<0 AND legenda_direta>=0 AND convertidos>=0')
             agg(c,'pz','party',K+['numero_partido'],['municipio','cargo','partido'],['nominais_validos','legenda_validos'])
-            bad=c.execute(f"""WITH a AS (SELECT {keys},SUM(nominais_validos) n,SUM(legenda_validos) l,COUNT(*) FILTER(WHERE nominais_validos IS NULL OR legenda_validos IS NULL) invalid FROM party WHERE cargo_id IN (6,7,8,13) GROUP BY ALL),
+            bad=diagnostics(c,f"""WITH a AS (SELECT {keys},SUM(nominais_validos) n,SUM(legenda_validos) l,COUNT(*) FILTER(WHERE nominais_validos IS NULL OR legenda_validos IS NULL) invalid FROM party WHERE cargo_id IN (6,7,8,13) GROUP BY ALL),
               b AS (SELECT * FROM d WHERE cargo_id IN (6,7,8,13))
-              SELECT COUNT(*) FROM a FULL JOIN b USING({keys}) WHERE b.ano IS NULL OR b.nominais_validos IS NULL OR b.legenda_validos IS NULL OR COALESCE(a.invalid,0)>0 OR COALESCE(a.n,0)<>b.nominais_validos OR COALESCE(a.l,0)<>b.legenda_validos""").fetchone()[0]
+              SELECT {keys},a.n nominais_partidos,b.nominais_validos nominal_oficial,a.n-b.nominais_validos diferenca_nominal,
+              a.l legenda_partidos,b.legenda_validos legenda_oficial,a.l-b.legenda_validos diferenca_legenda,
+              a.invalid registros_invalidos,b.municipio,b.cargo
+              FROM a FULL JOIN b USING({keys}) WHERE b.ano IS NULL OR b.nominais_validos IS NULL OR b.legenda_validos IS NULL OR COALESCE(a.invalid,0)>0 OR COALESCE(a.n,0)<>b.nominais_validos OR COALESCE(a.l,0)<>b.legenda_validos""",out,'partidos_zona')
             if bad:return dict(status='DIVERGENTE',divergencias=bad)
             export(c,'SELECT * FROM party WHERE cargo_id IN (6,7,8,13)',out,'partidos_zona.parquet')
             return dict(status='OK_PARTIDOS',linhas=n)
@@ -122,7 +152,7 @@ def run(year,uf,out):
             measures=[v for k,v in mapping.items() if k.startswith('QT_')]
             agg(c,'ds','sd',K+['secao'],['municipio','cargo'],measures)
             export(c,'SELECT DISTINCT ano,eleicao,turno,uf,codigo_tse,municipio,zona,secao FROM sd WHERE secao>0 AND zona>0',out,'indice_secoes_apuracao.parquet')
-            bad=c.execute('SELECT COUNT(*) FROM sd WHERE secao<=0 OR zona<=0 OR aptos IS NULL OR comparecimento IS NULL OR abstencoes IS NULL OR aptos<>comparecimento+abstencoes').fetchone()[0]
+            bad=diagnostics(c,'SELECT *,aptos-comparecimento-abstencoes diferenca FROM sd WHERE secao<=0 OR zona<=0 OR aptos IS NULL OR comparecimento IS NULL OR abstencoes IS NULL OR aptos<>comparecimento+abstencoes',out,'apuracao_secao')
             if bad:return dict(status='DIVERGENTE',divergencias=bad)
             export(c,'SELECT * FROM sd ORDER BY turno,eleicao,cargo_id,codigo_tse,zona,secao',out,'apuracao_secao.parquet')
             return dict(status='OK_APURACAO_SECAO',linhas=n)
@@ -135,8 +165,9 @@ def run(year,uf,out):
             dup=c.execute(f'SELECT COUNT(*) FROM (SELECT {keys},secao,numero,COUNT(*) n FROM sv GROUP BY ALL HAVING n>1)').fetchone()[0]
             if bad or dup:raise ValueError(f'Seções inválidas={bad}, duplicadas={dup}')
             export(c,'SELECT DISTINCT ano,eleicao,turno,uf,codigo_tse,municipio,zona,secao FROM sv',out,'indice_secoes.parquet')
-            bad=c.execute(f"""WITH a AS (SELECT {keys},SUM(votos) n FROM sv GROUP BY ALL)
-              SELECT COUNT(*) FROM a FULL JOIN d USING({keys}) WHERE a.n IS NULL OR d.total IS NULL OR a.n<>d.total""").fetchone()[0]
+            bad=diagnostics(c,f"""WITH a AS (SELECT {keys},SUM(votos) n FROM sv GROUP BY ALL)
+              SELECT {keys},a.n votos_secao,d.total total_oficial,a.n-d.total diferenca,d.municipio,d.cargo
+              FROM a FULL JOIN d USING({keys}) WHERE a.n IS NULL OR d.total IS NULL OR a.n<>d.total""",out,'votos_secao_brutos')
             if bad:return dict(status='DIVERGENTE',divergencias=bad)
             # Join on official candidate identity, only unambiguous party mappings.
             reg=ROOT/'public_data/tse/candidaturas';paths=[str(x) for x in reg.glob(f'cadastro_{year}_*.parquet') if x.stem.split('_')[-1] in (uf,'BR','ZZ')]
