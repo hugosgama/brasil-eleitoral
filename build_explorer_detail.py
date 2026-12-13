@@ -8,13 +8,27 @@ import pipeline as p
 ROOT=Path(__file__).resolve().parent
 K=['ano','eleicao','turno','cargo_id','uf','codigo_tse','zona']
 TEXT={'uf','municipio','cargo','candidato','partido','nome_votavel'}
-def load(c,path,year,uf,table,mapping,optional=(),single=False,append=False):
+def regional_members(path,year,uf):
+    """An alternative to BRASIL, never an addition to the consolidated mirror."""
+    with zipfile.ZipFile(path) as z:
+        names=[x for x in z.namelist() if x.lower().endswith('.csv') and not Path(x).name.lower().startswith('leiame')]
+    suffix=lambda x:Path(x).stem.split('_')[-1].upper()
+    if sum(suffix(x)=='BRASIL' for x in names)!=1:return []
+    regional=[x for x in names if suffix(x)==uf]
+    br=[x for x in names if suffix(x)=='BR']
+    if len(regional)!=1 or len(br)>1:return []
+    if year%4==2 and len(br)!=1:return []
+    return regional+(br if year%4==2 else [])
+def load(c,path,year,uf,table,mapping,optional=(),single=False,append=False,members=None):
     n=0
     aliases={'QT_TOTAL_VOTOS_NULOS':['QT_VOTOS_NULOS'],'QT_TOTAL_VOTOS_LEG_VALIDOS':['QT_VOTOS_LEGENDA_VALIDOS']}
     with zipfile.ZipFile(path) as z:
         names=[x for x in z.namelist() if x.lower().endswith('.csv')] if single else files(z,year)
         if not names or (single and len(names)!=1):raise ValueError('ZIP ambíguo')
         if not single and len(names)>1:names=[x for x in names if Path(x).stem.split('_')[-1].upper() in (uf,'BR')]
+        if members is not None:
+            if single or not members or not set(members).issubset(z.namelist()):raise ValueError('Membros alternativos inválidos')
+            names=members
         cols=set(mapping)|{a for k,v in aliases.items() if k in mapping for a in v}
         for name in names:
             with z.open(name) as f:
@@ -119,40 +133,73 @@ def run(year,uf,out):
             export(c,'SELECT * FROM d ORDER BY turno,eleicao,cargo_id,codigo_tse,zona',out,'apuracao_zona.parquet')
             return dict(status='OK_APURACAO',linhas=n)
         stage('apuracao_zona',zone_detail)
+        def mirror_retry(raw,component,build):
+            # Prefer the consolidated source, test the independently packaged UF/BR
+            # only when available and never combine the two representations.
+            n,bad=build(None)
+            meta=dict(linhas=n,divergencias=bad,representacao='PADRAO')
+            if bad:
+                members=regional_members(raw,year,uf)
+                if members:
+                    diag=out/f'diagnostico_{component}.csv'
+                    original=out/f'diagnostico_{component}_espelho.csv'
+                    if diag.exists():shutil.copy2(diag,original)
+                    try:
+                        n2,bad2=build(members)
+                        meta['alternativa']={'membros':members,'linhas':n2,'divergencias':bad2}
+                        if not bad2:
+                            diag.unlink(missing_ok=True)
+                            return dict(linhas=n2,divergencias=0,representacao='UF_BR_ALTERNATIVA',divergencias_espelho=bad,membros=members)
+                        # No partial merge or substitute with a failed alternate.
+                        n,bad=build(None)
+                    except Exception as e:
+                        meta['erro_alternativa']=str(e)
+                        n,bad=build(None)
+            return meta
         def candidates():
-            n=load(c,get('votacao_candidato_munzona'),year,uf,'vz',common|VOTES)
-            agg(c,'vz','v',K+['candidato_id'],['municipio','cargo','candidato','partido'],['votos'])
-            bad=diagnostics(c,f"""WITH a AS (SELECT {keys},SUM(votos) n,COUNT(*) FILTER(WHERE votos IS NULL OR candidato_id<=0) invalid FROM v GROUP BY ALL)
-              SELECT {keys},a.n votos_candidatos,d.nominais_validos nominal_oficial,
-              a.n-d.nominais_validos diferenca,a.invalid registros_invalidos,d.municipio,d.cargo
-              FROM a FULL JOIN d USING({keys}) WHERE d.nominais_validos IS NULL OR COALESCE(a.invalid,0)>0 OR COALESCE(a.n,0)<>d.nominais_validos""",out,'candidatos_zona')
-            if bad:return dict(status='DIVERGENTE',divergencias=bad)
+            raw=get('votacao_candidato_munzona')
+            def build(members):
+                for t in ('vz','v'):c.execute('DROP TABLE IF EXISTS '+t)
+                n=load(c,raw,year,uf,'vz',common|VOTES,members=members)
+                agg(c,'vz','v',K+['candidato_id'],['municipio','cargo','candidato','partido'],['votos'])
+                bad=diagnostics(c,f"""WITH a AS (SELECT {keys},SUM(votos) n,COUNT(*) FILTER(WHERE votos IS NULL OR candidato_id<=0) invalid FROM v GROUP BY ALL)
+                  SELECT {keys},a.n votos_candidatos,d.nominais_validos nominal_oficial,
+                  a.n-d.nominais_validos diferenca,a.invalid registros_invalidos,d.municipio,d.cargo
+                  FROM a FULL JOIN d USING({keys}) WHERE d.nominais_validos IS NULL OR COALESCE(a.invalid,0)>0 OR COALESCE(a.n,0)<>d.nominais_validos""",out,'candidatos_zona')
+                return n,bad
+            meta=mirror_retry(raw,'candidatos_zona',build)
+            if meta['divergencias']:return dict(status='DIVERGENTE',**meta)
             export(c,'SELECT * FROM v ORDER BY turno,eleicao,cargo_id,codigo_tse,zona',out,'candidatos_zona.parquet')
-            return dict(status='OK_NOMINAIS_VALIDOS',linhas=n)
+            return dict(status='OK_NOMINAIS_VALIDOS',**meta)
         stage('candidatos_zona',candidates)
         def parties():
+            raw=get('votacao_partido_munzona')
             mapping=common|{'NR_PARTIDO':'numero_partido','SG_PARTIDO':'partido','QT_VOTOS_NOMINAIS_VALIDOS':'nominais_validos','QT_TOTAL_VOTOS_LEG_VALIDOS':'legenda_validos','QT_VOTOS_LEGENDA_VALIDOS':'legenda_direta','QT_VOTOS_NOM_CONVR_LEG_VALIDOS':'convertidos'}
-            n=load(c,get('votacao_partido_munzona'),year,uf,'pz',mapping,optional=('QT_TOTAL_VOTOS_LEG_VALIDOS','QT_VOTOS_LEGENDA_VALIDOS','QT_VOTOS_NOM_CONVR_LEG_VALIDOS'))
-            c.execute('UPDATE pz SET legenda_validos=legenda_direta+convertidos WHERE legenda_validos<0 AND legenda_direta>=0 AND convertidos>=0')
-            agg(c,'pz','party',K+['numero_partido'],['municipio','cargo','partido'],['nominais_validos','legenda_validos'])
-            bad=diagnostics(c,f"""WITH a AS (SELECT {keys},SUM(nominais_validos) n,SUM(legenda_validos) l,COUNT(*) FILTER(WHERE nominais_validos IS NULL OR legenda_validos IS NULL) invalid FROM party WHERE cargo_id IN (6,7,8,13) GROUP BY ALL),
-              b AS (SELECT * FROM d WHERE cargo_id IN (6,7,8,13))
-              SELECT {keys},a.n nominais_partidos,b.nominais_validos nominal_oficial,a.n-b.nominais_validos diferenca_nominal,
-              a.l legenda_partidos,b.legenda_validos legenda_oficial,a.l-b.legenda_validos diferenca_legenda,
-              a.invalid registros_invalidos,b.municipio,b.cargo
-              FROM a FULL JOIN b USING({keys}) WHERE b.ano IS NULL OR b.nominais_validos IS NULL OR b.legenda_validos IS NULL OR COALESCE(a.invalid,0)>0 OR COALESCE(a.n,0)<>b.nominais_validos OR COALESCE(a.l,0)<>b.legenda_validos""",out,'partidos_zona')
-            if bad:return dict(status='DIVERGENTE',divergencias=bad)
+            def build(members):
+                for t in ('pz','party'):c.execute('DROP TABLE IF EXISTS '+t)
+                n=load(c,raw,year,uf,'pz',mapping,optional=('QT_TOTAL_VOTOS_LEG_VALIDOS','QT_VOTOS_LEGENDA_VALIDOS','QT_VOTOS_NOM_CONVR_LEG_VALIDOS'),members=members)
+                c.execute('UPDATE pz SET legenda_validos=legenda_direta+convertidos WHERE legenda_validos<0 AND legenda_direta>=0 AND convertidos>=0')
+                agg(c,'pz','party',K+['numero_partido'],['municipio','cargo','partido'],['nominais_validos','legenda_validos'])
+                bad=diagnostics(c,f"""WITH a AS (SELECT {keys},SUM(nominais_validos) n,SUM(legenda_validos) l,COUNT(*) FILTER(WHERE nominais_validos IS NULL OR legenda_validos IS NULL) invalid FROM party WHERE cargo_id IN (6,7,8,13) GROUP BY ALL),
+                  b AS (SELECT * FROM d WHERE cargo_id IN (6,7,8,13))
+                  SELECT {keys},a.n nominais_partidos,b.nominais_validos nominal_oficial,a.n-b.nominais_validos diferenca_nominal,
+                  a.l legenda_partidos,b.legenda_validos legenda_oficial,a.l-b.legenda_validos diferenca_legenda,
+                  a.invalid registros_invalidos,b.municipio,b.cargo
+                  FROM a FULL JOIN b USING({keys}) WHERE b.ano IS NULL OR b.nominais_validos IS NULL OR b.legenda_validos IS NULL OR COALESCE(a.invalid,0)>0 OR COALESCE(a.n,0)<>b.nominais_validos OR COALESCE(a.l,0)<>b.legenda_validos""",out,'partidos_zona')
+                return n,bad
+            meta=mirror_retry(raw,'partidos_zona',build)
+            if meta['divergencias']:return dict(status='DIVERGENTE',**meta)
             export(c,'SELECT * FROM party WHERE cargo_id IN (6,7,8,13)',out,'partidos_zona.parquet')
-            return dict(status='OK_PARTIDOS',linhas=n)
+            return dict(status='OK_PARTIDOS',**meta)
         stage('partidos_zona',parties)
         def section_detail():
-            mapping=common|{'NR_SECAO':'secao','QT_APTOS':'aptos','QT_COMPARECIMENTO':'comparecimento','QT_ABSTENCOES':'abstencoes','QT_VOTOS_BRANCOS':'brancos','QT_VOTOS_NULOS':'nulos_brutos','QT_VOTOS_NOMINAIS':'nominais_brutos','QT_VOTOS_LEGENDA':'legenda_bruta','QT_VOTOS_NOMINAIS_VALIDOS':'nominais_validos','QT_TOTAL_VOTOS_LEG_VALIDOS':'legenda_validos','QT_TOTAL_VOTOS_NULOS':'nulos'}
+            mapping=common|{'NR_SECAO':'secao','QT_APTOS':'aptos','QT_COMPARECIMENTO':'comparecimento','QT_ABSTENCOES':'abstencoes','QT_VOTOS_BRANCOS':'brancos','QT_VOTOS_NULOS':'nulos_brutos','QT_VOTOS_NOMINAIS':'nominais_brutos','QT_VOTOS_LEGENDA':'legenda_bruta','QT_VOTOS_NOMINAIS_VALIDOS':'nominais_validos','QT_TOTAL_VOTOS_LEG_VALIDOS':'legenda_validos','QT_TOTAL_VOTOS_NULOS':'nulos','QT_ELEITORES_SECOES_NAO_INSTALADAS':'nao_instaladas'}
             optional=tuple(k for k in mapping if k.startswith('QT_') and k not in ('QT_APTOS','QT_COMPARECIMENTO','QT_ABSTENCOES'))
             n=load(c,get('detalhe_votacao_secao'),year,uf,'ds',mapping,optional=optional)
             measures=[v for k,v in mapping.items() if k.startswith('QT_')]
             agg(c,'ds','sd',K+['secao'],['municipio','cargo'],measures)
             export(c,'SELECT DISTINCT ano,eleicao,turno,uf,codigo_tse,municipio,zona,secao FROM sd WHERE secao>0 AND zona>0',out,'indice_secoes_apuracao.parquet')
-            bad=diagnostics(c,'SELECT *,aptos-comparecimento-abstencoes diferenca FROM sd WHERE secao<=0 OR zona<=0 OR aptos IS NULL OR comparecimento IS NULL OR abstencoes IS NULL OR aptos<>comparecimento+abstencoes',out,'apuracao_secao')
+            bad=diagnostics(c,'SELECT *,aptos-comparecimento-abstencoes diferenca FROM sd WHERE secao<=0 OR zona<=0 OR aptos IS NULL OR comparecimento IS NULL OR abstencoes IS NULL OR aptos-comparecimento-abstencoes<>COALESCE(nao_instaladas,0)',out,'apuracao_secao')
             if bad:return dict(status='DIVERGENTE',divergencias=bad)
             export(c,'SELECT * FROM sd ORDER BY turno,eleicao,cargo_id,codigo_tse,zona,secao',out,'apuracao_secao.parquet')
             return dict(status='OK_APURACAO_SECAO',linhas=n)

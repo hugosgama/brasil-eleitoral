@@ -15,3 +15,15 @@ class ExplorerDetailTest(unittest.TestCase):
             root=Path(tmp)
             self.assertEqual(diagnostics(c,'SELECT 1 zona, 7 observado, 8 referencia',root,'teste'),1)
             self.assertTrue((root/'diagnostico_teste.csv').exists())
+
+    def test_regional_mirror_is_not_combined(self):
+        import zipfile
+        from build_explorer_detail import regional_members
+        with tempfile.TemporaryDirectory() as tmp:
+            p=Path(tmp)/'test.zip'
+            with zipfile.ZipFile(p,'w') as z:
+                for n in ('votacao_2024_BRASIL.csv','votacao_2024_PA.csv','votacao_2024_RJ.csv'):
+                    z.writestr(n,'header')
+            self.assertEqual(regional_members(p,2024,'PA'),['votacao_2024_PA.csv'])
+            self.assertEqual(regional_members(p,2024,'SP'),[])
+            self.assertEqual(regional_members(p,2022,'PA'),[])
