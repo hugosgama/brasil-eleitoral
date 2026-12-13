@@ -1,6 +1,6 @@
 {
   "fonte": "https://dados.gov.br/dados/api/publico/conjuntos-dados",
-  "consultado_em": "2026-12-13T01:14:47.999089+00:00",
+  "consultado_em": "2026-12-13T04:52:34.276314+00:00",
   "escopo": "Metadados públicos, sem ingestão dos recursos",
   "consultas": [
     {
@@ -57,27 +57,12 @@
   "status": "CATALOGO_API_ATUALIZADO",
   "registros": 695,
   "sha256": "6718ab36bf3cfbe774b42456b83f041fb684fda507d96ba8dff04273157a3067",
+  "recursos_quarentena": 10,
+  "quarentena_sha256": "4023fb8aee13ded52f03c9b7d62b13aad690249e9b9f4e38e1ae15981db58a9d",
   "detalhes_elegiveis": 287,
-  "detalhes_consultados": 150,
-  "detalhes_com_erro": 4,
-  "erros_detalhes": [
-    {
-      "id": "023a1c05-37e7-4d41-bae3-341f29a7771e",
-      "motivo": "Recurso sem título ou URL HTTP(S) pública válida"
-    },
-    {
-      "id": "776bbc94-5000-436b-a5ae-e63de98ceda5",
-      "motivo": "Recurso sem título ou URL HTTP(S) pública válida"
-    },
-    {
-      "id": "289a3f9b-6296-4af4-9e4e-0b2cc779dbba",
-      "motivo": "Recurso sem título ou URL HTTP(S) pública válida"
-    },
-    {
-      "id": "51e59bdd-9857-4c2d-9ca8-9d93786d56b6",
-      "motivo": "Recurso sem título ou URL HTTP(S) pública válida"
-    }
-  ],
-  "recursos_catalogados": 1599,
-  "recursos_sha256": "64f32576d01e33f47028b4a03f83112a4b9d3d0a52f2814d9498727f9fd3b136"
+  "detalhes_consultados": 287,
+  "detalhes_com_erro": 0,
+  "erros_detalhes": [],
+  "recursos_catalogados": 6602,
+  "recursos_sha256": "a4836f56f65fb5665574a3b860aaa3da61f301a4f3703ae3ccf397089ac4180f"
 }
