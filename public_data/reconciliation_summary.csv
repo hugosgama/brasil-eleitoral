@@ -1,7 +1,4 @@
 fonte,ano,nivel,teste,OK,DIVERGENTE,AUSENTE,SEM_REFERENCIA,NAO_APLICAVEL,status
-IBGE,2022,brasil,soma_municipios_vs_sidra_brasil,1,0,0,0,0,OK
-IBGE,2022,municipio,snapshot_vs_sidra_municipio,5570,0,0,0,0,OK
-IBGE,2022,uf,soma_municipios_vs_sidra_uf,27,0,0,0,0,OK
 TSE,2018,brasil,categorias_divergentes_perfil,0,0,0,0,1,NAO_APLICAVEL
 TSE,2018,brasil,perfil_brasil_vs_arquivos_uf,0,0,0,0,1,NAO_APLICAVEL
 TSE,2018,brasil,perfil_vs_locais_votacao,1,0,0,0,0,OK
@@ -43,3 +40,6 @@ TSE,2026,municipio,perfil_vs_locais_votacao,5757,0,0,0,0,OK
 TSE,2026,uf,cobertura_arquivo_uf,28,0,0,0,0,OK
 TSE,2026,uf,perfil_brasil_vs_arquivos_uf,28,0,0,0,0,OK
 TSE,2026,uf,perfil_vs_locais_votacao,28,0,0,0,0,OK
+IBGE,2022,brasil,soma_municipios_vs_sidra_brasil,1,0,0,0,0,OK
+IBGE,2022,municipio,snapshot_vs_sidra_municipio,5570,0,0,0,0,OK
+IBGE,2022,uf,soma_municipios_vs_sidra_uf,27,0,0,0,0,OK

@@ -1,16 +1,1 @@
-{
-  "ano": 2026,
-  "sha_perfil": "0952e9d9577be19380b444bfcc6a9a99397005e8dc839de9d5ec49914d75648b",
-  "linhas_nacional": 11046845,
-  "linhas_estaduais": 11046845,
-  "status": {
-    "OK": 17358
-  },
-  "status_anterior": {
-    "OK": 11762,
-    "DIVERGENTE": 5596
-  },
-  "medida_locais": "QT_ELEITOR_SECAO",
-  "evidencia_local": "DIAGNOSTICO_PUBLICADO",
-  "commit_evidencia": "1d81f2386972f3af2349d4577a528f5b38a2caf9"
-}
+{"ano": 2026, "sha_perfil": "0952e9d9577be19380b444bfcc6a9a99397005e8dc839de9d5ec49914d75648b", "linhas_nacional": 11046845, "linhas_estaduais": 11046845, "status": {"OK": 17358}, "medida_locais": "QT_ELEITOR_SECAO", "sha_locais": "771ecfe5086b65c38943df9f694831dc5b94e0addd563517cd139fbd97642981"}
