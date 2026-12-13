@@ -1,0 +1,8 @@
+{
+  "fonte": "https://dados.gov.br/dados/api/publico/conjuntos-dados",
+  "consultado_em": "2026-12-13T00:57:01.907210+00:00",
+  "escopo": "Metadados públicos, sem ingestão dos recursos",
+  "consultas": [],
+  "status": "AUTENTICACAO_OU_ACESSO_RESTRITO",
+  "motivo": "HTTP Error 401: Unauthorized"
+}
