@@ -1,0 +1,8 @@
+ano,eleicao,turno,cargo_id,uf,codigo_tse,zona,votos_candidatos,nominal_oficial,diferenca,registros_invalidos,municipio,cargo
+2024,619,1,11,SE,31054,1,,102794,,,ARACAJU,Prefeito
+2024,619,1,11,SE,31054,27,,98201,,,ARACAJU,Prefeito
+2024,619,1,11,SE,31119,2,,23188,,,BARRA DOS COQUEIROS,Prefeito
+2024,619,1,11,SE,31313,3,,3258,,,CEDRO DE SÃO JOÃO,Prefeito
+2024,619,1,11,SE,31950,34,,68412,,,NOSSA SENHORA DO SOCORRO,Prefeito
+2024,619,1,13,SE,31917,16,,16502,,,NOSSA SENHORA DAS DORES,Vereador
+2024,619,1,11,SE,31054,2,,102524,,,ARACAJU,Prefeito
