@@ -249,7 +249,8 @@ def integrated(UF,pop,profile,municipal,history,fmt,pct,bars,csv_table,focus='Ex
     uf_codes={v[0]:k for k,v in UF.items()}
     good=approved_years(folder)
     py=set(municipal.ano.astype(int)) if not municipal.empty else set()
-    years=sorted(set(good)|py|({int(y) for y in history.ano} if not history.empty else set()),reverse=True)
+    detail_years={int(f.parent.parent.name) for f in (DATA/'explorer_detail').glob('*/*/manifest.json') if f.parent.parent.name.isdigit()}
+    years=sorted(set(good)|py|detail_years|({int(y) for y in history.ano} if not history.empty else set()),reverse=True)
     if not years: years=[2022]
     # Prefer newest approved territorial profile initially; selecting a year never silently substitutes it.
     if 'ix_year' not in st.session_state: st.session_state.ix_year=max(py or set(good) or set(years))
@@ -268,7 +269,7 @@ def integrated(UF,pop,profile,municipal,history,fmt,pct,bars,csv_table,focus='Ex
     uf=choose('Estado',[ALL]+eligible,'ix_uf',names|{ALL:'Todos os estados'},reset=territory_children)
     if state_term and not eligible: st.warning('Nenhum estado corresponde à busca. Limpe o texto para restaurar as opções.')
     if state_term and uf==ALL: st.caption('A busca restringe as opções; selecione um estado para aplicar o recorte.')
-    turn=choose('Turno da votação e apuração',['1','2'],'ix_round',{'1':'1º turno','2':'2º turno'},reset=electoral_children)
+    turn=choose('Turno da votação e apuração',['1','2'],'ix_round',{'1':'1º turno','2':'2º turno'},reset=local_children+electoral_children)
     st.caption('Turno aplica-se à votação, apuração e auditoria. Censo e perfil cadastral não são duplicados por turno; locais e seções ainda têm referência do primeiro turno.')
     full_e=municipal[municipal.ano==year].copy() if not municipal.empty else pd.DataFrame()
     v=d=pd.DataFrame()
@@ -363,7 +364,7 @@ def integrated(UF,pop,profile,municipal,history,fmt,pct,bars,csv_table,focus='Ex
         d=municipal_scope(d,mun,walk);v=municipal_scope(v,mun,walk)
     if mun!=ALL and not v.empty and 'codigo_tse' not in v:
         v=v.iloc[:0];d=d.iloc[:0]
-    if zone==ALL and (d.empty or v.empty) and not new_d.empty:
+    if zone==ALL and (select_vote(d,turn).empty or select_vote(v,turn).empty) and not select_vote(new_d,turn).empty:
         d=new_d;v=new_v
         st.caption('Fonte eleitoral: partições independentes por zona, agregadas ao território selecionado.')
     if zone!=ALL:
@@ -459,7 +460,19 @@ def integrated(UF,pop,profile,municipal,history,fmt,pct,bars,csv_table,focus='Ex
         if section!=ALL:
             raw_section_panel(detail_dir,section,turn,choose,fmt,pct,bars,csv_table)
         elif d.empty or v.empty:
-            st.info('Votação nominal por candidato indisponível neste recorte. Totalização oficial separada quando publicada.')
+            st.info('Votação nominal não publicada para este território/turno. A totalização oficial é independente da aprovação nacional.')
+            if uf==ALL and detail_years:
+                st.caption('Há resultados detalhados publicados por UF. Selecione o estado para acessar candidatos, partidos e seções; não somamos apenas as UFs disponíveis como se fossem o Brasil.')
+                def open_available_rj():
+                    for k in territory_children:st.session_state.pop(k,None)
+                    st.session_state.ix_region='Sudeste';st.session_state.ix_uf='RJ';st.session_state.ix_state_search=''
+                    if year not in detail_years:st.session_state.ix_year=max(detail_years)
+                st.button('Abrir votação detalhada do RJ',key='ix_available_rj',on_click=open_available_rj)
+            if good and year not in good and uf==ALL:
+                def open_national():
+                    for k in territory_children:st.session_state.pop(k,None)
+                    st.session_state.ix_year=good[0];st.session_state.ix_round='1'
+                st.button('Abrir ano com votação nacional aprovada ('+str(good[0])+')',key='ix_available_national',on_click=open_national)
             official_apuracao(year,region,uf,mun,zone,turn,region_map,walk,fmt,pct,bars,csv_table,detail=d)
         else:
             # Apply election/round/cargo before party/candidate. Keep denominator independent.

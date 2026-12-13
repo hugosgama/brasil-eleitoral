@@ -46,6 +46,9 @@ def summary_metrics(d,fmt,pct,raw=False):
     return n
 def party_table(p,d,csv_table,party=ALL):
     if p.empty:
+        if 'cargo_id' in d and not d.empty and not d.cargo_id.map(code).isin(['6','7','8','13']).any():
+            st.caption('Cargo majoritário: consulte os votos nominais por partido abaixo; legenda proporcional não se aplica.')
+            return
         st.info('Legenda por partido ainda não conciliada neste recorte. Consulte o total oficial de legenda acima.')
         return
     q=p.groupby(['numero_partido','partido'],as_index=False,dropna=False).agg(nominais_validos=('nominais_validos',lambda x:x.sum(min_count=len(x))),legenda_validos=('legenda_validos',lambda x:x.sum(min_count=len(x))))

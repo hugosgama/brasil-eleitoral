@@ -126,3 +126,22 @@ class DashboardTest(unittest.TestCase):
         self.assertFalse(a.exception)
         self.assertEqual(a.selectbox(key='ix_region').value,'Todos')
         self.assertEqual(a.selectbox(key='ix_uf').value,'Todos')
+
+    def test_published_rj_2024_first_round(self):
+        root=Path(__file__).resolve().parents[1]
+        if not (root/'public_data/explorer_detail/2024/RJ/manifest.json').exists():self.skipTest('Sem detalhe RJ publicado')
+        a=AppTest.from_file(str(root/'public_app.py'),default_timeout=90)
+        a.query_params.update({'pagina':'resultados','ano':'2024','uf':'RJ','turno':'1'})
+        a.run()
+        self.assertFalse(a.exception)
+        self.assertEqual(a.selectbox(key='ix_uf').value,'RJ')
+        self.assertEqual(a.selectbox(key='ix_year').value,2024)
+        for label in ('Votos selecionados','Votos de legenda válidos','Votos brancos','Votos nulos (total oficial)','Abstenções (não compareceram)'):
+            self.assertTrue(any(m.label==label and m.value!='—' for m in a.metric),label)
+        self.assertTrue(len(a.selectbox(key='ix_party').options)>1)
+        a.selectbox(key='ix_zone').select_index(1).run()
+        self.assertFalse(a.exception)
+        self.assertTrue(len(a.selectbox(key='ix_section').options)>1)
+        a.selectbox(key='ix_section').select_index(1).run()
+        self.assertFalse(a.exception)
+        self.assertTrue(any(m.label=='Abstenções (não compareceram)' and m.value!='—' for m in a.metric))

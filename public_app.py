@@ -110,6 +110,22 @@ history=historical_status()
 st.caption('OBSERVATÓRIO DE DADOS PÚBLICOS  /  BRASIL • RIO DE JANEIRO')
 st.title('Brasil Eleitoral')
 st.write('Explore a história eleitoral brasileira, resultados validados e contexto demográfico com dados oficiais, mapas e metodologia transparente.')
+st.sidebar.caption('Versão da interface: apuração detalhada v2')
+# Explicit shareable entry point. Apply only once per URL selection, not on widget reruns.
+route=tuple(st.query_params.get(k,'') for k in ('pagina','ano','uf','turno'))
+if route[0]=='resultados' and st.session_state.get('_applied_route')!=route:
+    st.session_state['_applied_route']=route
+    st.session_state.nav_page='Resultados eleitorais'
+    try:
+        y=int(route[1])
+        if 1933<=y<=2026:st.session_state.ix_year=y
+    except ValueError:pass
+    if route[2] in {v[0] for v in UF.values()}:
+        st.session_state.ix_uf=route[2]
+        st.session_state.ix_region=next(v[2] for v in UF.values() if v[0]==route[2])
+    if route[3] in ('1','2'):st.session_state.ix_round=route[3]
+    for k in list(st.session_state):
+        if k.startswith('ix_') and k not in ('ix_year','ix_uf','ix_region','ix_round'):st.session_state.pop(k,None)
 st.sidebar.header('Explorar')
 # Reattach filter values so visiting a non-analytic page does not discard the shared context.
 for key in ('ix_year','ix_round','ix_apuracao_election','ix_apuracao_cargo','ix_apuracao_chart','ix_region','ix_state_search','ix_uf','ix_mun_search','ix_mun','ix_zone_search','ix_zone','ix_geo_measure','ix_geo_level','ix_drill','ix_election','ix_turn','ix_cargo','ix_party_search','ix_party','ix_candidate_search','ix_candidate','ix_vote_map','ix_demographic','ix_rio_ap','ix_rio_ra','ix_rio_bairro','ix_violence_indicator','ix_violence_year','ix_context_map','ix_demographic_metric','ix_geo_chart','ix_party_chart','ix_candidate_chart','ix_demo_chart','ix_local_chart','ix_local_search','ix_local','ix_section','ix_section_search','ix_quality_measure'):
