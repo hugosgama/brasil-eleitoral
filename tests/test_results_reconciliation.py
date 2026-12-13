@@ -60,3 +60,14 @@ class ResultsReconciliationTest(unittest.TestCase):
         self.assertIn('VT',territorial_codes(2010))
         self.assertNotIn('VT',UF)
         self.assertNotIn('VT',territorial_codes(2024))
+
+    def test_export_creates_expected_files_and_keeps_turns(self):
+        from build_results import export_approved
+        with tempfile.TemporaryDirectory() as tmp, duckdb.connect() as con:
+            out=Path(tmp)
+            con.execute("""CREATE TABLE v_gold AS SELECT '2022' ano,'544' eleicao,turno,'1' cargo_id,'PRESIDENTE' cargo,'RJ' uf,'120' codigo_tse,'TESTE' municipio,'P' partido,'123' candidato_id,'C' candidato,17::BIGINT votos FROM (VALUES ('1'),('2')) t(turno)""")
+            con.execute("CREATE TABLE d_gold AS SELECT ano,eleicao,turno,cargo_id,cargo,uf,codigo_tse,municipio,"+','.join("17::BIGINT AS "+m for m in MEAS)+" FROM v_gold")
+            files=export_approved(con,out,2022,{'RJ'})
+            self.assertEqual({x['arquivo'] for x in files},{'votos_2022_RJ.parquet','apuracao_2022_RJ.parquet','votos_uf_2022.parquet','apuracao_uf_2022.parquet'})
+            self.assertTrue(all(x['linhas']==2 and x['bytes']>0 and len(x['sha256'])==64 for x in files))
+            self.assertEqual(con.read_parquet(str(out/'votos_2022_RJ.parquet')).project('turno').distinct().order('turno').fetchall(),[('1',),('2',)])
