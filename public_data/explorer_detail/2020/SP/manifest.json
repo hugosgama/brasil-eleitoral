@@ -30,11 +30,22 @@
     },
     "candidatos_zona": {
       "status": "OK_NOMINAIS_VALIDOS",
-      "linhas": 238396
+      "linhas": 238396,
+      "divergencias": 0,
+      "representacao": "PADRAO"
     },
     "partidos_zona": {
       "status": "DIVERGENTE",
-      "divergencias": 1
+      "linhas": 14205,
+      "divergencias": 1,
+      "representacao": "PADRAO",
+      "alternativa": {
+        "membros": [
+          "votacao_partido_munzona_2020_SP.csv"
+        ],
+        "linhas": 14205,
+        "divergencias": 1
+      }
     },
     "apuracao_secao": {
       "status": "OK_APURACAO_SECAO",
