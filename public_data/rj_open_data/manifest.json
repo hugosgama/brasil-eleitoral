@@ -1,0 +1,153 @@
+{
+  "consultado_em": "2026-12-13T05:16:03.644213+00:00",
+  "componentes": {
+    "catalogo_estadual": {
+      "status": "CATALOGADO_COM_QUARENTENA",
+      "conjuntos": 325,
+      "recursos": 3334,
+      "quarentena": 72,
+      "consultas": [
+        {
+          "termo": "território",
+          "registros": 11
+        },
+        {
+          "termo": "municípios",
+          "registros": 100
+        },
+        {
+          "termo": "bairros",
+          "registros": 7
+        },
+        {
+          "termo": "área de planejamento",
+          "registros": 162
+        },
+        {
+          "termo": "região administrativa",
+          "registros": 6
+        },
+        {
+          "termo": "segurança pública",
+          "registros": 23
+        },
+        {
+          "termo": "população",
+          "registros": 21
+        },
+        {
+          "termo": "rendimento",
+          "registros": 2
+        },
+        {
+          "termo": "educação",
+          "registros": 42
+        },
+        {
+          "termo": "saúde",
+          "registros": 26
+        },
+        {
+          "termo": "transporte",
+          "registros": 53
+        }
+      ],
+      "fontes": [
+        {
+          "url": "https://dadosabertos.rj.gov.br/api/3/action/package_search?q=territ%C3%B3rio&rows=100&start=0",
+          "sha256": "a12973db08334902459659994defd67e3f28259cb415cf1b81aeb2b78fc4ab5a"
+        },
+        {
+          "url": "https://dadosabertos.rj.gov.br/api/3/action/package_search?q=munic%C3%ADpios&rows=100&start=0",
+          "sha256": "aa7ba83bec66f864b4114104ede859bf00cdd7ac150bdcbca12e27d5502dc0c5"
+        },
+        {
+          "url": "https://dadosabertos.rj.gov.br/api/3/action/package_search?q=bairros&rows=100&start=0",
+          "sha256": "66eb1bb29e6fc07a829614abefda1780d90b8246fbb49282bd606196f012dcc2"
+        },
+        {
+          "url": "https://dadosabertos.rj.gov.br/api/3/action/package_search?q=%C3%A1rea+de+planejamento&rows=100&start=0",
+          "sha256": "d4d73bd302f6375965d1b8da2175042488724e5ac0d14ed834cbfbc32065d6f1"
+        },
+        {
+          "url": "https://dadosabertos.rj.gov.br/api/3/action/package_search?q=%C3%A1rea+de+planejamento&rows=100&start=100",
+          "sha256": "68a03610b20d1d9f70db6835ee01d6ff02d335a361b33b329e8412df434de55c"
+        },
+        {
+          "url": "https://dadosabertos.rj.gov.br/api/3/action/package_search?q=regi%C3%A3o+administrativa&rows=100&start=0",
+          "sha256": "504d0b431bc3444421c18e5e40b6c0428100d29fc573264a6bdd261422517027"
+        },
+        {
+          "url": "https://dadosabertos.rj.gov.br/api/3/action/package_search?q=seguran%C3%A7a+p%C3%BAblica&rows=100&start=0",
+          "sha256": "dfb90ba56a7f0c5bb0a3bc3d4a40e57582aa327cf376701142a58c50e0d33490"
+        },
+        {
+          "url": "https://dadosabertos.rj.gov.br/api/3/action/package_search?q=popula%C3%A7%C3%A3o&rows=100&start=0",
+          "sha256": "1fad7c751a578d05ae6d845e8378e3ec2ce80ed2e022346af879a2ffb7d7f989"
+        },
+        {
+          "url": "https://dadosabertos.rj.gov.br/api/3/action/package_search?q=rendimento&rows=100&start=0",
+          "sha256": "bf692c748eff18edf956cfb2ece317e801816891584f41b294bb5ee5148f8f4d"
+        },
+        {
+          "url": "https://dadosabertos.rj.gov.br/api/3/action/package_search?q=educa%C3%A7%C3%A3o&rows=100&start=0",
+          "sha256": "e1db36c96b2218e69fa1c412b416300ee0aad2e09005bc2918be5ae38d74ef4a"
+        },
+        {
+          "url": "https://dadosabertos.rj.gov.br/api/3/action/package_search?q=sa%C3%BAde&rows=100&start=0",
+          "sha256": "ace6034b03be1624fee5985975178e2ae26aa069d99c5c144721c7515572c3d8"
+        },
+        {
+          "url": "https://dadosabertos.rj.gov.br/api/3/action/package_search?q=transporte&rows=100&start=0",
+          "sha256": "f9c00f8f8ad38d07852b31ce9e5b9234f8a1a00119b1694ffe05b162111c620c"
+        },
+        {
+          "url": "https://dadosabertos.rj.gov.br/api/3/action/package_show?id=https-www-rj-gov-br-ceperj-perfilmunicipal",
+          "sha256": "5999f0f0d2db7ba8277af6d7c786032fa6abc096864a649d95e10bb201051960"
+        },
+        {
+          "url": "https://dadosabertos.rj.gov.br/api/3/action/package_show?id=isp-divisao-territorial",
+          "sha256": "d9cb85e173509bd41925319dfd9fbeb75a9229cac22bd1bbf7461c81b6ed8a78"
+        }
+      ]
+    },
+    "territorio_municipal_ipp": {
+      "status": "DIFERENCAS_DE_VERSAO",
+      "comparacoes": 205,
+      "diferencas": 3,
+      "contagens": {
+        "ap": {
+          "atual": 5,
+          "censo2022": 5
+        },
+        "ra": {
+          "atual": 33,
+          "censo2022": 33
+        },
+        "bairro": {
+          "atual": 167,
+          "censo2022": 165
+        }
+      },
+      "fontes": [
+        {
+          "nivel": "ap",
+          "url": "https://pgeo3.rio.rj.gov.br/arcgis/rest/services/Cartografia/Limites_administrativos/MapServer/1/query?where=1%3D1&outFields=codap&returnGeometry=false&f=geojson",
+          "sha256": "a337dfe4fe4025970f64c8798509ce61f19ce6cbec0226da1f365cfc76f85686"
+        },
+        {
+          "nivel": "ra",
+          "url": "https://pgeo3.rio.rj.gov.br/arcgis/rest/services/Cartografia/Limites_administrativos/MapServer/3/query?where=1%3D1&outFields=codra%2Ccodap%2Cnomera&returnGeometry=false&f=geojson",
+          "sha256": "2a3353f10390b4a2527c941ce6ef843198ab5fbf20850f95e95b20de88184cb3"
+        },
+        {
+          "nivel": "bairro",
+          "url": "https://pgeo3.rio.rj.gov.br/arcgis/rest/services/Cartografia/Limites_administrativos/MapServer/4/query?where=1%3D1&outFields=codbairro%2Ccodra%2Carea_plane%2Cnome%2Ccod_rp&returnGeometry=false&f=geojson",
+          "sha256": "eb917ffd8ffd4c87308402229600e530991bf9c5d8e12223b034382d3a3607b0"
+        }
+      ],
+      "observacao": "Compara códigos e hierarquia; não prova igualdade de geometria nem validade histórica. Fonte municipal IPP distinta do portal estadual."
+    }
+  },
+  "status": "PARCIAL"
+}
