@@ -1,0 +1,44 @@
+# Declarative Automation Bundle do Brasil Eleitoral.
+# Deploy feito pelo workflow .github/workflows/databricks.yml (segredos DATABRICKS_HOST e DATABRICKS_TOKEN).
+bundle:
+  name: brasil_eleitoral
+
+include:
+  - databricks/resources/*.yml
+
+# public_data (1,7 GB) e data/ não vão para o workspace: os snapshots são
+# sincronizados no volume do Unity Catalog por databricks/sync_volume.py.
+sync:
+  exclude:
+    - public_data/**
+    - data/**
+    - tests/**
+    - docs/**
+    - lakehouse/bronze/**
+    - lakehouse/silver/**
+    - lakehouse/gold/**
+    - lakehouse/governanca/**
+    - "**/__pycache__/**"
+    - .github/**
+
+variables:
+  catalog:
+    description: Catálogo do Unity Catalog
+    default: brasil_eleitoral
+  app_name:
+    description: 'Nome do app: letras minúsculas, dígitos e hífens; até 30 caracteres'
+    default: eleitoral-${workspace.current_user.domain_friendly_name}
+
+targets:
+  dev:
+    mode: development
+    default: true
+    variables:
+      catalog: brasil_eleitoral
+  prod:
+    mode: production
+    workspace:
+      host: https://dbc-9eda9fb0-7e0a.cloud.databricks.com
+      root_path: /Workspace/Shared/.bundle/${bundle.name}/${bundle.target}
+    variables:
+      app_name: brasil-eleitoral

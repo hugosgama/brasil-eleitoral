@@ -1,0 +1,82 @@
+name: Deploy Databricks
+# Publica o projeto no workspace Databricks: catálogo/schemas/volume, snapshots no volume,
+# app Streamlit (Databricks Apps) e jobs serverless. Requer os segredos do repositório
+# segredo DATABRICKS_TOKEN; sem ele o workflow apenas avisa e termina.
+on:
+  workflow_dispatch:
+    inputs:
+      carregar_tabelas:
+        description: Recarregar as tabelas Delta depois do deploy
+        type: boolean
+        default: true
+  push:
+    branches: [main]
+    paths:
+      - public_data/**
+      - databricks/**
+      - databricks.yml
+      - app.yaml
+      - datastore.py
+      - '*.py'
+      - requirements.txt
+      - lakehouse/rules.json
+      - .github/workflows/databricks.yml
+permissions:
+  contents: read
+concurrency:
+  group: databricks-prod
+  cancel-in-progress: false
+env:
+  DATABRICKS_HOST: https://dbc-9eda9fb0-7e0a.cloud.databricks.com
+  DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN }}
+  CATALOG: brasil_eleitoral
+  VOLUME: /Volumes/brasil_eleitoral/arquivos/public_data
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - name: Verificar segredos
+        id: segredos
+        run: |
+          if [ -z "$DATABRICKS_TOKEN" ]; then
+            echo "::notice::Segredo DATABRICKS_TOKEN ausente; deploy ignorado."
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@v4
+        if: steps.segredos.outputs.ok == 'true'
+      - uses: actions/setup-python@v5
+        if: steps.segredos.outputs.ok == 'true'
+        with:
+          python-version: '3.12'
+      - uses: databricks/setup-cli@main
+        if: steps.segredos.outputs.ok == 'true'
+      - name: Identidade e catálogo
+        if: steps.segredos.outputs.ok == 'true'
+        run: |
+          databricks --version
+          databricks current-user me --output json | python -c "import json,sys;print('Deploy como',json.load(sys.stdin)['userName'])"
+          if ! databricks catalogs get "$CATALOG" > /dev/null 2>&1; then
+            databricks catalogs create "$CATALOG" --comment "Observatório Brasil Eleitoral"
+          fi
+      - name: Validar e implantar o bundle
+        if: steps.segredos.outputs.ok == 'true'
+        run: |
+          databricks bundle validate --strict -t prod
+          databricks bundle deploy -t prod --auto-approve
+      - name: Sincronizar public_data no volume
+        if: steps.segredos.outputs.ok == 'true'
+        run: |
+          pip install 'databricks-sdk>=0.50,<1'
+          python databricks/sync_volume.py "$VOLUME"
+      - name: Publicar o app
+        if: steps.segredos.outputs.ok == 'true'
+        run: databricks bundle run brasil_eleitoral -t prod
+      - name: Carregar tabelas Delta
+        if: steps.segredos.outputs.ok == 'true' && (github.event_name == 'push' || inputs.carregar_tabelas)
+        run: databricks bundle run carga_lakehouse -t prod
+      - name: Resumo
+        if: steps.segredos.outputs.ok == 'true'
+        run: databricks bundle summary -t prod

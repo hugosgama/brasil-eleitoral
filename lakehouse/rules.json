@@ -115,6 +115,18 @@
   },
   {
     "layer": "silver",
+    "table": "ponte_secao_bairro_rio",
+    "pattern": "^rio/ponte/\\d{4}/secoes_ipp\\.csv$",
+    "treatment": "Seção → bairro/RA/AP pelo local de votação (limites IPP 2022); não indica residência"
+  },
+  {
+    "layer": "silver",
+    "table": "dim_local_votacao_rio",
+    "pattern": "^rio/ponte/\\d{4}/locais_ipp\\.csv$",
+    "treatment": "Locais de votação da capital com coordenadas e área IPP"
+  },
+  {
+    "layer": "silver",
     "table": "dim_malhas_rio",
     "pattern": "^rio/(?:ap|ra|bairro)\\.geojson$",
     "treatment": "Geometrias administrativas padronizadas"

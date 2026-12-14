@@ -11,7 +11,8 @@ def valid_files(root,component):
     if single.exists() and parts:return False
     files=[single] if single.is_file() else parts if component=="votos_secao_brutos" else []
     return bool(files) and all(p.is_file() and 0<p.stat().st_size<90*1024**2 for p in files)
-def publish(src,dest):
+def allowed(src,dest):
+    """Decide se o recorte novo em src pode substituir o publicado em dest (mesmas regras de publish)."""
     src=Path(src);dest=Path(dest)
     new=json.loads((src/"manifest.json").read_text())
     oldpath=dest/"manifest.json"
@@ -24,6 +25,10 @@ def publish(src,dest):
     if lost or (old.get("status")=="OK_COMPONENTES" and new.get("status")!="OK_COMPONENTES"):
         print("Preservando recorte anterior; componentes que regrediram:",sorted(lost),flush=True)
         return False
+    return True
+def publish(src,dest):
+    src=Path(src);dest=Path(dest)
+    if not allowed(src,dest):return False
     # Copy first; preserve old contents if copying fails. Both renames occur on the same volume.
     dest.parent.mkdir(parents=True,exist_ok=True)
     with tempfile.TemporaryDirectory(dir=dest.parent,prefix=".publish-") as tmp:

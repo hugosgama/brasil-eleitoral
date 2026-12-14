@@ -9,6 +9,11 @@ from integrated_explorer import integrated
 
 ROOT=Path(__file__).resolve().parent
 st.set_page_config(page_title='Brasil Eleitoral',page_icon='📊',layout='wide')
+import datastore
+if datastore.enabled():
+    @st.cache_resource(show_spinner='Carregando snapshots do Unity Catalog…')
+    def _bootstrap_data():return datastore.bootstrap()
+    _bootstrap_data()
 UF={
  '11':('RO','Rondônia','Norte'),'12':('AC','Acre','Norte'),'13':('AM','Amazonas','Norte'),
  '14':('RR','Roraima','Norte'),'15':('PA','Pará','Norte'),'16':('AP','Amapá','Norte'),'17':('TO','Tocantins','Norte'),
