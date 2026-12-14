@@ -4,7 +4,7 @@
   "fontes": {
     "detalhe_votacao_munzona_2024": {
       "url": "https://cdn.tse.jus.br/estatistica/sead/odsele/detalhe_votacao_munzona/detalhe_votacao_munzona_2024.zip",
-      "sha256": "fee1521e959dbd344cc1773bd2f3ee2c0cbbf948edec8e4a20a6d8943f4f1c19"
+      "sha256": "af4eb639b339aa09c2268ba508c2b9dcdb02256737caa99526eb8c3e77d48c39"
     },
     "votacao_candidato_munzona_2024": {
       "url": "https://cdn.tse.jus.br/estatistica/sead/odsele/votacao_candidato_munzona/votacao_candidato_munzona_2024.zip",
@@ -42,7 +42,8 @@
     },
     "apuracao_secao": {
       "status": "OK_APURACAO_SECAO",
-      "linhas": 75040
+      "linhas": 75040,
+      "secoes_nao_instaladas_conciliadas": 0
     },
     "votos_secao_brutos": {
       "status": "OK_BRUTOS_ZONA",
