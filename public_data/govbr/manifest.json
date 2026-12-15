@@ -1,11 +1,11 @@
 {
   "fonte": "https://dados.gov.br/dados/api/publico/conjuntos-dados",
-  "consultado_em": "2026-12-13T05:00:25.393717+00:00",
+  "consultado_em": "2026-12-15T06:50:42.643114+00:00",
   "escopo": "Metadados públicos, sem ingestão dos recursos",
   "consultas": [
     {
       "termo": "eleitorado",
-      "registros": 48,
+      "registros": 47,
       "paginacao_completa": true
     },
     {
@@ -55,14 +55,14 @@
     }
   ],
   "status": "CATALOGO_API_ATUALIZADO",
-  "registros": 695,
-  "sha256": "6718ab36bf3cfbe774b42456b83f041fb684fda507d96ba8dff04273157a3067",
+  "registros": 694,
+  "sha256": "6d8803881ebd80047db06de3beb6a24e65d2e2af7b23503a6b8619c4ee3b5deb",
   "recursos_quarentena": 10,
   "quarentena_sha256": "4023fb8aee13ded52f03c9b7d62b13aad690249e9b9f4e38e1ae15981db58a9d",
-  "detalhes_elegiveis": 287,
-  "detalhes_consultados": 287,
+  "detalhes_elegiveis": 286,
+  "detalhes_consultados": 286,
   "detalhes_com_erro": 0,
   "erros_detalhes": [],
-  "recursos_catalogados": 6602,
-  "recursos_sha256": "a4836f56f65fb5665574a3b860aaa3da61f301a4f3703ae3ccf397089ac4180f"
+  "recursos_catalogados": 6593,
+  "recursos_sha256": "88957807f64069e26dab9289681e5bf15026f1b06fe3fb0565bcca3018ee91b8"
 }
