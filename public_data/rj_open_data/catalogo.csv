@@ -45,6 +45,7 @@ id,titulo,orgao,temas,licenca,atualizado,pagina
 2c8e4afe-2187-4015-b1e9-ee76f6113cc2,PROJETO DE SINALIZAÇÃO TURÍSTICA E DE TRÂNSITO - ARRAIAL DO CABO,IEEA,municípios,odc-pddl,2025-08-07T14:49:32.037092,https://dadosabertos.rj.gov.br/dataset/projeto-de-sinalizacao-turistica-e-de-transito
 2cc24d4e-f11c-4d7e-94d9-fad78d2880c3,Pré-Vestibular Social,CECIERJ,educação,odc-pddl,2025-06-25T15:00:16.153431,https://dadosabertos.rj.gov.br/dataset/polos-do-pre-vestibular-social
 2cf8c380-a9b0-448d-9655-bcaf05741591,Frota de Veículos por Categoria 2024,DETRAN,municípios | segurança pública | transporte | área de planejamento,notspecified,2025-07-14T21:57:17.242879,https://dadosabertos.rj.gov.br/dataset/frota-de-veiculos-por-categoria-2024
+2d037d15-ebb6-41d8-b9db-132f5765117b,Relatórios de Auditoria Interna,SEPOL,área de planejamento,notspecified,2026-12-13T16:53:28.221470,https://dadosabertos.rj.gov.br/dataset/relatorios-de-auditoria-interna
 2e311f4a-951a-47eb-9973-e123cfabc9e2,Relatórios de Contratos DPP,EMOP,área de planejamento,notspecified,2026-12-11T13:46:53.953871,https://dadosabertos.rj.gov.br/dataset/relatorios-de-contratos-emop-dirpp
 2f107c88-434e-4b42-a96f-deb42a05e5be,PLANO DE CONTRATAÇÕES ANUAL,SEPLAG,área de planejamento,odc-pddl,2025-06-06T14:41:13.987239,https://dadosabertos.rj.gov.br/dataset/plano-de-contratacoes-anuais
 2fb3d143-d572-4490-a8fc-f2077789ec32,Quadro especial complementar da administração direta SETRAM,SETRAM,transporte,notspecified,2025-09-10T16:19:09.454562,https://dadosabertos.rj.gov.br/dataset/quadro-especial-complementar-da-administracao-direta-setram
@@ -69,13 +70,13 @@ id,titulo,orgao,temas,licenca,atualizado,pagina
 3f71fd28-f7ce-4587-8bb4-ab55202fe1c7,FLUXO DE VEÍCULOS E AUTUAÇÃO 2024,DER,municípios,odc-pddl,2025-09-02T14:56:36.431136,https://dadosabertos.rj.gov.br/dataset/fluxo-de-veiculos-e-autuacao-2024
 3fecb162-cbdc-40ea-a17e-ed800a71737b,Frota por Tipo de Veículo 2024,DETRAN,municípios | região administrativa | transporte | área de planejamento,notspecified,2025-07-14T21:18:43.013160,https://dadosabertos.rj.gov.br/dataset/frota-por-tipo-de-veiculo-2024
 4008a9c2-e575-40ec-92e4-ddb842e7aa08,Políticas de Governança corporativa,CEDAE,saúde | segurança pública | área de planejamento,other-open,2025-10-29T14:15:49.217470,https://dadosabertos.rj.gov.br/dataset/politicas-de-governanca-corporativa
-4068a13c-d2bd-4be5-aa3e-e63c3b71429d,Dados do Sistema de Bilhetagem Eletrônica,SETRAM,transporte,notspecified,2026-12-12T19:01:26.185576,https://dadosabertos.rj.gov.br/dataset/setram_sbe
+4068a13c-d2bd-4be5-aa3e-e63c3b71429d,Dados do Sistema de Bilhetagem Eletrônica,SETRAM,transporte,notspecified,2026-12-14T19:00:58.618044,https://dadosabertos.rj.gov.br/dataset/setram_sbe
 41a38828-8f84-4137-b410-92e1bd376eca,Obras e Projetos do Programa de Saneamento Ambiental – PSAM,SEAS,municípios | área de planejamento,notspecified,2025-09-21T19:01:04.651434,https://dadosabertos.rj.gov.br/dataset/obras-e-projetos-do-programa-de-saneamento-ambiental-psam
 41e39091-16b0-4045-81e1-2e89b1e1f408,Panorama das Favelas RJ,CEPERJ,área de planejamento,notspecified,2025-09-02T14:40:53.731872,https://dadosabertos.rj.gov.br/dataset/panorama-das-favelas-rj
 424e2b19-df5d-49b4-9d78-162cd611bcd1,Conscientização no Trânsito,DER-RJ,educação,odc-pddl,2026-10-20T11:18:32.861911,https://dadosabertos.rj.gov.br/dataset/conscientizacao-no-transito
 42a41a51-9fc7-4712-a181-2499b0aa3a1c,Concessionária MetrôRio,AGETRANSP,transporte,odc-pddl,2026-05-15T20:43:46.368275,https://dadosabertos.rj.gov.br/dataset/concessionaria-metrorio
 42a52774-4824-472d-84e2-64b65f9ee31c,Relatório de Execução do Orçamento Mulher (OM) - metas físicas,SEPLAG,área de planejamento,odc-pddl,2025-06-06T15:11:20.225503,https://dadosabertos.rj.gov.br/dataset/relatorio-de-execucao-do-orcamento-mulher-om-metas-fisicas
-438b51fd-5e97-4354-9324-05a024a2bdfc,Dados de Gratuidade,SETRAM,transporte,notspecified,2026-12-12T19:01:55.056789,https://dadosabertos.rj.gov.br/dataset/setram_sgr
+438b51fd-5e97-4354-9324-05a024a2bdfc,Dados de Gratuidade,SETRAM,transporte,notspecified,2026-12-14T19:01:28.233874,https://dadosabertos.rj.gov.br/dataset/setram_sgr
 4398fb14-1ba3-4fce-90a0-0900d5fc79c8,Iniciativa do PPA relacionada aos ODS,SEPLAG,área de planejamento,odc-pddl,2025-06-06T15:03:43.704396,https://dadosabertos.rj.gov.br/dataset/iniciativa-do-ppa-relacionada-aos-ods
 454fe0c5-14cd-4ef3-83c3-294b5bb2735e,Planejamento Estratégico,RIOPREV,área de planejamento,notspecified,2025-08-26T15:01:53.809481,https://dadosabertos.rj.gov.br/dataset/planejamento-estrategico
 474f63bd-ed86-4046-8bbf-1f3592f4ffe4,Calendários DDE,FAETEC,educação,notspecified,2025-10-22T15:59:14.007598,https://dadosabertos.rj.gov.br/dataset/calendariosdde
@@ -211,7 +212,7 @@ acdfb031-ed72-4a97-8e7d-d6d7d8c83aa0,Sistema Integrado de Metas - SIM,ISP,segura
 adbc75b2-3bdb-4cc9-ab37-b8a3b0efc971,Biblioteca Virtual em Saúde da SES-RJ,SES,saúde,odc-pddl,2025-08-29T12:36:49.030602,https://dadosabertos.rj.gov.br/dataset/biblioteca-virtual-em-saude-da-ses-rj
 ae060da5-12fd-42aa-8c46-83ee49a3bb7c,Área operacional do CBMERJ,SEDEC,área de planejamento,notspecified,2025-08-28T16:14:33.956447,https://dadosabertos.rj.gov.br/dataset/area-operacional-do-cbmerj-2024
 aec15ea9-f3ca-45bb-b989-12c50d57feda,Infrações de Trânsito por Sexo e Idade,DETRAN,municípios,notspecified,2025-07-14T20:13:08.640395,https://dadosabertos.rj.gov.br/dataset/infracoes-de-transito-por-sexo-e-idade
-af44cdef-c988-4a48-93e9-2c874f7b3dd9,Dados BUI Público,SETRAM,transporte,notspecified,2026-12-12T19:01:40.525605,https://dadosabertos.rj.gov.br/dataset/setram_sbu
+af44cdef-c988-4a48-93e9-2c874f7b3dd9,Dados BUI Público,SETRAM,transporte,notspecified,2026-12-14T19:01:13.429296,https://dadosabertos.rj.gov.br/dataset/setram_sbu
 b03e55c8-c117-4a07-9b3e-03e4206b642b,MAPEAMENTO FORNECEDOR,SEPLAG,área de planejamento,odc-pddl,2026-02-03T16:54:01.931727,https://dadosabertos.rj.gov.br/dataset/mapeamento-fornecedor
 b2539ae4-36b9-49e4-a0e8-57b50a4b15a8,Índice de disponibilidade mensal dos elevadores do sistema ferroviário - RJ,AGETRANSP,transporte,odc-odbl,2026-05-06T15:28:18.864955,https://dadosabertos.rj.gov.br/dataset/indice-de-disponibilidade-mensal-dos-elevadores-do-sistema-ferroviario-rj
 b31aa1b4-42a1-485f-ad31-014d22156974,ATIVIDADES FIM DA UENF - PRO-REITORIAS,UENF,área de planejamento,other-open,2025-09-09T17:11:00.478253,https://dadosabertos.rj.gov.br/dataset/atividades-fim-da-uenf-pro-reitorias
