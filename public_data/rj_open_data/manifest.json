@@ -1,19 +1,19 @@
 {
-  "consultado_em": "2026-12-21T20:23:17.821473+00:00",
+  "consultado_em": "2026-12-28T21:37:56.409792+00:00",
   "componentes": {
     "catalogo_estadual": {
       "status": "CATALOGADO_COM_QUARENTENA",
-      "conjuntos": 328,
-      "recursos": 3369,
+      "conjuntos": 333,
+      "recursos": 3409,
       "quarentena": 72,
       "consultas": [
         {
           "termo": "território",
-          "registros": 11
+          "registros": 13
         },
         {
           "termo": "municípios",
-          "registros": 100
+          "registros": 105
         },
         {
           "termo": "bairros",
@@ -21,19 +21,19 @@
         },
         {
           "termo": "área de planejamento",
-          "registros": 164
+          "registros": 168
         },
         {
           "termo": "região administrativa",
-          "registros": 6
+          "registros": 7
         },
         {
           "termo": "segurança pública",
-          "registros": 23
+          "registros": 26
         },
         {
           "termo": "população",
-          "registros": 21
+          "registros": 22
         },
         {
           "termo": "rendimento",
@@ -49,17 +49,21 @@
         },
         {
           "termo": "transporte",
-          "registros": 53
+          "registros": 55
         }
       ],
       "fontes": [
         {
           "url": "https://dadosabertos.rj.gov.br/api/3/action/package_search?q=territ%C3%B3rio&rows=100&start=0",
-          "sha256": "a12973db08334902459659994defd67e3f28259cb415cf1b81aeb2b78fc4ab5a"
+          "sha256": "ba83b661331421f87de557475b7f181a41500fa6f7c7fd36dd1e387973cb1f8e"
         },
         {
           "url": "https://dadosabertos.rj.gov.br/api/3/action/package_search?q=munic%C3%ADpios&rows=100&start=0",
-          "sha256": "c4b64d1b2dd376ad083b9e47cc520d9bf7824571bd440ddcbd471ea3e1b876a4"
+          "sha256": "a1eb148ea4f5f936e801f683612d6e9758791a66c056a51aa83ff824d028dd86"
+        },
+        {
+          "url": "https://dadosabertos.rj.gov.br/api/3/action/package_search?q=munic%C3%ADpios&rows=100&start=100",
+          "sha256": "9ad93cc7d5c84c177d06cc8f791a3cb0ef61d95d3b548f763c46bd84188a3743"
         },
         {
           "url": "https://dadosabertos.rj.gov.br/api/3/action/package_search?q=bairros&rows=100&start=0",
@@ -67,23 +71,23 @@
         },
         {
           "url": "https://dadosabertos.rj.gov.br/api/3/action/package_search?q=%C3%A1rea+de+planejamento&rows=100&start=0",
-          "sha256": "25767e50f2942454cc4c8c015470a3d168ae4e4af567b8dadf2bb700b0aae6d2"
+          "sha256": "8e1d8f2f2707a64b7f753f080d0bd41407a08d62384020dc321c86ede7c8119a"
         },
         {
           "url": "https://dadosabertos.rj.gov.br/api/3/action/package_search?q=%C3%A1rea+de+planejamento&rows=100&start=100",
-          "sha256": "b1e2ba8cea97b2bbb64fc7684c5b7352cae42a597814c168306e0b47e42e3545"
+          "sha256": "a70677d42e1971714bfc1a646db31a58fcd45d69949411f4d2d169359d657c3d"
         },
         {
           "url": "https://dadosabertos.rj.gov.br/api/3/action/package_search?q=regi%C3%A3o+administrativa&rows=100&start=0",
-          "sha256": "504d0b431bc3444421c18e5e40b6c0428100d29fc573264a6bdd261422517027"
+          "sha256": "2e0c3762bbbc8790befbf5b9ff51b180e6539d63a48e2f241d58f2627ce943b0"
         },
         {
           "url": "https://dadosabertos.rj.gov.br/api/3/action/package_search?q=seguran%C3%A7a+p%C3%BAblica&rows=100&start=0",
-          "sha256": "467f38849b4078248abd41146dfcfeea45f8b6d61f84552ceb74884cb2e7eb1f"
+          "sha256": "1054e22b3abc26e5124c630f4203a598d429cc1fdc183e501188aafc86749c97"
         },
         {
           "url": "https://dadosabertos.rj.gov.br/api/3/action/package_search?q=popula%C3%A7%C3%A3o&rows=100&start=0",
-          "sha256": "1fad7c751a578d05ae6d845e8378e3ec2ce80ed2e022346af879a2ffb7d7f989"
+          "sha256": "f71c5fc79f80ee161560a78e1fe868298d79b8c4d7cec52b9fb03979f0e0fc37"
         },
         {
           "url": "https://dadosabertos.rj.gov.br/api/3/action/package_search?q=rendimento&rows=100&start=0",
@@ -95,11 +99,11 @@
         },
         {
           "url": "https://dadosabertos.rj.gov.br/api/3/action/package_search?q=sa%C3%BAde&rows=100&start=0",
-          "sha256": "eceb2984b7fc966bd8baab79b855f0f39d3694eb49a6a45dde032efc5a656d20"
+          "sha256": "88da3591e4924210257c511dacf273f0d3de427243f9f955618b09c407526bc6"
         },
         {
           "url": "https://dadosabertos.rj.gov.br/api/3/action/package_search?q=transporte&rows=100&start=0",
-          "sha256": "35fa4ef2a7856cafa294cc46d5ad45203d58b5de5d8804591c2ebbfcce157e23"
+          "sha256": "067bc04392a78d773a28872fbb329d82efc02b0c28b6847e5b25d1f2b3960f7c"
         },
         {
           "url": "https://dadosabertos.rj.gov.br/api/3/action/package_show?id=https-www-rj-gov-br-ceperj-perfilmunicipal",
